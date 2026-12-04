@@ -23,6 +23,7 @@ export default function CurrencyStore() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Wallet could not be loaded.");
       setWallet({ credits: Number(data.credits || 0), gems: Number(data.gems || 0) });
+      window.dispatchEvent(new Event("timedcarbon-wallet-refresh"));
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Wallet could not be loaded.");
     } finally { setLoading(false); }
@@ -31,7 +32,16 @@ export default function CurrencyStore() {
   useEffect(() => {
     refreshWallet();
     const query = new URLSearchParams(window.location.search);
-    if (query.get("checkout") === "success") setNotice("Payment submitted. Your balance updates after Stripe confirms the order.");
+    if (query.get("checkout") === "success") {
+      setNotice("Payment submitted. Your balance updates after Stripe confirms the order.");
+      let attempts = 0;
+      const poll = window.setInterval(() => {
+        attempts += 1;
+        refreshWallet();
+        if (attempts >= 10) window.clearInterval(poll);
+      }, 3000);
+      return () => window.clearInterval(poll);
+    }
     if (query.get("checkout") === "cancelled") setNotice("Checkout was cancelled. No payment was made.");
   }, [refreshWallet]);
 

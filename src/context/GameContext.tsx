@@ -33,7 +33,6 @@ import {
 import { 
   generateInitialCollection, 
   INITIAL_PLAYER_PROFILE, 
-  CREWS, 
   calculateCPR, 
   MARKETPLACE_STATS,
   createDefaultCosmetics,
@@ -750,17 +749,25 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem("genesis_crews");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          const seededCrewIds = new Set(["synthetic_demons", "nitrous_outlaws", "apex_vanguard"]);
+          const userCrews = parsed.filter((crew: Crew) => crew && !seededCrewIds.has(crew.id));
+          if (userCrews.length !== parsed.length) {
+            localStorage.setItem("genesis_crews", JSON.stringify(userCrews));
+          }
+          return userCrews;
+        }
       }
     } catch (e) {
       console.warn("Failed to load saved crews:", e);
     }
-    return CREWS;
+    return [];
   });
 
   const [myCrewId, setMyCrewId] = useState<string | null>(() => {
     try {
-      return localStorage.getItem("genesis_my_crew_id") || null;
+      const savedCrewId = localStorage.getItem("genesis_my_crew_id");
+      return savedCrewId && !["synthetic_demons", "nitrous_outlaws", "apex_vanguard"].includes(savedCrewId) ? savedCrewId : null;
     } catch {
       return null;
     }

@@ -9,7 +9,7 @@ import {
   Flag, Car, Box, ArrowRightLeft, Users, FileText, User, 
   Flame, Gem, Coins, Plus, Bell, Sparkles, Wrench, Trophy, ShieldCheck,
   Volume2, VolumeX, Music, SlidersHorizontal, RotateCcw, Home, Compass, Package,
-  Waves
+  Waves, LogOut
 } from "lucide-react";
 import RacerAvatar from "./RacerAvatar";
 import {
@@ -25,6 +25,7 @@ import { engineAudio } from "../utils/engineAudio";
 
 interface NavbarProps {
   onOpenNotifications?: () => void;
+  onSignOut?: () => void;
   isDirectoryOpen?: boolean;
   onToggleDirectory?: () => void;
 }
@@ -72,7 +73,7 @@ const prefetchViewChunk = (id: string) => {
   }
 };
 
-export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, onToggleDirectory }: NavbarProps) {
+export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen = false, onToggleDirectory }: NavbarProps) {
   const { playerProfile, activeTab, setActiveTab, goBackTab } = useGame();
   const [isAudioMenuOpen, setIsAudioMenuOpen] = useState(false);
   const [audioSettings, setAudioSettings] = useState<GlobalAudioSettings>(() => getAudioSettings());
@@ -334,6 +335,8 @@ export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, o
                 </div>
               </div>
             </button>
+
+            <button type="button" onClick={onSignOut} className="h-8 min-[390px]:h-9 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-red-500/10 hover:border-red-400/40 text-slate-400 hover:text-red-300 transition-colors" title="Sign out" aria-label="Sign out"><LogOut className="w-4 h-4" /></button>
 
             {/* Subtle Global Ambient Racing Audio Quick-Toggle */}
             <button
@@ -621,70 +624,14 @@ export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, o
           </div>
         </div>
 
-        {/* MIDDLE ROW: Three Currencies underneath Logo and Profile */}
-        <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between gap-2 overflow-x-auto scrollbar-none py-0.5">
-          <div className="flex items-center gap-2 w-full justify-between sm:justify-start">
-            
-            {/* FUEL CAPSULE (Purple) */}
-            <div 
-                            className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#170e2b] border border-purple-500/40 hover:border-purple-400 px-2.5 sm:px-3 py-1 rounded-xl transition-all shadow-[0_0_12px_rgba(168,85,247,0.2)] justify-center sm:justify-start"
-              title="Fuel reserves for races and sprints"
-            >
-              <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
-                <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-purple-400 text-purple-300" />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="text-[11px] sm:text-xs font-black font-mono text-white tracking-tight">
-                  {(playerProfile.fuel || 1200).toLocaleString()}
-                </span>
-                <span className="text-[7px] sm:text-[8px] font-mono font-bold text-purple-400 tracking-wider">
-                  FUEL
-                </span>
-              </div>
-            </div>
-
-            {/* CRYSTALS CAPSULE (Cyan) */}
-            <div 
-                            className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#081a29] border border-cyan-500/40 hover:border-cyan-400 px-2.5 sm:px-3 py-1 rounded-xl transition-all shadow-[0_0_12px_rgba(6,182,212,0.2)] justify-center sm:justify-start"
-              title="Crystal Balance"
-            >
-              <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">
-                <Gem className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-cyan-400/30 text-cyan-400" />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="text-[11px] sm:text-xs font-black font-mono text-white tracking-tight tabular-nums">
-                  {Math.round(playerProfile.crystalBalance ?? 850).toLocaleString()}
-                </span>
-                <span className="text-[7px] sm:text-[8px] font-mono font-bold text-cyan-400 tracking-wider">
-                  CRYSTALS
-                </span>
-              </div>
-            </div>
-
-            {/* CREDITS CAPSULE (Gold / Amber) */}
-            <div 
-                            className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#251d08] border border-amber-500/40 hover:border-amber-400 px-2.5 sm:px-3 py-1 rounded-xl transition-all shadow-[0_0_12px_rgba(245,158,11,0.2)] justify-center sm:justify-start"
-              title="Credits earned through victories"
-            >
-              <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="text-[11px] sm:text-xs font-black font-mono text-white tracking-tight">
-                  {(playerProfile.credits || 24850).toLocaleString()}
-                </span>
-                <span className="text-[7px] sm:text-[8px] font-mono font-bold text-amber-400 tracking-wider">
-                  CREDITS
-                </span>
-              </div>
-            </div>
-
+        {/* SINGLE EARNED GAMEPLAY CURRENCY */}
+        <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-1.5">
+            <Coins className="w-4 h-4 text-amber-300" />
+            <span className="text-xs font-black font-mono text-white tabular-nums">{(playerProfile.credits ?? 0).toLocaleString()}</span>
+            <span className="text-[8px] font-mono font-bold tracking-wider text-amber-300">EARNED CREDITS</span>
           </div>
-
-          <div className="hidden md:flex items-center gap-1.5 text-[10px] font-mono text-slate-400 shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>VAULT SYNCED</span>
-          </div>
+          <span className="hidden sm:block text-[9px] font-mono tracking-wider text-slate-500">RACE • EARN • BUILD</span>
         </div>
 
         {/* BOTTOM ROW: Horizontal Navigation Menu with Icons + All Pages Navigator */}

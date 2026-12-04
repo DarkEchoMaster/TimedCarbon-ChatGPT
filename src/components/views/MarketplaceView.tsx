@@ -90,7 +90,6 @@ export default function MarketplaceView() {
     marketplacePartListings,
     listVehicle,
     unlistVehicle,
-    exchangeCurrencies,
     purchaseMarketPartListing,
     unlistPartListing,
     sellOwnedPart,
@@ -100,9 +99,7 @@ export default function MarketplaceView() {
     setActiveTab
   } = useGame();
 
-  const [activeSubTab, setActiveSubTab] = useState<
-    "currencies" | "cars" | "parts" | "my-listings"
-  >("currencies");
+  const [activeSubTab, setActiveSubTab] = useState<"cars" | "parts" | "my-listings">("cars");
   const [carsPage, setCarsPage] = useState(1);
   const [active3DCardId, setActive3DCardId] = useState<string | null>(null);
   const [partSearchQuery, setPartSearchQuery] = useState("");
@@ -114,26 +111,19 @@ export default function MarketplaceView() {
     text: string;
   } | null>(null);
 
-  // Currency Exchange state
-  const [fromCurrency, setFromCurrency] = useState<CurrencyCode>("CR");
-  const [toCurrency, setToCurrency] = useState<CurrencyCode>("CRYSTALS");
-  const [swapInputAmount, setSwapInputAmount] = useState("1000");
-
   // Vehicle Listing state
   const [sellCarId, setSellCarId] = useState("");
   const [sellPrice, setSellPrice] = useState("150");
-  const [sellCurrency, setSellCurrency] = useState<"CRYSTALS" | "Credits">("CRYSTALS");
+  const sellCurrency = "Credits" as const;
   const [listSuccess, setListSuccess] = useState(false);
 
   // Vehicle-for-Vehicle Trade state
   const [targetTradeCarId, setTargetTradeCarId] = useState<string | null>(null);
   const [offeredTradeCarId, setOfferedTradeCarId] = useState<string>("");
-  const [sweetenerCurrency, setSweetenerCurrency] = useState<"CR" | "CRYSTALS">("CR");
   const [sweetenerAmount, setSweetenerAmount] = useState("0");
 
   // Part-for-Part Swap state
   const [selectedOwnedPartIdForSwap, setSelectedOwnedPartIdForSwap] = useState<string>("");
-  const [inventoryCashoutCurrency, setInventoryCashoutCurrency] = useState<CurrencyCode>("CR");
 
   const listedCars = useMemo(
     () => vehicles.filter((v) => v.isListed && v.owner !== "Player"),
@@ -207,58 +197,6 @@ export default function MarketplaceView() {
       null,
     [partsInventory, selectedOwnedPartIdForSwap]
   );
-
-  const availableFromBalance = useMemo(() => {
-    if (fromCurrency === "CR") return playerProfile.credits;
-    if (fromCurrency === "FUEL") return playerProfile.fuel || 0;
-    return playerProfile.crystalBalance || 0;
-  }, [fromCurrency, playerProfile]);
-
-  const estimatedReceive = useMemo(() => {
-    const parsed = parseFloat(swapInputAmount) || 0;
-    if (parsed <= 0 || fromCurrency === toCurrency) return 0;
-    const raw = (parsed * CR_RATE[fromCurrency]) / CR_RATE[toCurrency];
-    return Math.floor(raw);
-  }, [swapInputAmount, fromCurrency, toCurrency]);
-
-  const handleFlipCurrencies = () => {
-    setFromCurrency(toCurrency);
-    setToCurrency(fromCurrency);
-    if (toCurrency === "CRYSTALS") setSwapInputAmount("100");
-    else if (toCurrency === "FUEL") setSwapInputAmount("100");
-    else setSwapInputAmount("1000");
-  };
-
-  const handlePercentageAmount = (pct: number) => {
-    const val = Math.floor(availableFromBalance * pct);
-    setSwapInputAmount(String(Math.max(0, val)));
-  };
-
-  const handleConfirmCurrencyExchange = (e: React.FormEvent) => {
-    e.preventDefault();
-    const numeric = parseFloat(swapInputAmount);
-    const res = exchangeCurrencies({
-      fromCurrency,
-      toCurrency,
-      amount: numeric
-    });
-    setTradeFeedback({
-      type: res.success ? "success" : "error",
-      text: res.message
-    });
-  };
-
-  const handleQuickCurrencyPreset = (
-    from: CurrencyCode,
-    to: CurrencyCode,
-    amount: number
-  ) => {
-    const res = exchangeCurrencies({ fromCurrency: from, toCurrency: to, amount });
-    setTradeFeedback({
-      type: res.success ? "success" : "error",
-      text: res.message
-    });
-  };
 
   const triggerSellListing = (e: React.FormEvent) => {
     e.preventDefault();
@@ -360,11 +298,11 @@ export default function MarketplaceView() {
             <ArrowRightLeft className="w-6 h-6 text-cyan-400" /> Player Trading Hub
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Exchange CR, CRYSTALS, and FUEL currencies, buy or trade 3D Genesis vehicles, and trade performance parts.
+            Buy, sell, and trade vehicles and performance parts using earned credits.
           </p>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-4 text-xs font-mono tabular-nums">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs font-mono tabular-nums">
           <div>
             <span className="text-[10px] text-slate-500 uppercase block">Credits</span>
             <span className="font-black text-amber-300">
@@ -425,11 +363,10 @@ export default function MarketplaceView() {
                 value={activeSubTab}
                 onChange={(val) =>
                   setActiveSubTab(
-                    val as "currencies" | "cars" | "parts" | "my-listings"
+                    val as "cars" | "parts" | "my-listings"
                   )
                 }
                 options={[
-                  { value: "currencies", label: "Currency Exchange (CR / CRYS / FUEL)" },
                   { value: "cars", label: `Car Trading (${listedCars.length})` },
                   { value: "parts", label: `Parts Trading (${marketplacePartListings.length})` },
                   {
@@ -441,22 +378,6 @@ export default function MarketplaceView() {
             </div>
 
             <div className="hidden md:block space-y-1.5">
-              <button
-                id="subtab-mkt-currencies"
-                type="button"
-                onClick={() => setActiveSubTab("currencies")}
-                className={`w-full text-left px-3 py-2.5 rounded-lg font-bold text-xs flex items-center justify-between transition-all cursor-pointer ${
-                  activeSubTab === "currencies"
-                    ? "bg-cyan-500 text-black"
-                    : "text-slate-300 hover:text-white hover:bg-white/5"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <ArrowRightLeft className="w-4 h-4" /> Currency Exchange
-                </span>
-                <span className="font-mono text-[10px]">3 Pairs</span>
-              </button>
-
               <button
                 id="subtab-mkt-cars"
                 type="button"
@@ -607,215 +528,6 @@ export default function MarketplaceView() {
 
         {/* Main Right Viewport */}
         <div className="lg:col-span-3 space-y-6">
-          {/* ========================================== */}
-          {/* 1. CURRENCY EXCHANGE                       */}
-          {/* ========================================== */}
-          {activeSubTab === "currencies" && (
-            <div className="space-y-5">
-              <div className="bg-glass rounded-2xl border border-cyan-500/30 p-5 sm:p-6 space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
-                  <div>
-                    <h2 className="text-lg font-black text-white uppercase tracking-wide flex items-center gap-2">
-                      <ArrowRightLeft className="w-5 h-5 text-cyan-400" />
-                      Multi-Currency Trading Desk
-                    </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Convert instantly between Racing Credits (CR), Crystals (CRYS), and Race Fuel (FUEL).
-                    </p>
-                  </div>
-                  <div className="text-[11px] font-mono text-cyan-300 bg-cyan-950/40 border border-cyan-500/30 rounded-lg px-3 py-1.5 tabular-nums">
-                    1 Crystal = 100 CR = 5 FUEL
-                  </div>
-                </div>
-
-                <form onSubmit={handleConfirmCurrencyExchange} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-11 gap-3 items-end">
-                    {/* From Currency */}
-                    <div className="md:col-span-5 space-y-2 bg-black/45 border border-white/10 rounded-xl p-4">
-                      <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-slate-400 uppercase">From Currency</span>
-                        <span className="text-slate-300 tabular-nums">
-                          Avail:{" "}
-                          <strong className="text-white">
-                            {Math.round(availableFromBalance).toLocaleString()}{" "}
-                            {fromCurrency === "CRYSTALS" ? "CRYS" : fromCurrency}
-                          </strong>
-                        </span>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <select
-                          aria-label="From Currency"
-                          value={fromCurrency}
-                          onChange={(e) => {
-                            const next = e.target.value as CurrencyCode;
-                            if (next === toCurrency) {
-                              setToCurrency(fromCurrency);
-                            }
-                            setFromCurrency(next);
-                          }}
-                          className="bg-slate-900 border border-white/15 rounded-lg px-3 py-2.5 text-xs font-mono font-black text-white focus:outline-none"
-                        >
-                          <option value="CR">CR (Credits)</option>
-                          <option value="CRYSTALS">CRYSTALS (Gem)</option>
-                          <option value="FUEL">FUEL (Race)</option>
-                        </select>
-
-                        <input
-                          type="number"
-                          step="1"
-                          min="1"
-                          value={swapInputAmount}
-                          onChange={(e) => setSwapInputAmount(e.target.value)}
-                          className="flex-1 min-w-0 bg-black/60 border border-white/15 focus:border-cyan-400 rounded-lg px-3 py-2.5 text-sm font-mono font-bold text-white tabular-nums focus:outline-none"
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-1.5 pt-1">
-                        {[
-                          { label: "25%", pct: 0.25 },
-                          { label: "50%", pct: 0.5 },
-                          { label: "MAX", pct: 1 }
-                        ].map((btn) => (
-                          <button
-                            key={btn.label}
-                            type="button"
-                            onClick={() => handlePercentageAmount(btn.pct)}
-                            className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/15 text-[10px] font-mono font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
-                          >
-                            {btn.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Flip Direction Button */}
-                    <div className="md:col-span-1 flex items-center justify-center py-1">
-                      <button
-                        type="button"
-                        onClick={handleFlipCurrencies}
-                        aria-label="Flip currency direction"
-                        className="w-10 h-10 rounded-full bg-slate-900 hover:bg-cyan-500 text-cyan-300 hover:text-black border border-white/15 flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <RefreshCw className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    {/* To Currency */}
-                    <div className="md:col-span-5 space-y-2 bg-black/45 border border-white/10 rounded-xl p-4">
-                      <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-slate-400 uppercase">Receive Currency</span>
-                        <span className="text-emerald-300 tabular-nums">
-                          Rate: 1 {fromCurrency === "CRYSTALS" ? "CRYS" : fromCurrency} ={" "}
-                          {((CR_RATE[fromCurrency] / CR_RATE[toCurrency]) >= 1
-                            ? (CR_RATE[fromCurrency] / CR_RATE[toCurrency]).toLocaleString()
-                            : (CR_RATE[fromCurrency] / CR_RATE[toCurrency]).toFixed(2))}{" "}
-                          {toCurrency === "CRYSTALS" ? "CRYS" : toCurrency}
-                        </span>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <select
-                          aria-label="To Currency"
-                          value={toCurrency}
-                          onChange={(e) => {
-                            const next = e.target.value as CurrencyCode;
-                            if (next === fromCurrency) {
-                              setFromCurrency(toCurrency);
-                            }
-                            setToCurrency(next);
-                          }}
-                          className="bg-slate-900 border border-white/15 rounded-lg px-3 py-2.5 text-xs font-mono font-black text-white focus:outline-none"
-                        >
-                          <option value="CRYSTALS">CRYSTALS (Gem)</option>
-                          <option value="CR">CR (Credits)</option>
-                          <option value="FUEL">FUEL (Race)</option>
-                        </select>
-
-                        <div className="flex-1 min-w-0 bg-black/60 border border-white/10 rounded-lg px-3 py-2.5 text-sm font-mono font-black text-cyan-300 tabular-nums flex items-center justify-between">
-                          <span>{estimatedReceive.toLocaleString()}</span>
-                          <span className="text-[11px] text-slate-400">
-                            {toCurrency === "CRYSTALS" ? "CRYS" : toCurrency}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="text-[10px] font-mono text-slate-500 pt-1">
-                        Zero conversion fee · Instant vault settlement
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    id="btn-confirm-currency-exchange"
-                    className="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
-                  >
-                    Exchange {fromCurrency} for {toCurrency}
-                  </button>
-                </form>
-
-                {/* Quick Currency Presets */}
-                <div className="space-y-2 pt-2 border-t border-white/10">
-                  <span className="text-[11px] font-mono text-slate-400 uppercase block">
-                    Quick Trading Presets
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
-                    {[
-                      {
-                        label: "500 CR → 5 CRYS",
-                        from: "CR" as CurrencyCode,
-                        to: "CRYSTALS" as CurrencyCode,
-                        amt: 500,
-                        icon: Gem,
-                        accent: "border-cyan-400/35 hover:border-cyan-400 text-cyan-200"
-                      },
-                      {
-                        label: "10 CRYS → 1,000 CR",
-                        from: "CRYSTALS" as CurrencyCode,
-                        to: "CR" as CurrencyCode,
-                        amt: 10,
-                        icon: Coins,
-                        accent: "border-amber-400/35 hover:border-amber-400 text-amber-200"
-                      },
-                      {
-                        label: "2,000 CR → 100 FUEL",
-                        from: "CR" as CurrencyCode,
-                        to: "FUEL" as CurrencyCode,
-                        amt: 2000,
-                        icon: Flame,
-                        accent: "border-purple-400/35 hover:border-purple-400 text-purple-200"
-                      },
-                      {
-                        label: "100 FUEL → 2,000 CR",
-                        from: "FUEL" as CurrencyCode,
-                        to: "CR" as CurrencyCode,
-                        amt: 100,
-                        icon: Coins,
-                        accent: "border-emerald-400/35 hover:border-emerald-400 text-emerald-200"
-                      }
-                    ].map((preset) => {
-                      const PresetIcon = preset.icon;
-                      return (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() =>
-                            handleQuickCurrencyPreset(preset.from, preset.to, preset.amt)
-                          }
-                          className={`p-3 rounded-xl bg-black/50 border text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${preset.accent}`}
-                        >
-                          <PresetIcon className="w-3.5 h-3.5 shrink-0" />
-                          <span>{preset.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* ========================================== */}
           {/* 2. CAR TRADING                             */}
           {/* ========================================== */}

@@ -3630,6 +3630,7 @@ export function useGame(): GameContextType {
     return {
       vehicles: [],
       playerProfile: INITIAL_PLAYER_PROFILE,
+      updatePurchasedCurrencyBalances: () => {},
       crews: CREWS,
       myCrewId: null,
       friends: INITIAL_FRIENDS,

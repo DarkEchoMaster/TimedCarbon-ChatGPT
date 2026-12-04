@@ -425,6 +425,7 @@ export interface TrackRaceEvent {
   startsInSeconds: number;
   elapsedSeconds: number;
   initialProgressRatio: number;
+  requiredBroadcast?: boolean;
   roster: RaceRacerLineupItem[];
 }
 

@@ -39,7 +39,7 @@ import { MANUFACTURER_SPECIALIZED_PARTS } from "../../data/partsData";
 
 type InventoryTabMode = "parts" | "listings" | "vehicles" | "manufacturers";
 type RarityTier = "Common" | "Rare" | "Epic" | "Exotic";
-type PartSortOption = "rarity-desc" | "value-desc" | "cpr-desc" | "name-asc";
+type PartSortOption = "manufacturer-asc" | "rarity-desc" | "value-desc" | "cpr-desc" | "name-asc";
 
 interface RarityStyleConfig {
   tier: RarityTier;
@@ -166,7 +166,7 @@ export default function PartsWorkshopView() {
   const [categoryFilter, setCategoryFilter] = useState<PartCategory | "all">("all");
   const [rarityFilter, setRarityFilter] = useState<RarityTier | "all">("all");
   const [mfgFilter, setMfgFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<PartSortOption>("rarity-desc");
+  const [sortBy, setSortBy] = useState<PartSortOption>("manufacturer-asc");
 
   const [selectedPartId, setSelectedPartId] = useState<string>(
     () => partsInventory[0]?.id || ""
@@ -244,7 +244,7 @@ export default function PartsWorkshopView() {
 
     const sorted = [...list];
     sorted.sort((a, b) => {
-      if (sortBy === "rarity-desc") {
+      if (sortBy === "manufacturer-asc") {\n        const manufacturerDiff = (a.manufacturer || "Universal").localeCompare(b.manufacturer || "Universal");\n        return manufacturerDiff !== 0 ? manufacturerDiff : a.name.localeCompare(b.name);\n      }\n      if (sortBy === "rarity-desc") {
         const rankDiff =
           RARITY_STYLE_MAP[resolvePartRarityTier(b.rarity, b.level)].rank -
           RARITY_STYLE_MAP[resolvePartRarityTier(a.rarity, a.level)].rank;
@@ -654,7 +654,7 @@ export default function PartsWorkshopView() {
                   onChange={(e) => setSortBy(e.target.value as PartSortOption)}
                   className="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"
                 >
-                  <option value="rarity-desc">Sort: Rarity</option>
+                  <option value="manufacturer-asc">Sort: Manufacturer A–Z</option>\n                  <option value="rarity-desc">Sort: Rarity</option>
                   <option value="value-desc">Sort: CR Value</option>
                   <option value="cpr-desc">Sort: +CPR</option>
                   <option value="name-asc">Sort: Name A–Z</option>

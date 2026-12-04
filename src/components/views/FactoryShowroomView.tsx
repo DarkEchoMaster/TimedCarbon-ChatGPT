@@ -1110,9 +1110,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                   )}
 
                   {(() => {
-                    const priceCrystals = selectedItem.kind === "vehicle" ? selectedItem.vehicle.priceCrystals : selectedItem.priceCrystals;
                     const priceCr = selectedItem.kind === "vehicle" ? selectedItem.vehicle.priceCr : selectedItem.priceCr;
-                    const hasCrystals = (playerProfile.crystalBalance || 0) >= priceCrystals;
                     const hasCr = playerProfile.credits >= priceCr;
 
                     return (
@@ -1149,24 +1147,18 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                           onClick={handleCompletePurchase}
                           disabled={
                             isProcessing ||
-                            (paymentMethod === "CRYSTALS" && !hasCrystals) ||
-                            (paymentMethod === "CR" && !hasCr)
+                            !hasCr
                           }
                           className={`w-full min-h-[48px] px-5 py-3 rounded-xl font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
                             isProcessing ||
-                            (paymentMethod === "CRYSTALS" && !hasCrystals) ||
-                            (paymentMethod === "CR" && !hasCr)
+                            !hasCr
                               ? "bg-slate-800 text-slate-500 border border-white/10 cursor-not-allowed"
                               : "bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black shadow-lg shadow-cyan-500/25"
                           }`}
                         >
                           <ShoppingBag className="w-4 h-4" />
                           <span>
-                            {isProcessing
-                              ? "PROCESSING ORDER..."
-                              : paymentMethod === "CRYSTALS"
-                              ? `CONFIRM ORDER (${priceCrystals.toLocaleString()} CRYS)`
-                              : `CONFIRM ORDER (${priceCr.toLocaleString()} CR)`}
+                            {isProcessing ? "PROCESSING ORDER..." : `CONFIRM ORDER (${priceCr.toLocaleString()} CR)`}
                           </span>
                         </button>
                       </>

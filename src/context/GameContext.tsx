@@ -222,7 +222,7 @@ export interface FuelMissionResult {
 interface GameContextType {
   vehicles: Vehicle[];
   playerProfile: PlayerProfile;
-  updatePurchasedCurrencyBalances: (balances: { credits: number; gems: number; fuel?: number }) => void;
+  updatePurchasedCurrencyBalances: (balances: { userId: string; credits: number; gems: number }) => void;
   crews: Crew[];
   myCrewId: string | null;
   friends: Friend[];
@@ -720,13 +720,26 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return INITIAL_PLAYER_PROFILE;
   });
  
-  const updatePurchasedCurrencyBalances = (balances: { credits: number; gems: number; fuel?: number }) => {
-    setPlayerProfile((prev) => ({
-      ...prev,
-      credits: Math.max(0, Math.floor(Number(balances.credits) || 0)),
-      crystalBalance: Math.max(0, Math.floor(Number(balances.gems) || 0)),
-      ...(balances.fuel !== undefined ? { fuel: Math.max(0, Math.floor(Number(balances.fuel) || 0)) } : {})
-    }));
+  const updatePurchasedCurrencyBalances = (balances: { userId: string; credits: number; gems: number }) => {
+    if (!balances.userId) return;
+    const key = "timedcarbon_wallet_synced_" + balances.userId;
+    let synced = { credits: 0, gems: 0 };
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved) synced = JSON.parse(saved);
+    } catch { /* use zero synced balance */ }
+    const serverCredits = Math.max(0, Math.floor(Number(balances.credits) || 0));
+    const serverGems = Math.max(0, Math.floor(Number(balances.gems) || 0));
+    const creditDelta = Math.max(0, serverCredits - (Number(synced.credits) || 0));
+    const gemDelta = Math.max(0, serverGems - (Number(synced.gems) || 0));
+    try { localStorage.setItem(key, JSON.stringify({ credits: serverCredits, gems: serverGems })); } catch { /* wallet still updates in memory */ }
+    if (creditDelta || gemDelta) {
+      setPlayerProfile((prev) => ({
+        ...prev,
+        credits: Math.max(0, Number(prev.credits || 0) + creditDelta),
+        crystalBalance: Math.max(0, Number(prev.crystalBalance || 0) + gemDelta)
+      }));
+    }
   };
 
 

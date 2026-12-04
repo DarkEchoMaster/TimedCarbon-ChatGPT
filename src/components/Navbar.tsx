@@ -338,51 +338,12 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
 
             <button type="button" onClick={onSignOut} className="h-8 min-[390px]:h-9 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-red-500/10 hover:border-red-400/40 text-slate-400 hover:text-red-300 transition-colors" title="Sign out" aria-label="Sign out"><LogOut className="w-4 h-4" /></button>
 
-            {/* Subtle Global Ambient Racing Audio Quick-Toggle */}
-            <button
-              type="button"
-              id="nav-ambient-audio-toggle"
-              onClick={handleToggleAmbientQuick}
-              aria-pressed={isAmbientActive}
-              aria-label={isAmbientActive ? "Mute Ambient Racing Audio" : "Enable Ambient Racing Audio"}
-              title={
-                isAmbientActive
-                  ? "Ambient Racing Soundscape: ON (Click to mute)"
-                  : "Ambient Racing Soundscape: OFF (Click to enable)"
-              }
-              className={`flex items-center justify-center gap-1.5 h-8 min-[390px]:h-9 px-2 sm:px-2.5 rounded-xl border text-[10px] font-mono font-semibold tracking-wider transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                isAmbientActive
-                  ? "bg-cyan-500/[0.08] hover:bg-cyan-500/[0.14] border-cyan-500/35 text-cyan-200/90"
-                  : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              <Waves className={`w-3.5 h-3.5 shrink-0 ${isAmbientActive ? "text-cyan-400" : "text-slate-500"}`} />
-              <span className="hidden md:inline uppercase">
-                {isAmbientActive ? "AMBIENT" : "AMB OFF"}
-              </span>
-              <span
-                aria-hidden="true"
-                className="flex items-end gap-[2px] h-2.5 shrink-0"
-              >
-                <span
-                  className={`w-[2px] rounded-full transition-all ${
-                    isAmbientActive ? "h-1.5 bg-cyan-400/90 animate-pulse" : "h-1 bg-slate-600/70"
-                  }`}
-                />
-                <span
-                  className={`w-[2px] rounded-full transition-all ${
-                    isAmbientActive ? "h-2.5 bg-purple-400/90 animate-pulse" : "h-1 bg-slate-600/70"
-                  }`}
-                  style={isAmbientActive ? { animationDelay: "180ms" } : undefined}
-                />
-                <span
-                  className={`w-[2px] rounded-full transition-all ${
-                    isAmbientActive ? "h-2 bg-cyan-300/90 animate-pulse" : "h-1 bg-slate-600/70"
-                  }`}
-                  style={isAmbientActive ? { animationDelay: "360ms" } : undefined}
-                />
-              </span>
-            </button>
+            {/* Header ambient volume slider */}
+            <div className="hidden sm:flex items-center gap-2 h-9 px-2.5 rounded-xl border border-cyan-500/25 bg-cyan-500/[0.06]">
+              <Volume2 className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+              <input id="nav-header-ambient-volume" type="range" min={0} max={100} value={audioSettings.ambientMuted ? 0 : Math.round(audioSettings.ambientVolume * 100)} onChange={(e) => handleAmbientVolumeChange(Number(e.target.value))} aria-label="Ambient sound volume" className="w-16 lg:w-20 h-1.5 accent-cyan-400 cursor-pointer" />
+              <span className="text-[9px] font-mono text-cyan-200 tabular-nums w-7 text-right">{audioSettings.ambientMuted ? "0%" : `${Math.round(audioSettings.ambientVolume * 100)}%`}</span>
+            </div>
 
             {/* Global Audio Settings Toggle & Mixer Popover */}
             <div className="relative shrink-0" ref={audioMenuRef}>
@@ -624,14 +585,11 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
           </div>
         </div>
 
-        {/* SINGLE EARNED GAMEPLAY CURRENCY */}
-        <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-1.5">
-            <Coins className="w-4 h-4 text-amber-300" />
-            <span className="text-xs font-black font-mono text-white tabular-nums">{(playerProfile.credits ?? 0).toLocaleString()}</span>
-            <span className="text-[8px] font-mono font-bold tracking-wider text-amber-300">EARNED CREDITS</span>
-          </div>
-          <span className="hidden sm:block text-[9px] font-mono tracking-wider text-slate-500">RACE • EARN • BUILD</span>
+        {/* THREE-CURRENCY ECONOMY */}
+        <div className="mt-2 pt-2 border-t border-white/5 grid grid-cols-3 gap-2">
+          <div className="min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/5 px-2.5 py-1.5"><Coins className="w-4 h-4 text-amber-300 shrink-0" /><span className="text-[11px] sm:text-xs font-black font-mono text-white tabular-nums truncate">{(playerProfile.credits ?? 0).toLocaleString()}</span><span className="hidden sm:inline text-[8px] font-mono font-bold tracking-wider text-amber-300">CR</span></div>
+          <div className="min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/5 px-2.5 py-1.5"><Flame className="w-4 h-4 text-cyan-300 shrink-0" /><span className="text-[11px] sm:text-xs font-black font-mono text-white tabular-nums truncate">{(playerProfile.fuel ?? 0).toLocaleString()}</span><span className="hidden sm:inline text-[8px] font-mono font-bold tracking-wider text-cyan-300">FUEL</span></div>
+          <div className="min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl border border-purple-500/30 bg-purple-500/5 px-2.5 py-1.5"><Gem className="w-4 h-4 text-purple-300 shrink-0" /><span className="text-[11px] sm:text-xs font-black font-mono text-white tabular-nums truncate">{(playerProfile.crystalBalance ?? 0).toLocaleString()}</span><span className="hidden sm:inline text-[8px] font-mono font-bold tracking-wider text-purple-300">GEMS</span></div>
         </div>
 
         {/* BOTTOM ROW: Horizontal Navigation Menu with Icons + All Pages Navigator */}

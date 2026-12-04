@@ -310,22 +310,6 @@ export default function MarketplaceView() {
             </span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-500 uppercase block">Crystals</span>
-            <span className="font-black text-cyan-300">
-              {Math.round(playerProfile.crystalBalance || 0).toLocaleString()} CRYS
-            </span>
-          </div>
-          <div>
-            <span className="text-[10px] text-slate-500 uppercase block">Fuel</span>
-            <span className="font-black text-purple-300">
-              {(playerProfile.fuel || 0).toLocaleString()} FUEL
-            </span>
-          </div>
-          <div>
-            <span className="text-[10px] text-slate-500 uppercase block">Floor</span>
-            <span className="font-black text-white">{Math.round(stats.floor).toLocaleString()} CRYS</span>
-          </div>
-          <div>
             <span className="text-[10px] text-slate-500 uppercase block">Cars Listed</span>
             <span className="font-black text-emerald-300">{stats.listingsCount}</span>
           </div>
@@ -802,7 +786,7 @@ export default function MarketplaceView() {
                     Parts Trading Floor
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Buy rival parts with CR/FUEL/CRYS, or pick an owned part below to swap directly.
+                    Buy rival parts with earned credits, or pick an owned part below to swap directly.
                   </p>
                 </div>
 
@@ -867,12 +851,7 @@ export default function MarketplaceView() {
                   const style = RARITY_STYLES[rarityTier];
                   const isLive3D = active3DCardId === offer.id;
                   const isOwnListing = offer.seller === "Player";
-                  const available =
-                    offer.currency === "CR"
-                      ? playerProfile.credits
-                      : offer.currency === "FUEL"
-                      ? playerProfile.fuel || 0
-                      : playerProfile.crystalBalance || 0;
+                  const available = playerProfile.credits;
                   const canAfford = available >= offer.price;
 
                   return (
@@ -1045,12 +1024,7 @@ export default function MarketplaceView() {
                       const tier = getPartRarityTier(ownedPart.rarity, ownedPart.level);
                       const style = RARITY_STYLES[tier];
                       const baseCr = Math.max(100, ownedPart.valueCredits || 500);
-                      const payoutLabel =
-                        inventoryCashoutCurrency === "CR"
-                          ? `${baseCr.toLocaleString()} CR`
-                          : inventoryCashoutCurrency === "FUEL"
-                          ? `${Math.max(5, Math.round(baseCr / 20)).toLocaleString()} FUEL`
-                          : `${Math.max(1, Math.round(baseCr / 100)).toLocaleString()} CRYS`;
+                      const payoutLabel = `${baseCr.toLocaleString()} CR`;
 
                       return (
                         <div

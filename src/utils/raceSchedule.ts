@@ -239,7 +239,6 @@ function mintedVehicleToLineupItem(
     : `${callsign} (${ownerDisplay})`;
 
   // Seed deterministic spectator CR + Crystal stakes already placed on this minted car
-  const hashVal = Math.abs((v.tokenId * 37 + seed * 17) % 100);
 
   return {
     id: `minted-${v.id}-s${seed}`,

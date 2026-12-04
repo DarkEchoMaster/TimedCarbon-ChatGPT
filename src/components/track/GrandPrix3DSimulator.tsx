@@ -37,7 +37,7 @@ import { ambientRacingAudio } from "../../utils/ambientRacingAudio";
 import {
   Trophy, Camera, Play, Pause,
   Volume2, VolumeX, LogOut, ChevronDown, ChevronUp,
-  ShieldCheck, Ticket, RotateCcw, Coins, MapPin, Film, Landmark, Eye
+  ShieldCheck, RotateCcw, MapPin, Film, Eye
 } from "lucide-react";
 
 interface RacerRosterItem {
@@ -79,7 +79,7 @@ export default function GrandPrix3DSimulator({
   challengeId,
   onTelemetryUpdate
 }: GrandPrix3DSimulatorProps) {
-  const { vehicles, selectedVehicleId, activeBets, settleRaceResults, playerProfile, dailyRaceSchedule } = useGame();
+  const { vehicles, selectedVehicleId, settleRaceResults, playerProfile, dailyRaceSchedule } = useGame();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasMountRef = useRef<HTMLDivElement>(null);
@@ -249,7 +249,6 @@ export default function GrandPrix3DSimulator({
     vehicles[0];
 
   const effectiveRaceId = raceId || raceEvent?.id || `quick-${activeTrackConfig.id}-${raceRunNonce}`;
-  const currentRaceBets = activeBets.filter(b => b.raceId === effectiveRaceId);
 
   // Build 10-Man Grid (prefer selected live/upcoming heat roster if provided, otherwise scale rivals cleanly to playerCar CPR)
   const rosterRef = useRef<RacerRosterItem[]>([]);
@@ -426,20 +425,9 @@ export default function GrandPrix3DSimulator({
   useEffect(() => {
     const list = rosterRef.current;
     if (!list || list.length === 0) return;
-    if (spectateMode) {
-      const betMatchIdx = list.findIndex((r) =>
-        currentRaceBets.some((b) => b.racerId === r.id || b.racerDriver === r.driver || (b.vehicleTokenId && r.tokenId === b.vehicleTokenId))
-      );
-      if (betMatchIdx !== -1) {
-        setFocusedCarIndex(betMatchIdx);
-        return;
-      }
-      const ownedIdx = list.findIndex((r) => r.isPlayerOwned || r.isPlayer);
-      setFocusedCarIndex(ownedIdx !== -1 ? ownedIdx : 0);
-    } else {
-      const playerIdx = list.findIndex((r) => r.isPlayer);
-      if (playerIdx !== -1) setFocusedCarIndex(playerIdx);
-    }
+    const playerIdx = list.findIndex((r) => r.isPlayer);
+    const ownedIdx = list.findIndex((r) => r.isPlayerOwned);
+    setFocusedCarIndex(spectateMode ? (ownedIdx !== -1 ? ownedIdx : playerIdx !== -1 ? playerIdx : 0) : (playerIdx !== -1 ? playerIdx : 0));
   }, [effectiveRaceId, spectateMode]);
 
   interface SimCarObject extends PhysicsCarState {
@@ -751,29 +739,12 @@ export default function GrandPrix3DSimulator({
 
     simStateRef.current.cars = carsList;
 
-    // Focus camera behind user's racer or the car they bet on
-    const betMatchIdx = roster.findIndex((r) =>
-      currentRaceBets.some(
-        (b) => b.racerId === r.id || b.racerDriver === r.driver || (b.vehicleTokenId && r.tokenId === b.vehicleTokenId)
-      )
-    );
+    // Focus camera on the player's car, or a player-owned car when spectating.
     const playerIdx = roster.findIndex((r) => r.isPlayer);
     const ownedIdx = roster.findIndex((r) => r.isPlayerOwned);
     const defaultFocus = spectateMode
-      ? betMatchIdx !== -1
-        ? betMatchIdx
-        : ownedIdx !== -1
-        ? ownedIdx
-        : playerIdx !== -1
-        ? playerIdx
-        : 0
-      : playerIdx !== -1
-      ? playerIdx
-      : betMatchIdx !== -1
-      ? betMatchIdx
-      : ownedIdx !== -1
-      ? ownedIdx
-      : 0;
+      ? ownedIdx !== -1 ? ownedIdx : playerIdx !== -1 ? playerIdx : 0
+      : playerIdx !== -1 ? playerIdx : ownedIdx !== -1 ? ownedIdx : 0;
 
     setFocusedCarIndex(defaultFocus);
     simStateRef.current.focusedIndex = defaultFocus;
@@ -1053,7 +1024,7 @@ export default function GrandPrix3DSimulator({
             camera.lookAt(_lookTarget);
           }
         } else if (targetCar && targetCar.group) {
-          // Lock right behind your racer or the car you bet on facing the 3D Start Gantry lights!
+          // Lock right behind your racer or a player-owned car facing the 3D Start Gantry lights!
           const carPos = targetCar.group.position;
           _carForward.set(Math.sin(targetCar.headingYaw), 0, Math.cos(targetCar.headingYaw)).normalize();
           _desiredCamPos.copy(carPos).addScaledVector(_carForward, -9.2);
@@ -1350,8 +1321,6 @@ export default function GrandPrix3DSimulator({
             standings: finalStandings,
             isSpectatorOnly: Boolean(spectateMode),
             challengeId,
-            poolCredits: raceEvent?.poolCredits,
-            poolCrystals: raceEvent?.poolCrystals
           });
           race3DAudio.triggerLapFanfare();
           if (onRaceCompleteRef.current) {
@@ -1424,12 +1393,6 @@ export default function GrandPrix3DSimulator({
         {/* Non-blocking Scheduled Wait OR Pre-Race Grid Tour & Gantry Light Countdown HUD */}
         {preRaceStage.phase !== "racing" && (() => {
           const spotlightItem = rosterRef.current[preRaceStage.spotlightIndex] || rosterRef.current[0];
-          const isBetTarget = currentRaceBets.some(
-            (b) =>
-              b.racerId === spotlightItem?.id ||
-              b.racerDriver === spotlightItem?.driver ||
-              (b.vehicleTokenId && spotlightItem?.tokenId === b.vehicleTokenId)
-          );
           const isScheduledWait = preRaceStage.phase === "scheduled_wait";
           const isGantryPhase = !isScheduledWait && preRaceStage.phase !== "tour";
 
@@ -1538,10 +1501,7 @@ export default function GrandPrix3DSimulator({
                       {spotlightItem.isPlayer && (
                         <span className="text-cyan-300 font-black">· YOUR RACER</span>
                       )}
-                      {isBetTarget && (
-                        <span className="text-amber-300 font-black">· YOUR ACTIVE BET</span>
-                      )}
-                      {!spotlightItem.isPlayer && spotlightItem.isPlayerOwned && !isBetTarget && (
+                      {!spotlightItem.isPlayer && spotlightItem.isPlayerOwned && (
                         <span className="text-emerald-300 font-black">· OWNED NFT</span>
                       )}
                     </div>
@@ -1617,16 +1577,6 @@ export default function GrandPrix3DSimulator({
                 {raceEvent?.title || activeTrackConfig.name}
               </span>
             </div>
-
-            {/* Active Bets Ticket Indicator (Desktop / Tablet) */}
-            {currentRaceBets.length > 0 && (
-              <div className="hidden sm:flex items-center gap-1.5 bg-amber-950/90 px-3 min-h-[38px] rounded-xl border border-amber-400/50 text-amber-200 font-mono text-[11px] font-bold shadow-lg pointer-events-auto whitespace-nowrap">
-                <Ticket className="w-3.5 h-3.5 text-amber-400" />
-                <span>
-                  {currentRaceBets.length} BET{currentRaceBets.length > 1 ? "S" : ""}: {currentRaceBets.map(b => b.racerDriver.split(" ")[0]).join(", ")}
-                </span>
-              </div>
-            )}
 
             {/* Cinematic Mode HUD Quick Toggle (Desktop / Tablet; also available inside Mobile Camera Sheet) */}
             <button
@@ -1739,7 +1689,6 @@ export default function GrandPrix3DSimulator({
                 {/* Roster list ranked 1 to 10 */}
                 <div className="space-y-1">
                   {liveLeaderboard.map((item) => {
-                    const hasTicketOnRacer = currentRaceBets.some(b => b.racerId === item.id || b.racerDriver === item.driver);
                     return (
                       <div
                         key={item.id}
@@ -1750,8 +1699,6 @@ export default function GrandPrix3DSimulator({
                         className={`p-1.5 rounded-lg flex items-center justify-between gap-1 text-[11px] font-mono cursor-pointer transition-colors ${
                           item.isPlayer
                             ? "bg-cyan-500/25 border border-cyan-400/80 text-white"
-                            : hasTicketOnRacer
-                            ? "bg-amber-500/20 border border-amber-400/60 text-amber-100"
                             : focusedCarIndex === rosterRef.current.findIndex(r => r.id === item.id)
                             ? "bg-purple-900/60 border border-purple-500/50 text-white"
                             : "hover:bg-white/5 text-slate-300"
@@ -2244,74 +2191,15 @@ export default function GrandPrix3DSimulator({
                 </div>
               )}
 
-              {/* Timed Carbon 10% Bank / 90% Racers Split + Owned Fleet & Racebook Settlement */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono">
-                <div className="bg-slate-900/90 border border-white/15 rounded-xl p-3">
-                  <div className="text-[10px] text-slate-400 font-bold uppercase flex items-center gap-1">
-                    <Landmark className="w-3.5 h-3.5 text-amber-400" />
-                    <span>TIMED CARBON POOL</span>
-                  </div>
-                  <div className="text-sm font-black text-white mt-1 tabular-nums">
-                    {(settlementSummary.totalPoolCr || 0).toLocaleString()} CR · {Math.round(settlementSummary.totalPoolCrystals || 0).toLocaleString()} CRYS
-                  </div>
-                  <div className="text-[10px] text-amber-300 mt-0.5 tabular-nums">
-                    Bank (10%): {(settlementSummary.bankCutCr || 0).toLocaleString()} CR · {Math.round(settlementSummary.bankCutCrystals || 0).toLocaleString()} CRYS
-                  </div>
-                  <div className="text-[10px] text-emerald-300 tabular-nums">
-                    Racers (90%): {(settlementSummary.racerSplitCr || 0).toLocaleString()} CR · {Math.round(settlementSummary.racerSplitCrystals || 0).toLocaleString()} CRYS
-                  </div>
-                </div>
-
                 <div className="bg-cyan-950/30 border border-cyan-500/40 rounded-xl p-3">
-                  <div className="text-[10px] text-cyan-300 font-bold uppercase">
-                    {settlementSummary.isSpectatorOnly ? "YOUR OWNED FLEET SPLIT" : "PARTICIPANT & FLEET SPLIT"}
-                  </div>
+                  <div className="text-[10px] text-cyan-300 font-bold uppercase">Race Performance Reward</div>
                   <div className="text-sm font-black text-white mt-1 tabular-nums">
-                    {settlementSummary.participantRewardCredits > 0 || (settlementSummary.participantRewardCrystals || 0) > 0
-                      ? `+${settlementSummary.participantRewardCredits.toLocaleString()} CR · +${Math.round(settlementSummary.participantRewardCrystals || 0).toLocaleString()} CRYS`
-                      : "No Owned Car In Heat"}
+                    +{settlementSummary.participantRewardCredits.toLocaleString()} CR
                   </div>
                   <div className="text-[10px] text-emerald-300 mt-0.5 tabular-nums">
-                    {!settlementSummary.isSpectatorOnly && `+${settlementSummary.participantRewardFuel} FUEL · `}
-                    +{settlementSummary.participantRewardXp} XP Awarded
+                    +{settlementSummary.participantRewardFuel} FUEL · +{settlementSummary.participantRewardXp} XP
                   </div>
-                </div>
-
-                <div className={`border rounded-xl p-3 ${
-                  settlementSummary.settledBets.length > 0
-                    ? "bg-amber-950/30 border-amber-400/50"
-                    : "bg-white/5 border-white/10"
-                }`}>
-                  <div className="text-[10px] text-amber-300 font-bold uppercase flex items-center gap-1.5">
-                    <Coins className="w-3.5 h-3.5" />
-                    <span>RACEBOOK BETTING SETTLEMENT</span>
-                  </div>
-                  {settlementSummary.settledBets.length > 0 ? (
-                    <div className="mt-1 space-y-1">
-                      <div className="text-sm font-black text-emerald-300 tabular-nums">
-                        {settlementSummary.totalBetPayoutCr > 0 && `+${settlementSummary.totalBetPayoutCr.toLocaleString()} CR `}
-                        {(settlementSummary.totalBetPayoutCrystals || 0) > 0 && `+${Math.round(settlementSummary.totalBetPayoutCrystals || 0).toLocaleString()} CRYS `}
-                        {settlementSummary.totalBetPayoutFuel > 0 && `+${settlementSummary.totalBetPayoutFuel.toLocaleString()} FUEL`}
-                        {settlementSummary.totalBetPayoutCr === 0 && (settlementSummary.totalBetPayoutCrystals || 0) === 0 && settlementSummary.totalBetPayoutFuel === 0 && "0 Returned"}
-                      </div>
-                      {settlementSummary.settledBets.map((b) => (
-                        <div key={b.id} className="text-[10px] flex items-center justify-between text-slate-300 gap-1">
-                          <span className="truncate">{b.racerDriver} (P{b.finalRank})</span>
-                          <span className={(b.payoutAmount || 0) > 0 || (b.crystalPayoutAmount || 0) > 0 ? "text-emerald-300 font-bold shrink-0" : "text-rose-400 shrink-0"}>
-                            {(b.payoutAmount || 0) > 0 || (b.crystalPayoutAmount || 0) > 0
-                              ? `${(b.payoutAmount || 0) > 0 ? `+${Math.round(b.payoutAmount || 0).toLocaleString()} ${b.currency === "CRYSTALS" ? "CRYS" : b.currency}` : ""}${
-                                  b.currency !== "CRYSTALS" && (b.crystalPayoutAmount || 0) > 0
-                                    ? ` (+${Math.round(b.crystalPayoutAmount || 0).toLocaleString()} CRYS)`
-                                    : ""
-                                }`
-                              : "LOST"}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-slate-400 mt-1">No wagers placed on this heat.</div>
-                  )}
                 </div>
               </div>
 
@@ -2349,7 +2237,6 @@ export default function GrandPrix3DSimulator({
                     <div className="flex items-center gap-2.5 text-[11px] shrink-0 tabular-nums">
                       <span className="text-cyan-300 hidden sm:inline">{entry.speedMph} MPH</span>
                       <span className="text-emerald-300 font-bold">+{(entry.participantPayoutCr || 0).toLocaleString()} CR</span>
-                      <span className="text-cyan-300 font-bold">+{Math.round(entry.participantPayoutCrystals || 0).toLocaleString()} CRYS</span>
                     </div>
                   </div>
                 ))}

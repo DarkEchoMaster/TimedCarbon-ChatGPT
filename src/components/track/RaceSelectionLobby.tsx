@@ -14,6 +14,11 @@ import {
 import { TrackRaceEvent, Vehicle } from "../../types";
 import { useGame } from "../../context/GameContext";
 import { injectPlayerIntoRoster, TRACK_NAMES_BY_ID } from "../../utils/raceSchedule";
+import neoShinjukuImg from "../../assets/images/neo_shinjuku_circuit_1794752359714.jpg";
+import cyberRingImg from "../../assets/images/cyber_ring_speedway_1794752360885.jpg";
+import akinaTougeImg from "../../assets/images/akina_touge_pass_1794752361713.jpg";
+import metroDragImg from "../../assets/images/metro_drag_strip_1794752362388.jpg";
+import aetherisCityImg from "../../assets/images/aetheris_neon_districts_1787670023842.jpg";
 
 export interface RaceSelectionLobbyProps {
   currentVehicle: Vehicle;

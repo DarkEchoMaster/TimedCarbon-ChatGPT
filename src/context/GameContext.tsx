@@ -20,7 +20,6 @@ import {
   DailyMission,
   DailyMissionReward,
   DailyMissionsState,
-  RaceBet,
   RaceResultEntry,
   RaceSettlementSummary,
   BotChallenge,
@@ -28,7 +27,6 @@ import {
   ManufacturerSpecializedPart,
   PackCurrency,
   PackOpeningResult,
-  TimedCarbonBankState,
   CurrencyCode,
   MarketplacePartListing
 } from "../types";
@@ -61,7 +59,6 @@ import { buildDynamicBotChallenges, buildChallengeRaceEvent } from "../data/chal
 import { getManufacturerBodyCatalog } from "../data/manufacturerBodyParts";
 import {
   generateDailyMintedRaceSchedule,
-  calculateRacePoolSplit,
   injectPlayerIntoRoster,
   releasePlayerFromRoster,
   formatScheduledClockTime
@@ -363,33 +360,15 @@ interface GameContextType {
   }) => FuelMissionResult;
   claimChallengeReward: (challengeId: string) => { success: boolean; message: string };
   resetChallengeProgress: () => void;
-  activeBets: RaceBet[];
-  settledBets: RaceBet[];
   dailyRaceSchedule: TrackRaceEvent[];
-  timedCarbonBank: TimedCarbonBankState;
   claimRaceSlot: (raceId: string, vehicle?: Vehicle) => { success: boolean; message: string };
   releaseRaceSlot: (raceId: string) => void;
-  placeRaceBet: (params: {
-    raceId: string;
-    trackId: string;
-    trackName: string;
-    racerId: string;
-    racerDriver: string;
-    racerColor: string;
-    currency: "CR" | "CRYSTALS" | "FUEL";
-    amount: number;
-    odds: number;
-    vehicleTokenId?: number;
-    vehicleOwner?: string;
-  }) => { success: boolean; message: string; bet?: RaceBet };
   settleRaceResults: (params: {
     raceId: string;
     trackName: string;
     standings: RaceResultEntry[];
     isSpectatorOnly: boolean;
     challengeId?: string;
-    poolCredits?: number;
-    poolCrystals?: number;
   }) => RaceSettlementSummary;
   unlockedSpecializedParts: Record<string, number>;
   equipSpecializedPart: (
@@ -1280,39 +1259,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   };
 
   // ==========================================
-  // TIMED CARBON BANK & MINTED FLEET DAILY SCHEDULE
+  // MINTED FLEET DAILY RACE SCHEDULE
   // ==========================================
-  const [timedCarbonBank, setTimedCarbonBank] = useState<TimedCarbonBankState>(() => {
-    try {
-      const saved = localStorage.getItem("genesis_timed_carbon_bank");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed.totalCredits === "number") {
-          const totalCrystals =
-            typeof parsed.totalCrystals === "number"
-              ? Math.round(parsed.totalCrystals)
-              : Math.round(Number(parsed.totalImx ?? 4.85) * 100);
-          return {
-            totalCredits: parsed.totalCredits,
-            totalCrystals,
-            racesSettled: Number(parsed.racesSettled || 0)
-          };
-        }
-      }
-    } catch {}
-    return {
-      totalCredits: 18450,
-      totalCrystals: 485,
-      racesSettled: 6
-    };
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("genesis_timed_carbon_bank", JSON.stringify(timedCarbonBank));
-    } catch {}
-  }, [timedCarbonBank]);
-
   const [dailyRaceSchedule, setDailyRaceSchedule] = useState<TrackRaceEvent[]>(() =>
     generateDailyMintedRaceSchedule(vehicles, playerProfile.username)
   );
@@ -1339,13 +1287,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       if (!needsReschedule) return prev;
 
       const fresh = generateDailyMintedRaceSchedule(vehicles, playerProfile.username);
-      // Preserve any live/upcoming races that currently hold user bets so active slips stay bound
-      const betRaceIds = new Set(activeBets.map((b) => b.raceId));
-      const preservedBetEvents = prev.filter((ev) => betRaceIds.has(ev.id));
-      if (preservedBetEvents.length === 0) return fresh;
-
-      const freshFiltered = fresh.filter((ev) => !betRaceIds.has(ev.id));
-      return [...preservedBetEvents, ...freshFiltered];
+      return fresh;
     });
   }, [mintedVehicleKeySignature, playerProfile.username]);
 
@@ -1430,16 +1372,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       return { success: false, message: "No vehicle available in your garage." };
     }
 
-    const protectedIds = activeBets
-      .filter((b) => b.raceId === raceId)
-      .map((b) => b.racerId);
-
     const alreadyIn = targetRace.roster.some((r) => r.isPlayer);
     const updatedRoster = injectPlayerIntoRoster(
       targetRace.roster,
       chosenVehicle,
-      playerProfile.username || "You",
-      protectedIds
+      playerProfile.username || "You"
     );
     const playerSlotIdx = updatedRoster.findIndex((r) => r.isPlayer);
 
@@ -1466,372 +1403,56 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  // ==========================================
-  // RACE BETTING & PAYOUT SETTLEMENT
-  // ==========================================
-  const migrateSavedBets = (list: any[]): RaceBet[] =>
-    list.map((b) => {
-      const isLegacyImx = b?.currency === "IMX";
-      const crystalPayout =
-        typeof b?.crystalPayoutAmount === "number"
-          ? Math.round(b.crystalPayoutAmount)
-          : typeof b?.imxPayoutAmount === "number"
-          ? Math.round(b.imxPayoutAmount * 100)
-          : undefined;
-      return {
-        ...b,
-        currency: isLegacyImx ? ("CRYSTALS" as const) : b.currency,
-        amount: isLegacyImx && b.amount < 50 ? Math.max(1, Math.round(b.amount * 100)) : Math.round(b.amount || 0),
-        potentialPayout:
-          isLegacyImx && b.potentialPayout < 100
-            ? Math.max(1, Math.round(b.potentialPayout * 100))
-            : Math.round(b.potentialPayout || 0),
-        payoutAmount:
-          b.payoutAmount !== undefined
-            ? isLegacyImx && b.payoutAmount < 100
-              ? Math.max(1, Math.round(b.payoutAmount * 100))
-              : Math.round(b.payoutAmount)
-            : undefined,
-        crystalPayoutAmount: crystalPayout,
-        vehicleOwner:
-          typeof b.vehicleOwner === "string" && b.vehicleOwner.startsWith("0x")
-            ? `Pilot #${b.vehicleTokenId || 1000}`
-            : b.vehicleOwner
-      };
-    });
-
-  const [activeBets, setActiveBets] = useState<RaceBet[]>(() => {
-    try {
-      const saved = localStorage.getItem("genesis_active_race_bets");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return migrateSavedBets(parsed);
-      }
-    } catch {}
-    return [];
-  });
-
-  const [settledBets, setSettledBets] = useState<RaceBet[]>(() => {
-    try {
-      const saved = localStorage.getItem("genesis_settled_race_bets");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return migrateSavedBets(parsed);
-      }
-    } catch {}
-    return [];
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("genesis_active_race_bets", JSON.stringify(activeBets));
-    } catch {}
-  }, [activeBets]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("genesis_settled_race_bets", JSON.stringify(settledBets));
-    } catch {}
-  }, [settledBets]);
-
-  const placeRaceBet = (params: {
-    raceId: string;
-    trackId: string;
-    trackName: string;
-    racerId: string;
-    racerDriver: string;
-    racerColor: string;
-    currency: "CR" | "CRYSTALS" | "FUEL";
-    amount: number;
-    odds: number;
-    vehicleTokenId?: number;
-    vehicleOwner?: string;
-  }): { success: boolean; message: string; bet?: RaceBet } => {
-    const cleanAmount = Math.floor(params.amount);
-
-    if (!Number.isFinite(cleanAmount) || cleanAmount <= 0) {
-      return { success: false, message: "Enter a valid wager amount greater than 0." };
-    }
-
-    if (params.currency === "CR" && playerProfile.credits < cleanAmount) {
-      return { success: false, message: `Insufficient CR balance (${playerProfile.credits.toLocaleString()} CR available).` };
-    }
-    if (params.currency === "CRYSTALS" && (playerProfile.crystalBalance || 0) < cleanAmount) {
-      return { success: false, message: `Insufficient Crystals (${Math.round(playerProfile.crystalBalance || 0).toLocaleString()} CRYSTALS available).` };
-    }
-    if (params.currency === "FUEL" && (playerProfile.fuel || 0) < cleanAmount) {
-      return { success: false, message: `Insufficient FUEL balance (${(playerProfile.fuel || 0).toLocaleString()} FUEL available).` };
-    }
-
-    setPlayerProfile((prev) => ({
-      ...prev,
-      credits: params.currency === "CR" ? prev.credits - cleanAmount : prev.credits,
-      crystalBalance:
-        params.currency === "CRYSTALS"
-          ? Math.max(0, Math.round((prev.crystalBalance || 0) - cleanAmount))
-          : prev.crystalBalance,
-      fuel: params.currency === "FUEL" ? Math.max(0, (prev.fuel || 0) - cleanAmount) : prev.fuel
-    }));
-
-    const potentialPayout = Math.round(cleanAmount * params.odds);
-
-    const newBet: RaceBet = {
-      id: `bet-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      raceId: params.raceId,
-      trackId: params.trackId,
-      trackName: params.trackName,
-      racerId: params.racerId,
-      racerDriver: params.racerDriver,
-      racerColor: params.racerColor,
-      vehicleTokenId: params.vehicleTokenId,
-      vehicleOwner: params.vehicleOwner,
-      currency: params.currency,
-      amount: cleanAmount,
-      odds: params.odds,
-      potentialPayout,
-      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      status: "active"
-    };
-
-    setActiveBets((prev) => [newBet, ...prev]);
-
-    // Add wager into the scheduled race's CR / Crystals total pool & racer's backing pool
-    if (params.currency === "CR" || params.currency === "CRYSTALS") {
-      setDailyRaceSchedule((prev) =>
-        prev.map((ev) => {
-          if (ev.id !== params.raceId) return ev;
-          return {
-            ...ev,
-            poolCredits: params.currency === "CR" ? ev.poolCredits + cleanAmount : ev.poolCredits,
-            poolCrystals:
-              params.currency === "CRYSTALS"
-                ? Math.round((ev.poolCrystals || 0) + cleanAmount)
-                : ev.poolCrystals,
-            roster: ev.roster.map((r) => {
-              if (r.id !== params.racerId) return r;
-              return {
-                ...r,
-                placedPoolCr:
-                  params.currency === "CR"
-                    ? (r.placedPoolCr || 0) + cleanAmount
-                    : r.placedPoolCr,
-                placedPoolCrystals:
-                  params.currency === "CRYSTALS"
-                    ? Math.round((r.placedPoolCrystals || 0) + cleanAmount)
-                    : r.placedPoolCrystals
-              };
-            })
-          };
-        })
-      );
-    }
-
-    const tokenSuffix = params.vehicleTokenId ? ` (#${params.vehicleTokenId})` : "";
-    return {
-      success: true,
-      message: `Locked ${cleanAmount.toLocaleString()} ${params.currency} bet on ${params.racerDriver}${tokenSuffix} @ ${params.odds.toFixed(2)}x!`,
-      bet: newBet
-    };
-  };
-
   const settleRaceResults = (params: {
     raceId: string;
     trackName: string;
     standings: RaceResultEntry[];
     isSpectatorOnly: boolean;
     challengeId?: string;
-    poolCredits?: number;
-    poolCrystals?: number;
   }): RaceSettlementSummary => {
     const { raceId, trackName, standings, isSpectatorOnly, challengeId } = params;
-
-    // 1. Resolve total CR + Crystals placed on the race -> 10% Timed Carbon Bank, 90% Split Across Participating Racers
-    // Missions / Bot Challenge races award Credits only (no Crystals); Crystal pools & payouts apply strictly on scheduled public races.
-    const isPublicScheduledRace = !challengeId;
-    const matchedRace = dailyRaceSchedule.find((ev) => ev.id === raceId);
-    const totalPoolCr = params.poolCredits ?? matchedRace?.poolCredits ?? 24000;
-    const totalPoolCrystals = isPublicScheduledRace ? (params.poolCrystals ?? matchedRace?.poolCrystals ?? 360) : 0;
-    const split = calculateRacePoolSplit(totalPoolCr, totalPoolCrystals, Math.max(1, standings.length));
-
-    setTimedCarbonBank((prev) => ({
-      totalCredits: prev.totalCredits + split.bankCutCr,
-      totalCrystals: Math.round((prev.totalCrystals || 0) + split.bankCutCrystals),
-      racesSettled: prev.racesSettled + 1
+    const creditsByRank = [1500, 1100, 850, 650, 500, 400, 300, 250, 200, 150];
+    const fuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
+    const standingsWithRewards = standings.map((entry) => ({
+      ...entry,
+      participantPayoutCr: creditsByRank[Math.max(0, Math.min(9, entry.rank - 1))] || 150
     }));
-
-    const standingsWithPurse: RaceResultEntry[] = standings.map((entry, idx) => {
-      const rankSplit = split.perRank[entry.rank - 1] ?? split.perRank[idx] ?? { credits: 0, crystals: 0 };
-      return {
-        ...entry,
-        participantPayoutCr: rankSplit.credits,
-        participantPayoutCrystals: isPublicScheduledRace ? rankSplit.crystals : 0
-      };
-    });
-
-    // Owned vehicles participating in this race receive their share of the 90% racer split (whether driven or watched live)
-    const ownedParticipatingEntries = standingsWithPurse.filter(
-      (s) => s.isPlayer || s.isPlayerOwned
-    );
-    const ownedCarsSplitCr = ownedParticipatingEntries.reduce(
-      (sum, s) => sum + (s.participantPayoutCr || 0),
-      0
-    );
-    const ownedCarsSplitCrystals = isPublicScheduledRace
-      ? Math.round(
-          ownedParticipatingEntries.reduce(
-            (sum, s) => sum + (s.participantPayoutCrystals || 0),
-            0
-          )
-        )
-      : 0;
-
-    const playerEntry = standingsWithPurse.find((s) => s.isPlayer);
-    const participantFuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
+    const playerEntry = standingsWithRewards.find((entry) => entry.isPlayer);
     const participantRank = !isSpectatorOnly && playerEntry ? playerEntry.rank : undefined;
-
-    const participantRewardCredits =
-      ownedCarsSplitCr > 0
-        ? ownedCarsSplitCr
-        : !isSpectatorOnly && playerEntry
-        ? playerEntry.participantPayoutCr || 0
-        : 0;
-    const participantRewardCrystals = isPublicScheduledRace
-      ? ownedCarsSplitCrystals > 0
-        ? ownedCarsSplitCrystals
-        : !isSpectatorOnly && playerEntry
-        ? playerEntry.participantPayoutCrystals || 0
-        : 0
+    const participantRewardCredits = participantRank
+      ? creditsByRank[Math.max(0, Math.min(9, participantRank - 1))] || 150
       : 0;
     const participantRewardFuel = participantRank
-      ? participantFuelByRank[participantRank - 1] ?? 10
+      ? fuelByRank[Math.max(0, Math.min(9, participantRank - 1))] || 8
       : 0;
     const participantRewardXp = participantRank
       ? Math.max(120, 650 - (participantRank - 1) * 55)
-      : 75;
-
-    // 2. Placement-based Betting Payout Multipliers (CR, CRYSTALS, FUEL) — plus Crystal pool dividends on winning public race bets
-    const roundBetPayout = (_currency: "CR" | "CRYSTALS" | "FUEL", raw: number): number =>
-      Math.round(raw);
-
-    const getBetPayoutForRank = (bet: RaceBet, rank: number): number => {
-      const fullWin = bet.amount * bet.odds;
-      if (rank === 1) return roundBetPayout(bet.currency, fullWin);
-      if (rank === 2)
-        return roundBetPayout(
-          bet.currency,
-          Math.max(bet.amount * 1.1, fullWin * 0.55)
-        );
-      if (rank === 3)
-        return roundBetPayout(
-          bet.currency,
-          Math.max(bet.amount * 0.75, fullWin * 0.3)
-        );
-      if (rank === 4) return roundBetPayout(bet.currency, bet.amount * 0.4);
-      if (rank === 5) return roundBetPayout(bet.currency, bet.amount * 0.2);
-      return 0;
-    };
-
-    const matchingBets = activeBets.filter((b) => b.raceId === raceId);
-    const remainingBets = activeBets.filter((b) => b.raceId !== raceId);
-
-    let totalBetPayoutCr = 0;
-    let totalBetPayoutCrystals = 0;
-    let totalBetPayoutFuel = 0;
-
-    const settledForRace: RaceBet[] = matchingBets.map((bet) => {
-      const matchedStanding = standingsWithPurse.find(
-        (s) =>
-          s.id === bet.racerId ||
-          s.driver === bet.racerDriver ||
-          (bet.vehicleTokenId && s.tokenId === bet.vehicleTokenId)
-      );
-      const finalRank = matchedStanding?.rank ?? 10;
-      const payoutAmount = getBetPayoutForRank(bet, finalRank);
-
-      let crystalPayoutAmount = 0;
-      if (isPublicScheduledRace && payoutAmount > 0) {
-        if (bet.currency === "CRYSTALS") {
-          crystalPayoutAmount = payoutAmount;
-        } else if (finalRank <= 5) {
-          const crEq = bet.currency === "CR" ? bet.amount : bet.amount * 40;
-          const rankMult =
-            finalRank === 1
-              ? 0.45
-              : finalRank === 2
-              ? 0.25
-              : finalRank === 3
-              ? 0.14
-              : finalRank === 4
-              ? 0.08
-              : 0.04;
-          crystalPayoutAmount = Math.round(
-            Math.min(
-              Math.max(5, totalPoolCrystals * 0.45),
-              (crEq / 25) * bet.odds * rankMult
-            )
-          );
-        }
-      }
-
-      if (bet.currency === "CR") totalBetPayoutCr += payoutAmount;
-      else if (bet.currency === "FUEL") totalBetPayoutFuel += payoutAmount;
-
-      if (crystalPayoutAmount > 0) {
-        totalBetPayoutCrystals += Math.round(crystalPayoutAmount);
-      }
-
-      return {
-        ...bet,
-        status: "settled" as const,
-        finalRank,
-        payoutAmount,
-        crystalPayoutAmount
-      };
-    });
-
-    if (matchingBets.length > 0) {
-      setActiveBets(remainingBets);
-      setSettledBets((prev) => [...settledForRace, ...prev].slice(0, 30));
-    }
-
-    // Credit player balance for owned fleet / participant placement & settled bets (CR + CRYSTALS + FUEL)
-    setPlayerProfile((prev) => ({
-      ...prev,
-      credits: prev.credits + participantRewardCredits + totalBetPayoutCr,
-      crystalBalance: Math.round(
-        (prev.crystalBalance || 0) + participantRewardCrystals + totalBetPayoutCrystals
-      ),
-      fuel: (prev.fuel || 0) + participantRewardFuel + totalBetPayoutFuel,
-      xp: (prev.xp || 0) + participantRewardXp
-    }));
+      : 0;
 
     if (!isSpectatorOnly) {
+      setPlayerProfile((prev) => ({
+        ...prev,
+        credits: prev.credits + participantRewardCredits,
+        fuel: (prev.fuel || 0) + participantRewardFuel,
+        xp: (prev.xp || 0) + participantRewardXp
+      }));
       recordDailyMissionProgress("race_completed");
-      if (playerEntry) {
-        recordDailyMissionProgress("top_speed", playerEntry.speedMph);
-      }
+      if (playerEntry) recordDailyMissionProgress("top_speed", playerEntry.speedMph);
     }
 
-    // 3. Evaluate Daily / Weekly AI Bot Challenge Progression
     let challengeTitle: string | undefined;
     let challengeProgressUpdated = false;
     let challengeCompletedNow = false;
     if (!isSpectatorOnly && challengeId && participantRank !== undefined) {
-      const matchedChallenge = botChallenges.find((c) => c.id === challengeId);
+      const matchedChallenge = botChallenges.find((challenge) => challenge.id === challengeId);
       if (matchedChallenge) {
         challengeTitle = matchedChallenge.title;
-        if (
-          participantRank <= matchedChallenge.targetRankMax &&
-          !matchedChallenge.isCompleted
-        ) {
+        if (participantRank <= matchedChallenge.targetRankMax && !matchedChallenge.isCompleted) {
           const nextCount = Math.min(
             matchedChallenge.targetCompletions,
             matchedChallenge.currentCompletions + 1
           );
-          setChallengeProgressById((prev) => ({
-            ...prev,
-            [challengeId]: nextCount
-          }));
+          setChallengeProgressById((prev) => ({ ...prev, [challengeId]: nextCount }));
           challengeProgressUpdated = true;
           challengeCompletedNow = nextCount >= matchedChallenge.targetCompletions;
         }
@@ -1844,22 +1465,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       isSpectatorOnly,
       participantRank,
       participantRewardCredits,
-      participantRewardCrystals,
       participantRewardFuel,
       participantRewardXp,
-      totalPoolCr: split.totalCr,
-      totalPoolCrystals: split.totalCrystals,
-      bankCutCr: split.bankCutCr,
-      bankCutCrystals: split.bankCutCrystals,
-      racerSplitCr: split.racerSplitCr,
-      racerSplitCrystals: split.racerSplitCrystals,
-      ownedCarsSplitCr,
-      ownedCarsSplitCrystals,
-      settledBets: settledForRace,
-      totalBetPayoutCr,
-      totalBetPayoutCrystals,
-      totalBetPayoutFuel,
-      standings: standingsWithPurse,
+      standings: standingsWithRewards,
       challengeId,
       challengeTitle,
       challengeProgressUpdated,
@@ -4049,13 +3657,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       competeFuelMission,
       claimChallengeReward,
       resetChallengeProgress,
-      activeBets,
-      settledBets,
       dailyRaceSchedule,
-      timedCarbonBank,
       claimRaceSlot,
       releaseRaceSlot,
-      placeRaceBet,
       settleRaceResults,
       unlockedSpecializedParts,
       equipSpecializedPart,
@@ -4144,33 +3748,16 @@ export function useGame(): GameContextType {
       competeFuelMission: () => ({ success: false, message: "Context unavailable" }),
       claimChallengeReward: () => ({ success: false, message: "" }),
       resetChallengeProgress: () => {},
-      activeBets: [],
-      settledBets: [],
       dailyRaceSchedule: [],
-      timedCarbonBank: { totalCredits: 18450, totalCrystals: 485, racesSettled: 6 },
       claimRaceSlot: () => ({ success: false, message: "Context unavailable" }),
       releaseRaceSlot: () => {},
-      placeRaceBet: () => ({ success: false, message: "Context unavailable" }),
       settleRaceResults: (params) => ({
         raceId: params.raceId,
         trackName: params.trackName,
         isSpectatorOnly: params.isSpectatorOnly,
         participantRewardCredits: 0,
-        participantRewardCrystals: 0,
         participantRewardFuel: 0,
         participantRewardXp: 0,
-        totalPoolCr: 0,
-        totalPoolCrystals: 0,
-        bankCutCr: 0,
-        bankCutCrystals: 0,
-        racerSplitCr: 0,
-        racerSplitCrystals: 0,
-        ownedCarsSplitCr: 0,
-        ownedCarsSplitCrystals: 0,
-        settledBets: [],
-        totalBetPayoutCr: 0,
-        totalBetPayoutCrystals: 0,
-        totalBetPayoutFuel: 0,
         standings: params.standings
       }),
       unlockedSpecializedParts: {},

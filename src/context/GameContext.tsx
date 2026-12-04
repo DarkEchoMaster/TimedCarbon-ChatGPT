@@ -719,6 +719,25 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return INITIAL_PLAYER_PROFILE;
   });
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/store/wallet", { credentials: "same-origin", cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) return null;
+        return await response.json() as { credits?: number; gems?: number };
+      })
+      .then(wallet => {
+        if (!active || !wallet) return;
+        setPlayerProfile(prev => ({
+          ...prev,
+          credits: Math.max(0, Number(wallet.credits) || 0),
+          crystalBalance: Math.max(0, Number(wallet.gems) || 0)
+        }));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   const [crews, setCrews] = useState<Crew[]>(() => {
     try {
       const saved = localStorage.getItem("genesis_crews");

@@ -82,6 +82,33 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
   const audioMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams(window.location.search);
+    const purchaseStatus = params.get("purchase");
+    const syncWallet = async () => {
+      for (let attempt = 0; attempt < (purchaseStatus === "success" ? 10 : 1); attempt++) {
+        try {
+          const response = await fetch("/api/wallet/me", { credentials: "same-origin", cache: "no-store" });
+          if (response.ok) {
+            const data = await response.json();
+            if (!cancelled && data.balances && data.userId) {
+              updatePurchasedCurrencyBalances({ userId: data.userId, credits: data.balances.credits, gems: data.balances.gems });
+              return;
+            }
+          }
+        } catch { /* retry after payment redirect */ }
+        if (purchaseStatus !== "success") break;
+        await new Promise((resolve) => window.setTimeout(resolve, 1200));
+      }
+    };
+    if (purchaseStatus === "success" || purchaseStatus === "cancelled") {
+      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+    }
+    void syncWallet();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
     const unsub = subscribeAudioSettings((next) => setAudioSettings(next));
     return unsub;
   }, []);

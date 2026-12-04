@@ -183,17 +183,12 @@ export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, o
 
   const navItems = [
     { id: "home", label: "HOME", icon: Home },
-    { id: "race", label: "RACE", icon: Flag },
+    { id: "race", label: "DRIVE", icon: Flag },
     { id: "garage", label: "GARAGE", icon: Car },
-    { id: "workshop", label: "INVENTORY", icon: Package },
-    { id: "competitive", label: "RANKS", icon: Trophy },
-    { id: "contracts", label: "SHOWROOM", icon: ShieldCheck, hasBadge: true },
-    { id: "marketplace", label: "TRADING", icon: ArrowRightLeft },
-    { id: "collection", label: "COLLECTION", icon: Box },
+    { id: "contracts", label: "SHOWROOM", icon: ShieldCheck },
+    { id: "marketplace", label: "MARKET", icon: ArrowRightLeft },
     { id: "crews", label: "CREWS", icon: Users },
-    { id: "story", label: "MISSIONS", icon: FileText },
-    { id: "profile", label: "PROFILE", icon: User },
-    { id: "wallet", label: "WALLET", icon: Wallet }
+    { id: "profile", label: "PROFILE", icon: User }
   ];
 
   return (

@@ -312,7 +312,6 @@ export function buildChallengeRaceEvent(params: {
     topSpeed: playerTopSpeed,
     accel: 1.22,
     winChancePct: 14,
-    odds: 3.1
   };
 
   const botEntries: RaceRacerLineupItem[] = BOT_POOL.slice(0, Math.max(1, challenge.aiGridSize - 1)).map((bot, idx) => {
@@ -339,7 +338,6 @@ export function buildChallengeRaceEvent(params: {
       topSpeed: botTopSpeed,
       accel: 1.15 + (idx % 4) * 0.03,
       winChancePct: Math.max(6, 14 - idx),
-      odds: Number((2.2 + idx * 0.45).toFixed(2))
     };
   });
 

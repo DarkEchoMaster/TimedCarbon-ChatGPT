@@ -728,11 +728,25 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       })
       .then(wallet => {
         if (!active || !wallet) return;
-        setPlayerProfile(prev => ({
-          ...prev,
+        const current = {
           credits: Math.max(0, Number(wallet.credits) || 0),
-          crystalBalance: Math.max(0, Number(wallet.gems) || 0)
-        }));
+          gems: Math.max(0, Number(wallet.gems) || 0)
+        };
+        let previous = { credits: 0, gems: 0 };
+        try {
+          const saved = localStorage.getItem("genesis_stripe_wallet_synced");
+          if (saved) previous = { ...previous, ...JSON.parse(saved) };
+          localStorage.setItem("genesis_stripe_wallet_synced", JSON.stringify(current));
+        } catch {}
+        const addedCredits = Math.max(0, current.credits - previous.credits);
+        const addedGems = Math.max(0, current.gems - previous.gems);
+        if (addedCredits || addedGems) {
+          setPlayerProfile(prev => ({
+            ...prev,
+            credits: Math.max(0, Number(prev.credits) || 0) + addedCredits,
+            crystalBalance: Math.max(0, Number(prev.crystalBalance) || 0) + addedGems
+          }));
+        }
       })
       .catch(() => {});
     return () => { active = false; };

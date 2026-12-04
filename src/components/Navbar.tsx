@@ -579,7 +579,7 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
             <Gem className="w-4 h-4 text-purple-300 shrink-0" /><span className="text-[11px] sm:text-xs font-black font-mono text-white tabular-nums truncate">{(playerProfile.crystalBalance ?? 0).toLocaleString()}</span><span className="hidden sm:inline text-[8px] font-mono font-bold tracking-wider text-purple-300">GEMS</span><Plus className="w-3 h-3 text-purple-300 shrink-0" />
           </button>
         </div>
-        <CurrencyPurchaseModal currency={purchaseCurrency} onClose={() => setPurchaseCurrency(null)} onBalanceUpdate={updatePurchasedCurrencyBalances} />
+        <CurrencyPurchaseModal currency={purchaseCurrency} onClose={() => setPurchaseCurrency(null)} />
 
         {/* BOTTOM ROW: Horizontal Navigation Menu with Icons + All Pages Navigator */}
         <div className="relative mt-2.5 pt-2 border-t border-white/5">

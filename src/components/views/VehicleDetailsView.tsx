@@ -9,14 +9,11 @@ import Part3DThumbnail from "../track/Part3DThumbnail";
 import {
   ArrowLeft,
   Gauge,
-  Wallet,
   Info,
   CheckCircle,
   ShieldCheck,
   History,
   Settings,
-  CreditCard,
-  Gem
 } from "lucide-react";
 import { useState } from "react";
 
@@ -30,7 +27,6 @@ export default function VehicleDetailsView() {
     playerProfile
   } = useGame();
 
-  const [buyMethod, setBuyMethod] = useState<"stripe" | "crypto">("crypto");
   const [buyingStatus, setBuyingStatus] = useState<"idle" | "processing" | "success">("idle");
 
   const car =
@@ -60,7 +56,7 @@ export default function VehicleDetailsView() {
     setBuyingStatus("processing");
 
     setTimeout(() => {
-      const success = purchaseVehicle(car.id, buyMethod);
+      const success = purchaseVehicle(car.id);
       if (success) {
         setBuyingStatus("success");
       } else {
@@ -173,39 +169,14 @@ export default function VehicleDetailsView() {
 
           {car.isListed && !isPlayerOwned && (
             <div className="bg-glass rounded-2xl p-5 border border-cyan-500/30 space-y-4">
-              <div className="flex justify-between items-baseline">
+              <div className="flex justify-between items-baseline gap-3">
                 <div>
                   <h3 className="text-sm font-black text-white uppercase">Acquire Vehicle</h3>
-                  <p className="text-xs text-slate-400">Instant Crystal Vault settlement</p>
+                  <p className="text-xs text-slate-400">Use credits earned in races and missions</p>
                 </div>
-                <span className="text-2xl font-black text-cyan-400 font-mono tabular-nums">
-                  {car.listPrice} CRYSTALS
+                <span className="text-xl font-black text-cyan-400 font-mono tabular-nums">
+                  {(car.listPrice || 0).toLocaleString()} {car.listCurrency === "Credits" ? "CR" : "CRYSTALS"}
                 </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 bg-black/40 p-1 rounded-lg border border-white/10">
-                <button
-                  id="checkout-crypto-method"
-                  onClick={() => setBuyMethod("crypto")}
-                  className={`py-2 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    buyMethod === "crypto"
-                      ? "bg-purple-600 text-white"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  <Gem className="w-3.5 h-3.5" /> Crystal Vault
-                </button>
-                <button
-                  id="checkout-stripe-method"
-                  onClick={() => setBuyMethod("stripe")}
-                  className={`py-2 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    buyMethod === "stripe"
-                      ? "bg-purple-600 text-white"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  <CreditCard className="w-3.5 h-3.5" /> Card / Express Pay
-                </button>
               </div>
 
               {buyingStatus === "idle" && (
@@ -214,16 +185,13 @@ export default function VehicleDetailsView() {
                   onClick={handlePurchase}
                   className="w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs tracking-wider uppercase rounded-lg transition-colors cursor-pointer"
                 >
-                  {buyMethod === "crypto" ? "Confirm Crystal Purchase" : "Checkout with Card"}
+                  Acquire with In-Game Currency
                 </button>
               )}
 
               {buyingStatus === "processing" && (
-                <button
-                  disabled
-                  className="w-full py-2.5 bg-slate-800 text-slate-400 font-bold text-xs rounded-lg flex items-center justify-center gap-2"
-                >
-                  <Settings className="w-4 h-4 animate-spin text-purple-400" /> Settling Order...
+                <button disabled className="w-full py-2.5 bg-slate-800 text-slate-400 font-bold text-xs rounded-lg flex items-center justify-center gap-2">
+                  <Settings className="w-4 h-4 animate-spin text-purple-400" /> Processing Purchase...
                 </button>
               )}
 

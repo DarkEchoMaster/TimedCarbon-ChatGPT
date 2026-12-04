@@ -354,7 +354,6 @@ export function buildChallengeRaceEvent(params: {
     startsInSeconds: 0,
     elapsedSeconds: 0,
     initialProgressRatio: 0,
-    poolCredits: challenge.rewards.credits,
     roster: [playerEntry, ...botEntries]
   };
 }

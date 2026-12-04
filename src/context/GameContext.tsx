@@ -235,14 +235,6 @@ interface GameContextType {
   racingPreferences: RacingPreferences | null;
   hqRenderMode: boolean;
   setHqRenderMode: (val: boolean) => void;
-  connectWallet: (walletType?: "PilotVault") => void;
-  disconnectWallet: () => void;
-  purchaseWalletAsset: (params: {
-    asset: "CR" | "CRYSTALS" | "FUEL";
-    amount: number;
-    priceUsd: number;
-    label: string;
-  }) => { success: boolean; message: string };
   convertCreditsToFuel: (creditsAmount: number) => {
     success: boolean;
     message: string;
@@ -307,7 +299,6 @@ interface GameContextType {
   setSelectedVehicleId: (id: string | null) => void;
   setRacingPreferences: (prefs: RacingPreferences | null) => void;
   startRacing: (prefs?: RacingPreferences) => void;
-  purchaseVehicle: (vehicleId: string, paymentMethod: "crypto" | "stripe") => boolean;
   listVehicle: (vehicleId: string, price: number, currency?: "CRYSTALS" | "Credits") => void;
   unlistVehicle: (vehicleId: string) => void;
   installPart: (vehicleId: string, partKey: keyof VehicleParts, level: any) => void;
@@ -1623,79 +1614,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Pilot Telemetry Vault connection
-  const connectWallet = (walletType: "PilotVault" = "PilotVault") => {
-    setPlayerProfile(prev => ({
-      ...prev,
-      walletConnected: true,
-      walletType,
-      walletAddress: "TC-PILOT-01",
-      crystalBalance: (prev.crystalBalance || 0) > 0 ? Math.round(prev.crystalBalance) : 850
-    }));
-  };
-
-  const disconnectWallet = () => {
-    setPlayerProfile(prev => ({
-      ...prev,
-      walletConnected: false,
-      walletType: "None",
-      walletAddress: undefined
-    }));
-  };
-
-  // Purchase vehicle (Card OR Crystals)
-  const purchaseVehicle = (vehicleId: string, paymentMethod: "crypto" | "stripe"): boolean => {
-    const targetIdx = vehicles.findIndex(v => v.id === vehicleId);
-    if (targetIdx === -1) return false;
-    const vehicle = vehicles[targetIdx];
-
-    const price = Math.round(vehicle.listPrice || 150);
-
-    if (paymentMethod === "crypto") {
-      if ((playerProfile.crystalBalance || 0) < price) {
-        return false;
-      }
-      // Deduct balance
-      setPlayerProfile(prev => ({
-        ...prev,
-        crystalBalance: Math.max(0, Math.round((prev.crystalBalance || 0) - price))
-      }));
-    } else {
-      // Card checkout simulation
-      setPlayerProfile(prev => ({
-        ...prev,
-        credits: prev.credits > 200 ? prev.credits - 100 : prev.credits
-      }));
-    }
-
-    // Transfer ownership to player
-    const updatedVehicles = [...vehicles];
-    const originalOwner = vehicle.owner;
-    
-    updatedVehicles[targetIdx] = {
-      ...vehicle,
-      owner: "Player",
-      isListed: false,
-      listPrice: undefined,
-      history: [
-        {
-          id: `tx-sale-${Date.now()}`,
-          tokenId: vehicle.tokenId,
-          type: "Sale",
-          from: originalOwner,
-          to: playerProfile.walletAddress || "Player",
-          price,
-          currency: paymentMethod === "crypto" ? "CRYSTALS" : "USD",
-          timestamp: new Date().toISOString()
-        },
-        ...vehicle.history
-      ]
-    };
-
-    setVehicles(updatedVehicles);
-    return true;
-  };
-
   // List a vehicle for sale on the player driven trading floor
   const listVehicle = (
     vehicleId: string,
@@ -1828,7 +1746,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               id: `tx-bid-${Date.now()}`,
               tokenId: v.tokenId,
               type: "Bid",
-              from: playerProfile.walletAddress || "Player",
+              from: "Player",
               to: v.owner,
               price: cleanBid,
               currency: "CRYSTALS",
@@ -2629,7 +2547,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     const amountPaid =
       currency === "CRYSTALS" ? pack.priceCrystals :
-      currency === "CARD" ? parseFloat((pack.priceCrystals * 0.0145 + 1.99).toFixed(2)) :
       pack.priceCr;
 
     if (currency === "CRYSTALS") {
@@ -2642,7 +2559,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // Deduct pack currency (CARD clears directly via third-party checkout)
     setPlayerProfile(prev => ({
       ...prev,
       crystalBalance: currency === "CRYSTALS" ? Math.max(0, Math.round((prev.crystalBalance || 0) - amountPaid)) : prev.crystalBalance,
@@ -2751,7 +2667,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     const amountPaid =
       currency === "CRYSTALS" ? pack.priceCrystals :
-      currency === "CARD" ? parseFloat((pack.priceCrystals * 0.0145 + 2.99).toFixed(2)) :
       pack.priceCr;
 
     if (currency === "CRYSTALS") {
@@ -2893,7 +2808,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       horsepower,
       owner: "Player",
       isListed: false,
-      listCurrency: currency === "CR" ? "Credits" : currency === "CARD" ? "USD" : "CRYSTALS",
+      listCurrency: currency === "CR" ? "Credits" : "CRYSTALS",
       rarity: rolledRarity,
       imageUrl: "",
       specializedPartIds: specIds,
@@ -2904,9 +2819,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           tokenId,
           type: "Mint",
           from: `FACTORY_${mfg.toUpperCase()}`,
-          to: playerProfile.walletAddress || "Player",
+          to: "Player",
           price: amountPaid,
-          currency: currency === "CRYSTALS" ? "CRYSTALS" : currency === "CARD" ? "USD" : "Credits",
+          currency: currency === "CRYSTALS" ? "CRYSTALS" : "Credits",
           timestamp: new Date().toISOString()
         }
       ]
@@ -2954,7 +2869,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const { manufacturer, model, priceCrystals, priceCr, baseCPR, horsepower, rarity, paintColor, currency } = params;
     const amountPaid =
       currency === "CRYSTALS" ? priceCrystals :
-      currency === "CARD" ? parseFloat((priceCrystals * 0.0145 + 4.99).toFixed(2)) :
       priceCr;
 
     if (currency === "CRYSTALS" && (playerProfile.crystalBalance || 0) < amountPaid) {
@@ -3006,7 +2920,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       horsepower,
       owner: "Player",
       isListed: false,
-      listCurrency: currency === "CR" ? "Credits" : currency === "CARD" ? "USD" : "CRYSTALS",
+      listCurrency: currency === "CR" ? "Credits" : "CRYSTALS",
       rarity,
       imageUrl: "",
       editionBadge: "FACTORY DIRECT",
@@ -3016,9 +2930,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           tokenId,
           type: "Mint",
           from: `${manufacturer.toUpperCase()}_DIRECT`,
-          to: playerProfile.walletAddress || "Player",
+          to: "Player",
           price: amountPaid,
-          currency: currency === "CRYSTALS" ? "CRYSTALS" : currency === "CARD" ? "USD" : "Credits",
+          currency: currency === "CRYSTALS" ? "CRYSTALS" : "Credits",
           timestamp: new Date().toISOString()
         }
       ]
@@ -3037,34 +2951,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     return {
       success: true,
-      message: `Purchased ${manufacturer} ${model} (#${tokenId}) via ${currency === "CARD" ? "Express Checkout" : currency}!`,
+      message: `Purchased ${manufacturer} ${model} (#${tokenId}) with ${currency}.`,
       vehicle: newVehicle
-    };
-  };
-
-  const purchaseWalletAsset = (params: {
-    asset: "CR" | "CRYSTALS" | "FUEL";
-    amount: number;
-    priceUsd: number;
-    label: string;
-  }): { success: boolean; message: string } => {
-    const cleanAmt = Math.max(0, Math.round(params.amount));
-    if (!Number.isFinite(cleanAmt) || cleanAmt <= 0) {
-      return { success: false, message: "Enter a valid positive amount." };
-    }
-    setPlayerProfile((prev) => ({
-      ...prev,
-      credits: params.asset === "CR" ? prev.credits + cleanAmt : prev.credits,
-      crystalBalance:
-        params.asset === "CRYSTALS"
-          ? Math.round((prev.crystalBalance || 0) + cleanAmt)
-          : prev.crystalBalance,
-      fuel: params.asset === "FUEL" ? (prev.fuel || 0) + cleanAmt : prev.fuel
-    }));
-    const displayAmt = cleanAmt.toLocaleString();
-    return {
-      success: true,
-      message: `Purchased ${displayAmt} ${params.asset} (${params.label}) for $${params.priceUsd.toFixed(2)}.`
     };
   };
 
@@ -3528,7 +3416,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
                 tokenId: v.tokenId,
                 type: "Trade",
                 from: counterOwner,
-                to: playerProfile.walletAddress || "Player",
+                to: "Player",
                 price: cleanSweetener > 0 ? cleanSweetener : undefined,
                 currency:
                   cleanSweetener > 0
@@ -3553,7 +3441,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
                 id: `tx-trade-out-${Date.now()}`,
                 tokenId: v.tokenId,
                 type: "Trade",
-                from: playerProfile.walletAddress || "Player",
+                from: "Player",
                 to: counterOwner,
                 price: cleanSweetener > 0 ? cleanSweetener : undefined,
                 currency:
@@ -3603,9 +3491,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       startRacing,
       hqRenderMode,
       setHqRenderMode,
-      connectWallet,
-      disconnectWallet,
-      purchaseWalletAsset,
       convertCreditsToFuel,
       exchangeCurrencies,
       purchaseMarketPart,
@@ -3620,7 +3505,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       setActiveTab,
       goBackTab,
       setSelectedVehicleId,
-      purchaseVehicle,
       listVehicle,
       unlistVehicle,
       installPart,
@@ -3692,9 +3576,6 @@ export function useGame(): GameContextType {
       racingPreferences: null,
       hqRenderMode: false,
       setHqRenderMode: () => {},
-      connectWallet: () => {},
-      disconnectWallet: () => {},
-      purchaseWalletAsset: () => ({ success: false, message: "Context unavailable" }),
       convertCreditsToFuel: () => ({ success: false, message: "Context unavailable" }),
       exchangeCurrencies: () => ({ success: false, message: "Context unavailable" }),
       purchaseMarketPart: () => ({ success: false, message: "Context unavailable" }),
@@ -3711,7 +3592,6 @@ export function useGame(): GameContextType {
       setSelectedVehicleId: () => {},
       setRacingPreferences: () => {},
       startRacing: () => {},
-      purchaseVehicle: () => false,
       listVehicle: () => {},
       unlistVehicle: () => {},
       installPart: () => {},

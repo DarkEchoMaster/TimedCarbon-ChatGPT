@@ -238,7 +238,7 @@ export default function MarketplaceView() {
     const res = tradeVehicles({
       playerVehicleId: offeredTradeCar.id,
       targetVehicleId: targetTradeCar.id,
-      sweetenerCurrency,
+      sweetenerCurrency: "CR",
       sweetenerAmount: parseFloat(sweetenerAmount) || 0
     });
 
@@ -487,25 +487,14 @@ export default function MarketplaceView() {
                 <div className="grid grid-cols-3 gap-2">
                   <input
                     type="number"
-                    step={sellCurrency === "CRYSTALS" ? "5" : "100"}
-                    min={sellCurrency === "CRYSTALS" ? "5" : "500"}
+                    step="100"
+                    min="100"
                     value={sellPrice}
                     onChange={(e) => setSellPrice(e.target.value)}
                     required
                     className="col-span-2 bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-xs text-white font-mono tabular-nums focus:outline-none"
                   />
-                  <select
-                    value={sellCurrency}
-                    onChange={(e) => {
-                      const nextCur = e.target.value as "CRYSTALS" | "Credits";
-                      setSellCurrency(nextCur);
-                      setSellPrice(nextCur === "CRYSTALS" ? "150" : "15000");
-                    }}
-                    className="bg-black/60 border border-white/10 rounded-lg px-2 py-2 text-xs text-cyan-300 font-mono font-bold focus:outline-none"
-                  >
-                    <option value="CRYSTALS">CRYS</option>
-                    <option value="Credits">CR</option>
-                  </select>
+
                 </div>
 
                 <button
@@ -634,7 +623,7 @@ export default function MarketplaceView() {
                               </div>
                               <div className="text-cyan-300">
                                 Listed: {Math.round(targetTradeCar.listPrice || 0).toLocaleString()}{" "}
-                                {targetTradeCar.listCurrency === "Credits" ? "CR" : "CRYS"}
+                                {"CR"}
                               </div>
                             </div>
                           </div>
@@ -644,33 +633,19 @@ export default function MarketplaceView() {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-1">
                         <div className="space-y-1">
                           <label className="text-[10px] font-mono text-slate-400 uppercase block">
-                            Optional Sweetener (Add CR / CRYS)
+                            Optional Credit Sweetener (CR)
                           </label>
                           <input
                             type="number"
                             min="0"
-                            step={sweetenerCurrency === "CRYSTALS" ? "5" : "100"}
+                            step="100"
                             value={sweetenerAmount}
                             onChange={(e) => setSweetenerAmount(e.target.value)}
                             className="w-full bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-mono tabular-nums focus:outline-none"
                           />
                         </div>
 
-                        <div className="space-y-1">
-                          <label className="text-[10px] font-mono text-slate-400 uppercase block">
-                            Currency
-                          </label>
-                          <select
-                            value={sweetenerCurrency}
-                            onChange={(e) =>
-                              setSweetenerCurrency(e.target.value as "CR" | "CRYSTALS")
-                            }
-                            className="w-full bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-mono focus:outline-none"
-                          >
-                            <option value="CR">Credits (CR)</option>
-                            <option value="CRYSTALS">Crystals (CRYS)</option>
-                          </select>
-                        </div>
+
 
                         <button
                           type="submit"
@@ -1053,28 +1028,12 @@ export default function MarketplaceView() {
                       Your Owned Parts · Instant Trade-In ({partsInventory.length})
                     </h3>
                     <p className="text-xs text-slate-400">
-                      Trade any owned part from your inventory for CR, FUEL, or CRYSTALS, or select it as your swap offer.
+                      Trade any owned part from your inventory for credits, or select it as your swap offer.
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-slate-400">Receive:</span>
-                    {(["CR", "FUEL", "CRYSTALS"] as CurrencyCode[]).map((cur) => (
-                      <button
-                        key={cur}
-                        type="button"
-                        onClick={() => setInventoryCashoutCurrency(cur)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer ${
-                          inventoryCashoutCurrency === cur
-                            ? "bg-cyan-500 text-black"
-                            : "bg-white/5 text-slate-300 hover:bg-white/10"
-                        }`}
-                      >
-                        {cur === "CRYSTALS" ? "CRYS" : cur}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                  <div className="text-[11px] font-mono text-amber-300">Payout: CR Credits</div>
+               </div>
 
                 {partsInventory.length === 0 ? (
                   <p className="text-xs text-slate-500 py-4 text-center">
@@ -1134,7 +1093,7 @@ export default function MarketplaceView() {
                               onClick={() => {
                                 const res = sellOwnedPart({
                                   partId: ownedPart.id,
-                                  currency: inventoryCashoutCurrency
+                                  currency: "CR"
                                 });
                                 setTradeFeedback({
                                   type: res.success ? "success" : "error",

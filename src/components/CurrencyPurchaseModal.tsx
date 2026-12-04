@@ -20,12 +20,10 @@ const PACKS = {
 export default function CurrencyPurchaseModal({ currency, onClose }: {
   currency: Currency;
   onClose: () => void;
-  onBalanceUpdate: (balances: { credits: number; gems: number; fuel?: number }) => void;
 }) {
   const [loading, setLoading] = useState<PackageId | null>(null);
   const [error, setError] = useState("");
   if (!currency) return null;
-  const isFuel = currency === "fuel";
   const title = currency === "credits" ? "Purchase Credits" : currency === "gems" ? "Purchase Gems" : "Fuel Supply";
   const Icon = currency === "credits" ? Coins : currency === "gems" ? Gem : Flame;
 
@@ -58,7 +56,7 @@ export default function CurrencyPurchaseModal({ currency, onClose }: {
           </div>
           <button type="button" onClick={onClose} aria-label="Close currency store" className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10"><X className="w-5 h-5" /></button>
         </div>
-        {isFuel ? (
+        {currency === "fuel" ? (
           <div className="p-6 text-center space-y-3">
             <Flame className="w-10 h-10 mx-auto text-cyan-300" />
             <h3 className="text-white font-bold">Earn fuel on the track</h3>

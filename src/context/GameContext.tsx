@@ -299,6 +299,7 @@ interface GameContextType {
   setSelectedVehicleId: (id: string | null) => void;
   setRacingPreferences: (prefs: RacingPreferences | null) => void;
   startRacing: (prefs?: RacingPreferences) => void;
+  purchaseVehicle: (vehicleId: string) => boolean;
   listVehicle: (vehicleId: string, price: number, currency?: "CRYSTALS" | "Credits") => void;
   unlistVehicle: (vehicleId: string) => void;
   installPart: (vehicleId: string, partKey: keyof VehicleParts, level: any) => void;
@@ -1614,6 +1615,45 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const purchaseVehicle = (vehicleId: string): boolean => {
+    const targetIdx = vehicles.findIndex((vehicle) => vehicle.id === vehicleId);
+    if (targetIdx === -1) return false;
+    const vehicle = vehicles[targetIdx];
+    if (!vehicle.isListed || vehicle.owner === "Player") return false;
+
+    const price = Math.max(0, Math.round(vehicle.listPrice || 0));
+    const usesCredits = vehicle.listCurrency === "Credits";
+    if (usesCredits && playerProfile.credits < price) return false;
+    if (!usesCredits && (playerProfile.crystalBalance || 0) < price) return false;
+
+    setPlayerProfile((prev) => ({
+      ...prev,
+      credits: usesCredits ? prev.credits - price : prev.credits,
+      crystalBalance: usesCredits
+        ? prev.crystalBalance
+        : Math.max(0, Math.round((prev.crystalBalance || 0) - price))
+    }));
+
+    const updatedVehicles = [...vehicles];
+    updatedVehicles[targetIdx] = {
+      ...vehicle,
+      owner: "Player",
+      isListed: false,
+      listPrice: undefined,
+      history: [{
+        id: "tx-sale-" + Date.now(),
+        tokenId: vehicle.tokenId,
+        type: "Sale",
+        from: vehicle.owner,
+        to: "Player",
+        price,
+        currency: usesCredits ? "Credits" : "CRYSTALS",
+        timestamp: new Date().toISOString()
+      }, ...vehicle.history]
+    };
+    setVehicles(updatedVehicles);
+    return true;
+  };
   // List a vehicle for sale on the player driven trading floor
   const listVehicle = (
     vehicleId: string,
@@ -3489,6 +3529,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       racingPreferences,
       setRacingPreferences,
       startRacing,
+      purchaseVehicle,
       hqRenderMode,
       setHqRenderMode,
       convertCreditsToFuel,
@@ -3592,6 +3633,7 @@ export function useGame(): GameContextType {
       setSelectedVehicleId: () => {},
       setRacingPreferences: () => {},
       startRacing: () => {},
+      purchaseVehicle: () => false,
       listVehicle: () => {},
       unlistVehicle: () => {},
       installPart: () => {},

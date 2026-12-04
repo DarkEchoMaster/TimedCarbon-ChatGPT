@@ -6,7 +6,7 @@
  * - Step-by-step purchase flow organized directly by vehicle manufacturer:
  *   Step 1: Select Manufacturer
  *   Step 2: Select Factory Vehicle or Manufacturer Supply Pack
- *   Step 3: Choose Payment Method (CRYSTALS, In-Game $CR, or Express Card Checkout)
+ *   Step 3: Choose earned in-game currency
  *   Step 4: Order Confirmation & Instant Delivery / Pack Reveal
  */
 
@@ -47,7 +47,6 @@ interface FactoryShowroomViewProps {
 type StoreMode = "manufacturer" | "packs";
 type CheckoutStep = 1 | 2 | 3 | 4;
 type DisciplineFilter = "all" | "gt" | "jdm" | "hyper" | "muscle" | "classic";
-type GatewayPartner = "Credit / Debit Card" | "Apple Pay / Google Pay" | "Express Pay";
 
 interface FactoryVehicleOffer {
   id: string;
@@ -60,14 +59,13 @@ interface FactoryVehicleOffer {
   topSpeedMph: number;
   priceCrystals: number;
   priceCr: number;
-  priceUsd: number;
   paintColor: string;
 }
 
 type SelectedItem =
   | { kind: "vehicle"; vehicle: FactoryVehicleOffer }
-  | { kind: "car_pack"; packId: string; title: string; subtitle: string; priceCrystals: number; priceCr: number; priceUsd: number; accentColor: string }
-  | { kind: "part_pack"; packId: string; title: string; subtitle: string; priceCrystals: number; priceCr: number; priceUsd: number; accentColor: string };
+  | { kind: "car_pack"; packId: string; title: string; subtitle: string; priceCrystals: number; priceCr: number; accentColor: string }
+  | { kind: "part_pack"; packId: string; title: string; subtitle: string; priceCrystals: number; priceCr: number; accentColor: string };
 
 interface ManufacturerModelBlueprint {
   model: string;
@@ -499,8 +497,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
 
   // Step 3 Payment State
   const [paymentMethod, setPaymentMethod] = useState<PackCurrency>("CRYSTALS");
-  const [gatewayPartner, setGatewayPartner] = useState<GatewayPartner>("Credit / Debit Card");
-  const [buyerEmail, setBuyerEmail] = useState("pilot@timedcarbon.io");
   const [isProcessing, setIsProcessing] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
@@ -543,7 +539,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
       topSpeedMph: bp.topSpeedMph,
       priceCrystals: bp.priceCrystals,
       priceCr: bp.priceCr,
-      priceUsd: parseFloat((bp.priceCrystals * 0.0145 + 4.99).toFixed(2)),
       paintColor: selectedCatalog.accentColor
     }));
   }, [selectedCatalog]);
@@ -559,7 +554,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         subtitle: `Guaranteed ${selectedCatalog.manufacturerName} chassis drop + pre-installed Works hardware chance`,
         priceCrystals: factoryCarPack.priceCrystals,
         priceCr: factoryCarPack.priceCr,
-        priceUsd: parseFloat((factoryCarPack.priceCrystals * 0.0145 + 2.99).toFixed(2)),
         accentColor: selectedCatalog.accentColor
       },
       partPack: {
@@ -569,7 +563,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         subtitle: `${worksPartPack.itemCount} modular performance components + guaranteed ${selectedCatalog.manufacturerName} Works Part`,
         priceCrystals: worksPartPack.priceCrystals,
         priceCr: worksPartPack.priceCr,
-        priceUsd: parseFloat((worksPartPack.priceCrystals * 0.0145 + 1.99).toFixed(2)),
         accentColor: selectedCatalog.accentColor
       }
     };
@@ -594,7 +587,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
     setCheckoutError(null);
     setIsProcessing(true);
 
-    const delayMs = paymentMethod === "CARD" ? 450 : 220;
+    const delayMs = 220;
     setTimeout(() => {
       if (selectedItem.kind === "vehicle") {
         const res = mintFactoryVehicle({
@@ -616,11 +609,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         setConfirmedVehicle(res.vehicle);
         setConfirmedPackResult(null);
         setConfirmedPaymentLabel(
-          paymentMethod === "CRYSTALS"
-            ? `${selectedItem.vehicle.priceCrystals.toLocaleString()} CRYS`
-            : paymentMethod === "CARD"
-            ? `$${selectedItem.vehicle.priceUsd.toFixed(2)} USD via ${gatewayPartner}`
-            : `${selectedItem.vehicle.priceCr.toLocaleString()} CR`
+          paymentMethod === "CRYSTALS" ? `${selectedItem.vehicle.priceCrystals.toLocaleString()} CRYS` : `${selectedItem.vehicle.priceCr.toLocaleString()} CR`
         );
       } else if (selectedItem.kind === "car_pack") {
         const res = openCarPack(selectedItem.packId, paymentMethod, selectedCatalog.manufacturerName);
@@ -632,11 +621,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         setConfirmedPackResult(res.result);
         setConfirmedVehicle(res.result.pulledVehicle || null);
         setConfirmedPaymentLabel(
-          paymentMethod === "CRYSTALS"
-            ? `${selectedItem.priceCrystals.toLocaleString()} CRYS`
-            : paymentMethod === "CARD"
-            ? `$${selectedItem.priceUsd.toFixed(2)} USD via ${gatewayPartner}`
-            : `${selectedItem.priceCr.toLocaleString()} CR`
+          paymentMethod === "CRYSTALS" ? `${selectedItem.priceCrystals.toLocaleString()} CRYS` : `${selectedItem.priceCr.toLocaleString()} CR`
         );
       } else {
         const res = openPartPack(selectedItem.packId, paymentMethod, selectedCatalog.manufacturerName);
@@ -648,11 +633,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         setConfirmedPackResult(res.result);
         setConfirmedVehicle(null);
         setConfirmedPaymentLabel(
-          paymentMethod === "CRYSTALS"
-            ? `${selectedItem.priceCrystals.toLocaleString()} CRYS`
-            : paymentMethod === "CARD"
-            ? `$${selectedItem.priceUsd.toFixed(2)} USD via ${gatewayPartner}`
-            : `${selectedItem.priceCr.toLocaleString()} CR`
+          paymentMethod === "CRYSTALS" ? `${selectedItem.priceCrystals.toLocaleString()} CRYS` : `${selectedItem.priceCr.toLocaleString()} CR`
         );
       }
 
@@ -671,7 +652,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
             Manufacturer Showroom
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Buy direct vehicles and sealed packs from any of 16 manufacturers with CRYSTALS, CR, or Card.
+            Unlock vehicles and supply packs using credits earned in races and missions.
           </p>
         </div>
 
@@ -738,7 +719,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
             {[
               { num: 1 as CheckoutStep, title: "1. Manufacturer", sub: "Select brand" },
               { num: 2 as CheckoutStep, title: "2. Car or Pack", sub: selectedCatalog.manufacturerName },
-              { num: 3 as CheckoutStep, title: "3. Payment", sub: "CRYS · CR · Card" },
+              { num: 3 as CheckoutStep, title: "3. Payment", sub: "CRYS · CR" },
               { num: 4 as CheckoutStep, title: "4. Delivered", sub: "In Garage" }
             ].map((s) => {
               const isCurrent = step === s.num;
@@ -954,7 +935,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                           {offer.rarity} · {offer.baseCPR} CPR · {offer.horsepower} HP · {offer.topSpeedMph} MPH
                         </div>
                         <div className="text-[11px] font-mono text-slate-400 mt-1 tabular-nums">
-                          Or {offer.priceCr.toLocaleString()} CR · ${offer.priceUsd.toFixed(2)} Card
+                          Or {offer.priceCr.toLocaleString()} CR
                         </div>
                       </div>
 
@@ -1006,7 +987,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                         </div>
                         <p className="text-xs text-slate-400 mt-1">{pack.subtitle}</p>
                         <div className="text-[11px] font-mono text-slate-400 mt-1 tabular-nums">
-                          Or {pack.priceCr.toLocaleString()} CR · ${pack.priceUsd.toFixed(2)} Card
+                          Or {pack.priceCr.toLocaleString()} CR
                         </div>
                       </div>
 
@@ -1119,10 +1100,10 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                 <div className="lg:col-span-6 bg-glass rounded-2xl border border-cyan-500/30 p-5 sm:p-6 space-y-5">
                   <div>
                     <h3 className="text-sm font-mono font-black uppercase tracking-wider text-white">
-                      Choose Payment Rail
+                      Choose In-Game Currency
                     </h3>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Pay directly with in-game balances or complete instant express card checkout.
+                      Use credits earned through racing and missions. Card and wallet payments are disabled.
                     </p>
                   </div>
 
@@ -1136,7 +1117,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                   {(() => {
                     const priceCrystals = selectedItem.kind === "vehicle" ? selectedItem.vehicle.priceCrystals : selectedItem.priceCrystals;
                     const priceCr = selectedItem.kind === "vehicle" ? selectedItem.vehicle.priceCr : selectedItem.priceCr;
-                    const priceUsd = selectedItem.kind === "vehicle" ? selectedItem.vehicle.priceUsd : selectedItem.priceUsd;
                     const hasCrystals = (playerProfile.crystalBalance || 0) >= priceCrystals;
                     const hasCr = playerProfile.credits >= priceCr;
 
@@ -1191,66 +1171,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                             </span>
                           </button>
 
-                          {/* Option 3: Express Card Checkout */}
-                          <button
-                            type="button"
-                            onClick={() => setPaymentMethod("CARD")}
-                            className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                              paymentMethod === "CARD"
-                                ? "bg-emerald-500/15 border-emerald-400 shadow-md shadow-emerald-500/10"
-                                : "bg-black/45 border-white/10 hover:border-white/25"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <CreditCard className="w-5 h-5 text-emerald-400 shrink-0" />
-                              <div>
-                                <div className="text-xs font-mono font-black text-white uppercase">Express Card Checkout</div>
-                                <div className="text-[11px] font-mono text-slate-400">
-                                  Credit/Debit Card, Apple Pay, or Express Pay
-                                </div>
-                              </div>
-                            </div>
-                            <span className="text-sm font-mono font-black text-emerald-300 tabular-nums">
-                              ${priceUsd.toFixed(2)} USD
-                            </span>
-                          </button>
                         </div>
-
-                        {/* Express Card Details */}
-                        {paymentMethod === "CARD" && (
-                          <div className="bg-black/55 border border-emerald-500/35 rounded-xl p-4 space-y-3">
-                            <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300">
-                              PAYMENT METHOD
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                              {(["Credit / Debit Card", "Apple Pay / Google Pay", "Express Pay"] as GatewayPartner[]).map((gw) => (
-                                <button
-                                  key={gw}
-                                  type="button"
-                                  onClick={() => setGatewayPartner(gw)}
-                                  className={`min-h-[40px] px-3 py-2 rounded-lg font-mono text-[11px] font-bold border transition-all cursor-pointer ${
-                                    gatewayPartner === gw
-                                      ? "bg-emerald-500/20 border-emerald-400 text-emerald-200"
-                                      : "bg-black/50 border-white/10 text-slate-400 hover:text-white"
-                                  }`}
-                                >
-                                  {gw}
-                                </button>
-                              ))}
-                            </div>
-                            <div>
-                              <label className="block text-[10px] font-mono text-slate-400 uppercase mb-1">
-                                Order Receipt Email
-                              </label>
-                              <input
-                                type="email"
-                                value={buyerEmail}
-                                onChange={(e) => setBuyerEmail(e.target.value)}
-                                className="w-full min-h-[42px] bg-black/70 border border-white/15 focus:border-emerald-400 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none"
-                              />
-                            </div>
-                          </div>
-                        )}
 
                         <button
                           type="button"
@@ -1272,8 +1193,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                           <span>
                             {isProcessing
                               ? "PROCESSING ORDER..."
-                              : paymentMethod === "CARD"
-                              ? `PAY $${priceUsd.toFixed(2)} VIA ${gatewayPartner.toUpperCase()}`
                               : paymentMethod === "CRYSTALS"
                               ? `CONFIRM ORDER (${priceCrystals.toLocaleString()} CRYS)`
                               : `CONFIRM ORDER (${priceCr.toLocaleString()} CR)`}

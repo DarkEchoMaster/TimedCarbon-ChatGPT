@@ -388,14 +388,8 @@ export interface DailyMissionsState {
 }
 
 // ==========================================
-// TRACK RACE SCHEDULE, BETTING & PAYOUT TYPES
+ // TRACK RACE SCHEDULE & RESULTS TYPES
 // ==========================================
-
-export interface TimedCarbonBankState {
-  totalCredits: number;
-  totalCrystals: number;
-  racesSettled: number;
-}
 
 export interface RaceRacerLineupItem {
   id: string;
@@ -406,8 +400,6 @@ export interface RaceRacerLineupItem {
   tokenId?: number;
   ownerAddress?: string;
   isPlayerOwned?: boolean;
-  placedPoolCr?: number;
-  placedPoolCrystals?: number;
   color: string;
   isPlayer: boolean;
   isBot?: boolean;
@@ -416,7 +408,6 @@ export interface RaceRacerLineupItem {
   topSpeed: number;
   accel: number;
   winChancePct: number;
-  odds: number; // Decimal multiplier e.g. 2.4 means 2.4x wager return for 1st
 }
 
 export interface TrackRaceEvent {
@@ -433,34 +424,8 @@ export interface TrackRaceEvent {
   totalLaps: number;
   startsInSeconds: number;
   elapsedSeconds: number;
-  initialProgressRatio: number; // 0 for upcoming, 0.25..0.72 for live races
-  poolCredits: number;
-  poolCrystals?: number;
-  bankSharePct?: number;
-  racerSharePct?: number;
-  requiredBroadcast?: boolean;
+  initialProgressRatio: number;
   roster: RaceRacerLineupItem[];
-}
-
-export interface RaceBet {
-  id: string;
-  raceId: string;
-  trackId: string;
-  trackName: string;
-  racerId: string;
-  racerDriver: string;
-  racerColor: string;
-  vehicleTokenId?: number;
-  vehicleOwner?: string;
-  currency: "CR" | "CRYSTALS" | "FUEL";
-  amount: number;
-  odds: number;
-  potentialPayout: number;
-  timestamp: string;
-  status: "active" | "settled";
-  finalRank?: number;
-  payoutAmount?: number;
-  crystalPayoutAmount?: number;
 }
 
 export interface RaceResultEntry {
@@ -477,7 +442,6 @@ export interface RaceResultEntry {
   gapString: string;
   totalDistance: number;
   participantPayoutCr?: number;
-  participantPayoutCrystals?: number;
 }
 
 export interface RaceSettlementSummary {
@@ -486,21 +450,8 @@ export interface RaceSettlementSummary {
   isSpectatorOnly: boolean;
   participantRank?: number;
   participantRewardCredits: number;
-  participantRewardCrystals?: number;
   participantRewardFuel: number;
   participantRewardXp: number;
-  totalPoolCr?: number;
-  totalPoolCrystals?: number;
-  bankCutCr?: number;
-  bankCutCrystals?: number;
-  racerSplitCr?: number;
-  racerSplitCrystals?: number;
-  ownedCarsSplitCr?: number;
-  ownedCarsSplitCrystals?: number;
-  settledBets: RaceBet[];
-  totalBetPayoutCr: number;
-  totalBetPayoutCrystals?: number;
-  totalBetPayoutFuel: number;
   standings: RaceResultEntry[];
   challengeId?: string;
   challengeTitle?: string;

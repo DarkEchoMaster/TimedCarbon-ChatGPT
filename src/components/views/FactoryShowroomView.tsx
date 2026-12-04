@@ -495,7 +495,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
   const [selectedItem, setSelectedItem] = useState<SelectedItem | null>(null);
 
   // Step 3 Payment State
-  const [paymentMethod, setPaymentMethod] = useState<PackCurrency>("CRYSTALS");
+  const [paymentMethod, setPaymentMethod] = useState<PackCurrency>("CR");
   const [isProcessing, setIsProcessing] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
@@ -608,7 +608,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         setConfirmedVehicle(res.vehicle);
         setConfirmedPackResult(null);
         setConfirmedPaymentLabel(
-          paymentMethod === "CRYSTALS" ? `${selectedItem.vehicle.priceCrystals.toLocaleString()} CRYS` : `${selectedItem.vehicle.priceCr.toLocaleString()} CR`
+          `${selectedItem.vehicle.priceCr.toLocaleString()} CR`
         );
       } else if (selectedItem.kind === "car_pack") {
         const res = openCarPack(selectedItem.packId, paymentMethod, selectedCatalog.manufacturerName);
@@ -620,7 +620,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         setConfirmedPackResult(res.result);
         setConfirmedVehicle(res.result.pulledVehicle || null);
         setConfirmedPaymentLabel(
-          paymentMethod === "CRYSTALS" ? `${selectedItem.priceCrystals.toLocaleString()} CRYS` : `${selectedItem.priceCr.toLocaleString()} CR`
+          `${selectedItem.priceCr.toLocaleString()} CR`
         );
       } else {
         const res = openPartPack(selectedItem.packId, paymentMethod, selectedCatalog.manufacturerName);
@@ -657,11 +657,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
           <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
-            <span className="text-cyan-300 font-bold">
-              {Math.round(playerProfile.crystalBalance || 0).toLocaleString()} CRYS
-            </span>
-            <span className="text-slate-600">·</span>
-            <span className="text-amber-300 font-bold">{playerProfile.credits.toLocaleString()} CR</span>
+            <span className="text-amber-300 font-bold">{playerProfile.credits.toLocaleString()} CR AVAILABLE</span>
           </div>
 
           <div className="md:hidden">
@@ -1099,7 +1095,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                 <div className="lg:col-span-6 bg-glass rounded-2xl border border-cyan-500/30 p-5 sm:p-6 space-y-5">
                   <div>
                     <h3 className="text-sm font-mono font-black uppercase tracking-wider text-white">
-                      Choose In-Game Currency
+                      Use Earned Credits
                     </h3>
                     <p className="text-xs text-slate-400 mt-0.5">
                       Use credits earned through racing and missions. Card and wallet payments are disabled.
@@ -1122,30 +1118,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                     return (
                       <>
                         <div className="space-y-3">
-                          {/* Option 1: CRYSTALS */}
-                          <button
-                            type="button"
-                            onClick={() => setPaymentMethod("CRYSTALS")}
-                            className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                              paymentMethod === "CRYSTALS"
-                                ? "bg-cyan-500/15 border-cyan-400 shadow-md shadow-cyan-500/10"
-                                : "bg-black/45 border-white/10 hover:border-white/25"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <Gem className="w-5 h-5 text-cyan-400 shrink-0" />
-                              <div>
-                                <div className="text-xs font-mono font-black text-white uppercase">Crystal Vault Balance</div>
-                                <div className="text-[11px] font-mono text-slate-400 tabular-nums">
-                                  Available: {Math.round(playerProfile.crystalBalance || 0).toLocaleString()} CRYS {!hasCrystals && "· Insufficient"}
-                                </div>
-                              </div>
-                            </div>
-                            <span className="text-sm font-mono font-black text-cyan-300 tabular-nums">
-                              {priceCrystals.toLocaleString()} CRYS
-                            </span>
-                          </button>
-
                           {/* Option 2: $CR Credits */}
                           <button
                             type="button"

@@ -25,7 +25,6 @@ const StoryView = lazy(() => import("./components/views/StoryView"));
 const CompetitiveView = lazy(() => import("./components/views/CompetitiveView"));
 const TrackSimulatorView = lazy(() => import("./components/views/TrackSimulatorView"));
 const CrewsView = lazy(() => import("./components/views/CrewsView"));
-const WalletView = lazy(() => import("./components/views/WalletView"));
 const ProfileView = lazy(() => import("./components/views/ProfileView"));
 const FactoryShowroomView = lazy(() => import("./components/views/FactoryShowroomView"));
 
@@ -93,8 +92,6 @@ function MainLayout() {
         return <FactoryShowroomView initialSubTab="storefront" />;
       case "packs":
         return <FactoryShowroomView initialSubTab="packs" />;
-      case "wallet":
-        return <WalletView />;
       case "profile":
         return <ProfileView />;
       case "notifications":

@@ -559,7 +559,7 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>(() => {
-    const initialList = generateInitialCollection();
+    const initialList = generateInitialCollection().map(v => ({ ...v, isPlayerOwned: false, isFavorite: false, owner: "Timed Carbon Factory" }));
     try {
       const saved = localStorage.getItem("genesis_vehicles");
       if (saved) {
@@ -734,9 +734,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const [myCrewId, setMyCrewId] = useState<string | null>(() => {
     try {
-      return localStorage.getItem("genesis_my_crew_id") || "apex_vanguard";
+      return localStorage.getItem("genesis_my_crew_id") || null;
     } catch {
-      return "apex_vanguard";
+      return null;
     }
   });
 
@@ -750,7 +750,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.warn("Failed to load saved friends:", e);
     }
-    return INITIAL_FRIENDS;
+    return [];
   });
 
   const [crewInvites, setCrewInvites] = useState<CrewInvite[]>(() => {
@@ -763,7 +763,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.warn("Failed to load saved crew invites:", e);
     }
-    return INITIAL_INVITES;
+    return [];
   });
 
   const [partsInventory, setPartsInventory] = useState<SalvagePart[]>(() => {
@@ -802,7 +802,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.warn("Failed to load saved parts inventory:", e);
     }
-    return INITIAL_PARTS_INVENTORY;
+    return [];
   });
 
   const [marketplacePartListings, setMarketplacePartListings] = useState<MarketplacePartListing[]>(() => {
@@ -827,7 +827,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.warn("Failed to load saved marketplace part listings:", e);
     }
-    return INITIAL_MARKET_PART_LISTINGS;
+    return [];
   });
 
   const [vehicleProjects, setVehicleProjects] = useState<VehicleProject[]>(() => {
@@ -849,7 +849,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       console.warn("Failed to load saved vehicle projects:", e);
     }
-    return INITIAL_VEHICLE_PROJECTS;
+    return [];
   });
 
   const [activeTab, setActiveTabState] = useState<string>("home");
@@ -865,8 +865,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         if (parsed && typeof parsed === "object") return parsed;
       }
     } catch {}
-    // Seed 1 starter certificate so player can try equipping right away
-    return { "spec-apex-vortex": 1 };
+    return {};
   });
 
   useEffect(() => {

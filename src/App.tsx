@@ -14,6 +14,7 @@ import PageNavigatorBar from "./components/ui/PageNavigatorBar";
 import SiteDirectoryPanel from "./components/ui/SiteDirectoryPanel";
 import cyberDystopianBg from "./assets/images/cyber_dystopian_bg_1787670278347.jpg";
 import { Radio, ChevronDown, ChevronUp } from "lucide-react";
+import AuthScreen from "./components/AuthScreen";
 
 // Code-split dynamic imports for massive speedup of initial page load
 const CollectionView = lazy(() => import("./components/views/CollectionView"));
@@ -45,7 +46,7 @@ function ViewLoadingFallback() {
   );
 }
 
-function MainLayout() {
+function MainLayout({ onSignOut }: { onSignOut: () => void }) {
   const { activeTab, setActiveTab, goBackTab } = useGame();
   const [isDesktopCommsCollapsed, setIsDesktopCommsCollapsed] = useState(false);
   const [isMobileCommsOpen, setIsMobileCommsOpen] = useState(false);
@@ -137,6 +138,7 @@ function MainLayout() {
         {/* Navbar Header */}
         <Navbar
           onOpenNotifications={() => setActiveTab("notifications")}
+          onSignOut={onSignOut}
           isDirectoryOpen={isDirectoryOpen}
           onToggleDirectory={() => setIsDirectoryOpen((prev) => !prev)}
         />
@@ -226,10 +228,62 @@ function MainLayout() {
   );
 }
 
+type AuthUser = { id: string; username: string; email: string };
+
+function AuthGate() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  const activateUser = (user: AuthUser) => {
+    const activeUserId = localStorage.getItem("timedcarbon_active_user_id");
+    if (activeUserId !== user.id) {
+      Object.keys(localStorage).filter(key => key.startsWith("genesis_")).forEach(key => localStorage.removeItem(key));
+      localStorage.setItem("genesis_player_profile", JSON.stringify({
+        username: user.username,
+        email: user.email,
+        level: 1,
+        xp: 0,
+        nextLevelXp: 1000,
+        avatarUrl: "/avatars/01_nova.jpg",
+        credits: 0,
+        fuel: 0,
+        crystalBalance: 0,
+        reputation: "ROOKIE",
+        achievementsCount: 0,
+        marketplaceReputation: 0,
+        walletConnected: false,
+        walletType: "None"
+      }));
+      localStorage.setItem("timedcarbon_active_user_id", user.id);
+    }
+    setAuthUser(user);
+  };
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("No active session");
+        const payload = await response.json();
+        if (active && payload.user) activateUser(payload.user);
+      })
+      .catch(() => { if (active) setAuthUser(null); })
+      .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
+  }, []);
+
+  const signOut = async () => {
+    try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); }
+    finally { setAuthUser(null); }
+  };
+
+  if (checkingSession) {
+    return <div className="min-h-screen bg-[#030308] flex items-center justify-center text-cyan-300 font-mono text-xs tracking-widest">CONNECTING TO DRIVER VAULT…</div>;
+  }
+  if (!authUser) return <AuthScreen onAuthenticated={activateUser} />;
+  return <GameProvider><MainLayout onSignOut={signOut} /></GameProvider>;
+}
+
 export default function App() {
-  return (
-    <GameProvider>
-      <MainLayout />
-    </GameProvider>
-  );
+  return <AuthGate />;
 }

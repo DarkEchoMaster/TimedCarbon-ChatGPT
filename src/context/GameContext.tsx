@@ -222,6 +222,7 @@ export interface FuelMissionResult {
 interface GameContextType {
   vehicles: Vehicle[];
   playerProfile: PlayerProfile;
+  updatePurchasedCurrencyBalances: (balances: { credits: number; gems: number; fuel?: number }) => void;
   crews: Crew[];
   myCrewId: string | null;
   friends: Friend[];
@@ -718,6 +719,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
     return INITIAL_PLAYER_PROFILE;
   });
+ 
+  const updatePurchasedCurrencyBalances = (balances: { credits: number; gems: number; fuel?: number }) => {
+    setPlayerProfile((prev) => ({
+      ...prev,
+      credits: Math.max(0, Math.floor(Number(balances.credits) || 0)),
+      crystalBalance: Math.max(0, Math.floor(Number(balances.gems) || 0)),
+      ...(balances.fuel !== undefined ? { fuel: Math.max(0, Math.floor(Number(balances.fuel) || 0)) } : {})
+    }));
+  };
+
 
 
 
@@ -3517,6 +3528,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     <GameContext.Provider value={{
       vehicles,
       playerProfile,
+      updatePurchasedCurrencyBalances,
       crews,
       myCrewId,
       friends,

@@ -719,36 +719,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return INITIAL_PLAYER_PROFILE;
   });
 
-  useEffect(() => {
-    let active = true;
-    const syncWallet = async () => {
-      try {
-        const response = await fetch("/api/store/wallet", { credentials: "same-origin", cache: "no-store" });
-        if (!response.ok) return;
-        const wallet = await response.json() as { credits?: number; gems?: number };
-        if (!active) return;
-        const current = { credits: Math.max(0, Number(wallet.credits) || 0), gems: Math.max(0, Number(wallet.gems) || 0) };
-        const userId = localStorage.getItem("timedcarbon_active_user_id") || "guest";
-        const snapshotKey = "timedcarbon_stripe_wallet_synced_" + userId;
-        let previous = { credits: 0, gems: 0 };
-        try {
-          const saved = localStorage.getItem(snapshotKey);
-          if (saved) previous = { ...previous, ...JSON.parse(saved) };
-          localStorage.setItem(snapshotKey, JSON.stringify(current));
-        } catch {}
-        const addedCredits = Math.max(0, current.credits - previous.credits);
-        const addedGems = Math.max(0, current.gems - previous.gems);
-        if (addedCredits || addedGems) setPlayerProfile(prev => ({
-          ...prev,
-          credits: Math.max(0, Number(prev.credits) || 0) + addedCredits,
-          crystalBalance: Math.max(0, Number(prev.crystalBalance) || 0) + addedGems
-        }));
-      } catch {}
-    };
-    syncWallet();
-    window.addEventListener("timedcarbon-wallet-refresh", syncWallet);
-    return () => { active = false; window.removeEventListener("timedcarbon-wallet-refresh", syncWallet); };
-  }, []);
+
 
   const [crews, setCrews] = useState<Crew[]>(() => {
     try {

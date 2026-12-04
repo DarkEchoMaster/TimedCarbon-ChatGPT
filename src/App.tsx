@@ -206,21 +206,14 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
           </aside>
         </div>
 
-        {/* Footer */}
-        <footer className="w-full bg-black/90 border-t border-purple-500/20 py-5 text-center text-[10px] font-mono text-slate-400">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span className="text-slate-400 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-purple-500" />
-              &copy; 2026 TIMED CARBON EXOTIC MOTORSPORT • PURE EXOTIC PERFORMANCE
-            </span>
-            <div className="flex items-center gap-3 text-slate-500">
-              <span className="text-purple-400 font-bold">CYBER DYSTOPIAN ENGINE</span>
-              <span>•</span>
-              <span className="text-cyan-400 font-bold">CRYSTAL ECONOMY</span>
-              <span>•</span>
-              <span className="text-red-400 font-bold">CUSTOM TUNING</span>
-            </div>
+        {/* TimedCarbon site footer */}
+        <footer className="w-full border-t border-cyan-500/20 bg-[#02040b] mt-10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 sm:grid-cols-3 gap-7">
+            <div className="space-y-2"><div className="text-lg font-black italic tracking-[.18em] text-white">TIMED <span className="text-cyan-400">CARBON</span></div><p className="max-w-xs text-xs leading-relaxed text-slate-500">Build your machine. Tune every detail. Own the streets of Neo‑Shinjuku.</p></div>
+            <div><div className="text-[10px] font-mono font-black tracking-[.25em] text-cyan-300 mb-3">PIT LANE</div><div className="grid grid-cols-2 gap-2 text-xs text-slate-400"><button onClick={() => setActiveTab("garage")} className="text-left hover:text-cyan-300">Garage</button><button onClick={() => setActiveTab("packs")} className="text-left hover:text-cyan-300">Supply Packs</button><button onClick={() => setActiveTab("marketplace")} className="text-left hover:text-cyan-300">Marketplace</button><button onClick={() => setActiveTab("profile")} className="text-left hover:text-cyan-300">Pilot Profile</button></div></div>
+            <div><div className="text-[10px] font-mono font-black tracking-[.25em] text-purple-300 mb-3">THE ECONOMY</div><p className="text-xs leading-relaxed text-slate-500">Credits • Fuel • Gems<br/>Earn, collect, customize and compete.</p></div>
           </div>
+          <div className="border-t border-white/5 py-3 px-4 text-center text-[9px] font-mono tracking-wider text-slate-600">© 2026 TIMED CARBON • NEO-SHINJUKU MOTORSPORT • ALL SYSTEMS ONLINE</div>
         </footer>
       </div>
 

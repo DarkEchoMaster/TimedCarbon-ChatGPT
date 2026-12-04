@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Minted Fleet Race Schedule, Ownership Betting & Pool Split Engine
+ * Minted Fleet Race Schedule & Grid Builder
  * - Schedules ALL currently minted vehicles for at least 2 races per day
- * - Supports live watching (spectate mode) and betting on vehicle owners in CR & Crystals
- * - Enforces Timed Carbon's 10% Bank / 90% Participating Racers split across all 10 entries
+ * - Supports live watching and player-priority grid placement
+ * - Uses fixed race-performance rewards after the finish
  */
 
 import { RaceRacerLineupItem, TrackRaceEvent, Vehicle } from "../types";
@@ -25,82 +25,6 @@ export const TRACK_IDS_ORDERED = [
   "metro-drag",
   "outlaw-highway"
 ] as const;
-
-// Placement weights across all 10 participating racers — sums strictly to 1.00 (100% of the 90% racer pool)
-export const RACER_PARTICIPATION_WEIGHTS = [
-  0.24,  // P1
-  0.18,  // P2
-  0.14,  // P3
-  0.11,  // P4
-  0.09,  // P5
-  0.07,  // P6
-  0.06,  // P7
-  0.045, // P8
-  0.035, // P9
-  0.03   // P10
-];
-
-export interface PoolSplitBreakdown {
-  totalCr: number;
-  totalCrystals: number;
-  bankCutCr: number;
-  bankCutCrystals: number;
-  racerSplitCr: number;
-  racerSplitCrystals: number;
-  perRank: Array<{
-    rank: number;
-    weightPct: number;
-    credits: number;
-    crystals: number;
-  }>;
-}
-
-export function calculateRacePoolSplit(totalCr: number, totalCrystals: number, fieldSize = 10): PoolSplitBreakdown {
-  const safeCr = Math.max(0, Math.round(totalCr));
-  const safeCrystals = Math.max(0, Math.round(totalCrystals));
-
-  const bankCutCr = Math.round(safeCr * 0.1);
-  const bankCutCrystals = Math.round(safeCrystals * 0.1);
-
-  const racerSplitCr = Math.max(0, safeCr - bankCutCr);
-  const racerSplitCrystals = Math.max(0, safeCrystals - bankCutCrystals);
-
-  const count = Math.max(1, Math.min(RACER_PARTICIPATION_WEIGHTS.length, fieldSize));
-  const activeWeights = RACER_PARTICIPATION_WEIGHTS.slice(0, count);
-  const weightSum = activeWeights.reduce((acc, w) => acc + w, 0) || 1;
-  const normalizedWeights = activeWeights.map((w) => w / weightSum);
-
-  let remainingCr = racerSplitCr;
-  let remainingCrystals = racerSplitCrystals;
-
-  const perRank = normalizedWeights.map((w, idx) => {
-    const isLast = idx === normalizedWeights.length - 1;
-    const credits = isLast ? Math.max(0, remainingCr) : Math.round(racerSplitCr * w);
-    const crystals = isLast
-      ? Math.max(0, remainingCrystals)
-      : Math.round(racerSplitCrystals * w);
-
-    remainingCr -= credits;
-    remainingCrystals -= crystals;
-
-    return {
-      rank: idx + 1,
-      weightPct: Number((w * 100).toFixed(1)),
-      credits,
-      crystals
-    };
-  });
-
-  return {
-    totalCr: safeCr,
-    totalCrystals: safeCrystals,
-    bankCutCr,
-    bankCutCrystals,
-    racerSplitCr,
-    racerSplitCrystals,
-    perRank
-  };
-}
 
 const SYNDICATE_OWNER_CALLSIGNS = [
   "Kaelen Voss",
@@ -278,8 +202,8 @@ const PRO_PILOTS: ProPilotTemplate[] = [
   }
 ];
 
-function computeRosterWithOdds(
-  rawItems: Array<Omit<RaceRacerLineupItem, "winChancePct" | "odds">>
+function computeRosterWithPerformance(
+  rawItems: Array<Omit<RaceRacerLineupItem, "winChancePct">>
 ): RaceRacerLineupItem[] {
   const weights = rawItems.map((item) => {
     const score = (item.cpr - 650) * 0.018 + (item.accel - 1.15) * 4.5;
@@ -290,11 +214,9 @@ function computeRosterWithOdds(
   return rawItems.map((item, idx) => {
     const rawShare = weights[idx] / totalWeight;
     const pct = Math.max(6, Math.min(22, Math.round(rawShare * 100)));
-    const decimalOdds = Math.max(2.1, Math.min(8.2, Number((0.92 / Math.max(0.11, rawShare)).toFixed(2))));
     return {
       ...item,
       winChancePct: pct,
-      odds: decimalOdds
     };
   });
 }
@@ -303,7 +225,7 @@ function mintedVehicleToLineupItem(
   v: Vehicle,
   seed: number,
   playerUsername: string
-): Omit<RaceRacerLineupItem, "winChancePct" | "odds"> {
+): Omit<RaceRacerLineupItem, "winChancePct"> {
   const isPlayerOwned = v.owner === "Player";
   const cpr = Math.max(500, Math.min(1000, v.totalCPR || v.baseCPR || 750));
   const topSpeed = v.topSpeed || Math.round(146 + ((cpr - 450) / 550) * 86);
@@ -318,8 +240,6 @@ function mintedVehicleToLineupItem(
 
   // Seed deterministic spectator CR + Crystal stakes already placed on this minted car
   const hashVal = Math.abs((v.tokenId * 37 + seed * 17) % 100);
-  const placedPoolCr = 1600 + hashVal * 45;
-  const placedPoolCrystals = 25 + (hashVal % 12) * 8;
 
   return {
     id: `minted-${v.id}-s${seed}`,
@@ -329,8 +249,6 @@ function mintedVehicleToLineupItem(
     tokenId: v.tokenId,
     ownerAddress: ownerDisplay,
     isPlayerOwned,
-    placedPoolCr,
-    placedPoolCrystals,
     color: v.cosmetics?.paintColor || "#00f0ff",
     isPlayer: false,
     isBot: true,
@@ -537,8 +455,6 @@ export function generateDailyMintedRaceSchedule(
         },
         ownerAddress: `Bot Grid #${botIdx + 1}`,
         isPlayerOwned: false,
-        placedPoolCr: 1800 + botIdx * 240,
-        placedPoolCrystals: 30 + (botIdx % 4) * 10,
         color: pilot.color,
         isPlayer: false,
         isBot: true,
@@ -549,9 +465,7 @@ export function generateDailyMintedRaceSchedule(
       botIdx++;
     }
 
-    const roster = computeRosterWithOdds(rawItems);
-    const poolCredits = roster.reduce((sum, r) => sum + (r.placedPoolCr || 0), 0);
-    const poolCrystals = Math.round(roster.reduce((sum, r) => sum + (r.placedPoolCrystals || 0), 0));
+    const roster = computeRosterWithPerformance(rawItems);
 
     return {
       id: `${bp.trackId}-sched-${heatNumber}`,
@@ -568,10 +482,6 @@ export function generateDailyMintedRaceSchedule(
       startsInSeconds: isLive ? 0 : bp.offsetSec,
       elapsedSeconds,
       initialProgressRatio,
-      poolCredits,
-      poolCrystals,
-      bankSharePct: 10,
-      racerSharePct: 90,
       requiredBroadcast: true,
       roster
     };
@@ -646,7 +556,7 @@ export function buildBalancedRoster(
   includePlayerCar?: { vehicle: Vehicle; driverName: string }
 ): RaceRacerLineupItem[] {
   const baseAnchor = Math.max(680, Math.min(930, referenceCpr || 790));
-  const raw: Array<Omit<RaceRacerLineupItem, "winChancePct" | "odds">> = [];
+  const raw: Array<Omit<RaceRacerLineupItem, "winChancePct">> = [];
 
   const shuffledPilots = [...PRO_PILOTS];
   for (let i = shuffledPilots.length - 1; i > 0; i--) {
@@ -681,8 +591,6 @@ export function buildBalancedRoster(
       },
       ownerAddress: `Bot Grid #${i + 1}`,
       isPlayerOwned: false,
-      placedPoolCr: 2200 + i * 350,
-      placedPoolCrystals: 40 + (i % 4) * 15,
       color: pilot.color,
       isPlayer: false,
       isBot: true,
@@ -703,8 +611,6 @@ export function buildBalancedRoster(
       tokenId: includePlayerCar.vehicle.tokenId,
       ownerAddress: formatVehicleOwnerDisplay(includePlayerCar.vehicle.owner, includePlayerCar.driverName),
       isPlayerOwned: includePlayerCar.vehicle.owner === "Player",
-      placedPoolCr: 3400,
-      placedPoolCrystals: 65,
       color: includePlayerCar.vehicle.cosmetics?.paintColor || "#00f0ff",
       isPlayer: true,
       isBot: false,
@@ -714,7 +620,7 @@ export function buildBalancedRoster(
     });
   }
 
-  return computeRosterWithOdds(raw);
+  return computeRosterWithPerformance(raw);
 }
 
 /**
@@ -725,7 +631,6 @@ export function injectPlayerIntoRoster(
   roster: RaceRacerLineupItem[],
   playerVehicle: Vehicle,
   driverName: string,
-  protectedRacerIds: string[] = []
 ): RaceRacerLineupItem[] {
   const existingPlayerIdx = roster.findIndex((r) => r.isPlayer);
   if (existingPlayerIdx !== -1) {
@@ -777,7 +682,7 @@ export function injectPlayerIntoRoster(
   let replaceIdx = updated.length - 1;
   for (let i = updated.length - 1; i >= 0; i--) {
     const candidate = updated[i];
-    if (!candidate.isPlayer && candidate.isBot !== false && !protectedRacerIds.includes(candidate.id)) {
+    if (!candidate.isPlayer && candidate.isBot !== false) {
       replaceIdx = i;
       break;
     }
@@ -792,8 +697,6 @@ export function injectPlayerIntoRoster(
     tokenId: playerVehicle.tokenId,
     ownerAddress: formatVehicleOwnerDisplay(playerVehicle.owner, driverName),
     isPlayerOwned: true,
-    placedPoolCr: 3200,
-    placedPoolCrystals: 55,
     color: playerVehicle.cosmetics?.paintColor || "#00f0ff",
     isPlayer: true,
     isBot: false,
@@ -802,7 +705,6 @@ export function injectPlayerIntoRoster(
     topSpeed: Math.round(136 + ((clampedP - 450) / 550) * 94),
     accel: 1.2,
     winChancePct: 12,
-    odds: 3.1
   };
 
   updated[replaceIdx] = playerItem;
@@ -839,8 +741,6 @@ export function releasePlayerFromRoster(
     },
     ownerAddress: `Bot Grid #${playerIdx + 1}`,
     isPlayerOwned: false,
-    placedPoolCr: 2100 + playerIdx * 280,
-    placedPoolCrystals: 45,
     color: pilot.color,
     isPlayer: false,
     isBot: true,
@@ -848,9 +748,8 @@ export function releasePlayerFromRoster(
     topSpeed: Math.round(146 + ((cpr - 450) / 550) * 84),
     accel: pilot.accel,
     winChancePct: 10,
-    odds: 3.4
   };
-  return computeRosterWithOdds(updated);
+  return computeRosterWithPerformance(updated);
 }
 
 export function generateInitialRaceSchedule(
@@ -886,10 +785,6 @@ export function generateInitialRaceSchedule(
         startsInSeconds: 0,
         elapsedSeconds: elapsedSec,
         initialProgressRatio: Math.min(0.82, Math.max(0.14, elapsedSec / 135)),
-        poolCredits: 26000 + tIdx * 3500,
-        poolCrystals: 450 + tIdx * 90,
-        bankSharePct: 10,
-        racerSharePct: 90,
         requiredBroadcast: true,
         roster: buildBalancedRoster(refCpr, heatNum)
       });
@@ -913,10 +808,6 @@ export function generateInitialRaceSchedule(
         startsInSeconds: sec,
         elapsedSeconds: 0,
         initialProgressRatio: 0,
-        poolCredits: 32000 + tIdx * 4000,
-        poolCrystals: 580 + tIdx * 110,
-        bankSharePct: 10,
-        racerSharePct: 90,
         requiredBroadcast: true,
         roster: buildBalancedRoster(refCpr, heatNum)
       });

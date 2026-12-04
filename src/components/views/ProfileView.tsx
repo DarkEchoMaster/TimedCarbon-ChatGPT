@@ -19,6 +19,7 @@ import PilotSelectorModal from "../PilotSelectorModal";
 import RaceWinRateChart from "../profile/RaceWinRateChart";
 import RaceCalendarHeatmap from "../profile/RaceCalendarHeatmap";
 import ScheduledRacesCard from "../profile/ScheduledRacesCard";
+import CurrencyStore from "../profile/CurrencyStore";
 import MobileTabDropdown from "../ui/MobileTabDropdown";
 import {
   User,
@@ -366,6 +367,8 @@ export default function ProfileView() {
           </div>
         </div>
       </div>
+
+      <CurrencyStore />
 
       {/* PROFILE SECTION TABS */}
       <div>

@@ -9,7 +9,6 @@ import { useGame } from "../../context/GameContext";
 import {
   TRACK_NAMES_BY_ID,
   computeMintedFleetScheduleStats,
-  calculateRacePoolSplit,
   injectPlayerIntoRoster
 } from "../../utils/raceSchedule";
 import Vehicle3DThumbnail from "../track/Vehicle3DThumbnail";
@@ -99,8 +98,7 @@ export default function ScheduledRacesCard() {
             roster: injectPlayerIntoRoster(
               ev.roster,
               item.assignedCar,
-              playerProfile.username || "You",
-              []
+              playerProfile.username || "You"
             )
           }
         : ev;
@@ -124,7 +122,7 @@ export default function ScheduledRacesCard() {
             <span>Daily Race Dispatch</span>
           </h3>
           <p className="text-xs text-slate-400 mt-0.5 tabular-nums">
-            Every minted car runs {fleetStats.minRacesPerCar}+ heats daily · 90% of wagered CR &amp; Crystals splits across racers
+            Every owned car is scheduled for multiple heats daily · earn credits by racing
           </p>
         </div>
 
@@ -237,7 +235,6 @@ export default function ScheduledRacesCard() {
           if (!car) return null;
 
           const tName = TRACK_NAMES_BY_ID[ev.trackId] || ev.trackId;
-          const split = calculateRacePoolSplit(ev.poolCredits, ev.poolCrystals || 0, ev.roster.length);
           const isLive = ev.status === "live";
 
           return (
@@ -269,15 +266,6 @@ export default function ScheduledRacesCard() {
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                <div className="text-left sm:text-right font-mono tabular-nums mr-1">
-                  <div className="text-xs font-bold text-amber-300 flex items-center sm:justify-end gap-1">
-                    <Trophy className="w-3 h-3" /> {split.racerSplitCr.toLocaleString()} CR
-                  </div>
-                  <div className="text-[10px] text-cyan-300">
-                    +{Math.round(split.racerSplitCrystals).toLocaleString()} CRYS (90%)
-                  </div>
-                </div>
-
                 <button
                   type="button"
                   onClick={() => handleLaunchHeat(item, true)}
@@ -321,7 +309,7 @@ export default function ScheduledRacesCard() {
       </div>
 
       <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs font-mono text-slate-400">
-        <span>10% Bank · 90% Racers Split</span>
+        <span>Earn fixed rewards from race performance</span>
         <button
           type="button"
           onClick={() => setActiveTab("race")}

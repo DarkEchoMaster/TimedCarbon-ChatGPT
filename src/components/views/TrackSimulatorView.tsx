@@ -26,7 +26,6 @@ import RaceSelectionLobby from "../track/RaceSelectionLobby";
 import RaceResultsPage from "../track/RaceResultsPage";
 import LiveTelemetryPanel, { TelemetrySnapshot } from "../track/LiveTelemetryPanel";
 import CollapsibleSection from "../ui/CollapsibleSection";
-import { buildBalancedRoster } from "../../utils/raceSchedule";
 import { 
   Gauge, Flame, Trophy, RotateCcw, Zap, 
   Flag, Activity, CloudRain, Sun, CloudFog, Wind, Snowflake,
@@ -197,7 +196,6 @@ export default function TrackSimulatorView() {
     playerProfile,
     racingPreferences,
     recordDailyMissionProgress,
-    dailyRaceSchedule,
     setActiveTab
   } = useGame();
   const canvasRef = useRef<HTMLCanvasElement>(null);

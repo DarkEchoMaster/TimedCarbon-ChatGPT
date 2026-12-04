@@ -1478,8 +1478,8 @@ export const PART_PACKS: PartPackDefinition[] = [
       { rarity: "Legendary", chancePct: 45 },
       { rarity: "Exotic", chancePct: 15 }
     ]
-  }
-  ,{
+  },
+  {
     id: "pack-part-global",
     name: "World Grid All-Works Parts Vault",
     tierLabel: "GLOBAL MANUFACTURER DROP",

@@ -76,7 +76,7 @@ export default function PacksStoreSection() {
       setFeedbackError(res.message);
       return;
     }
-    setRevealResult(res.result);
+    revealAfterSequence(res.result);
   };
 
   const handleInspectVehicleInGarage = (vehicleId: string) => {

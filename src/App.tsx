@@ -1,0 +1,238 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { lazy, Suspense, useEffect, useState } from "react";
+import { GameProvider, useGame } from "./context/GameContext";
+import Navbar from "./components/Navbar";
+import CrewCommsSidebar from "./components/CrewCommsSidebar";
+import NotificationsDrawer from "./components/NotificationsDrawer";
+import PilotSelectorModal from "./components/PilotSelectorModal";
+import HomeView from "./components/views/HomeView";
+import PageNavigatorBar from "./components/ui/PageNavigatorBar";
+import SiteDirectoryPanel from "./components/ui/SiteDirectoryPanel";
+import cyberDystopianBg from "./assets/images/cyber_dystopian_bg_1787670278347.jpg";
+import { Radio, ChevronDown, ChevronUp } from "lucide-react";
+
+// Code-split dynamic imports for massive speedup of initial page load
+const CollectionView = lazy(() => import("./components/views/CollectionView"));
+const VehicleDetailsView = lazy(() => import("./components/views/VehicleDetailsView"));
+const MarketplaceView = lazy(() => import("./components/views/MarketplaceView"));
+const GarageView = lazy(() => import("./components/views/GarageView"));
+const PartsWorkshopView = lazy(() => import("./components/views/PartsWorkshopView"));
+const StoryView = lazy(() => import("./components/views/StoryView"));
+const CompetitiveView = lazy(() => import("./components/views/CompetitiveView"));
+const TrackSimulatorView = lazy(() => import("./components/views/TrackSimulatorView"));
+const CrewsView = lazy(() => import("./components/views/CrewsView"));
+const WalletView = lazy(() => import("./components/views/WalletView"));
+const ProfileView = lazy(() => import("./components/views/ProfileView"));
+const FactoryShowroomView = lazy(() => import("./components/views/FactoryShowroomView"));
+
+function ViewLoadingFallback() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[55vh] space-y-4">
+      <div className="relative">
+        <div className="w-12 h-12 rounded-full border-2 border-cyan-500/20 border-t-cyan-400 animate-spin" />
+        <div className="absolute inset-0 w-12 h-12 rounded-full border-2 border-purple-500/20 border-b-purple-400 animate-spin" style={{ animationDirection: "reverse", animationDuration: "1.5s" }} />
+      </div>
+      <div className="text-center font-mono">
+        <span className="text-xs font-bold text-cyan-400 tracking-widest block uppercase">
+          INITIALIZING TELEMETRY STREAM
+        </span>
+        <span className="text-[10px] text-slate-500">SPEED-OPTIMIZED ASSET PIPELINE</span>
+      </div>
+    </div>
+  );
+}
+
+function MainLayout() {
+  const { activeTab, setActiveTab, goBackTab } = useGame();
+  const [isDesktopCommsCollapsed, setIsDesktopCommsCollapsed] = useState(false);
+  const [isMobileCommsOpen, setIsMobileCommsOpen] = useState(false);
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+
+  useEffect(() => {
+    const handleShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsDirectoryOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+
+  const renderActiveView = () => {
+    switch (activeTab) {
+      case "home":
+        return <HomeView />;
+      case "race":
+      case "track":
+        return <TrackSimulatorView />;
+      case "collection":
+        return <CollectionView />;
+      case "details":
+        return <VehicleDetailsView />;
+      case "marketplace":
+      case "trading":
+        return <MarketplaceView />;
+      case "garage":
+        return <GarageView />;
+      case "workshop":
+      case "inventory":
+      case "parts":
+        return <PartsWorkshopView />;
+      case "story":
+        return <StoryView />;
+      case "competitive":
+        return <CompetitiveView />;
+      case "crews":
+        return <CrewsView />;
+      case "contracts":
+        return <FactoryShowroomView initialSubTab="storefront" />;
+      case "packs":
+        return <FactoryShowroomView initialSubTab="packs" />;
+      case "wallet":
+        return <WalletView />;
+      case "profile":
+        return <ProfileView />;
+      case "notifications":
+        return <NotificationsDrawer isOpen={true} onClose={goBackTab} />;
+      case "pilot-locker":
+        return <PilotSelectorModal isOpen={true} onClose={goBackTab} />;
+      default:
+        return <HomeView />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#030308] text-slate-100 selection:bg-purple-600 selection:text-white flex flex-col relative overflow-x-clip">
+      
+      {/* Cyber Dystopian World Background Layer */}
+      <div 
+        className="fixed inset-0 pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-15"
+        style={{ backgroundImage: `url(${cyberDystopianBg})` }}
+      />
+      
+      {/* Darkened Vignette Overlay */}
+      <div className="fixed inset-0 pointer-events-none z-0 bg-radial-gradient from-transparent via-[#030308]/60 to-[#030308]/95" />
+      
+      {/* GPU-Accelerated Native Radial Orbs (Replaces CPU-intensive blur filters for 60fps rendering) */}
+      <div 
+        className="fixed top-[-10%] left-[15%] w-[600px] h-[600px] pointer-events-none z-0 opacity-40" 
+        style={{ background: 'radial-gradient(circle, rgba(88, 28, 135, 0.35) 0%, transparent 70%)' }} 
+      />
+      <div 
+        className="fixed top-[40%] right-[-5%] w-[550px] h-[550px] pointer-events-none z-0 opacity-40" 
+        style={{ background: 'radial-gradient(circle, rgba(14, 116, 144, 0.35) 0%, transparent 70%)' }} 
+      />
+      <div 
+        className="fixed bottom-[-10%] left-[5%] w-[500px] h-[500px] pointer-events-none z-0 opacity-40" 
+        style={{ background: 'radial-gradient(circle, rgba(185, 28, 28, 0.35) 0%, transparent 70%)' }} 
+      />
+      
+      {/* Cybernetic Subtle Grid Lines */}
+      <div className="fixed inset-0 cyber-grid-overlay pointer-events-none z-0 opacity-25" />
+
+      {/* Main Content (Above Background) */}
+      <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Navbar Header */}
+        <Navbar
+          onOpenNotifications={() => setActiveTab("notifications")}
+          isDirectoryOpen={isDirectoryOpen}
+          onToggleDirectory={() => setIsDirectoryOpen((prev) => !prev)}
+        />
+
+        {/* Categorized Searchable Site Directory Panel */}
+        <SiteDirectoryPanel
+          isOpen={isDirectoryOpen}
+          activeTab={activeTab}
+          onSelectTab={(tabId) => setActiveTab(tabId)}
+          onClose={() => setIsDirectoryOpen(false)}
+        />
+
+        {/* Mobile/Tablet Expandable Crew Comms Toggle Bar (< xl) */}
+        <div className="xl:hidden max-w-[1440px] w-full mx-auto px-4 md:px-6 pt-3">
+          <button
+            type="button"
+            id="mobile-crew-comms-toggle"
+            onClick={() => setIsMobileCommsOpen((prev) => !prev)}
+            className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#070b18]/90 border border-white/10 hover:border-cyan-400/40 flex items-center justify-between gap-2 text-xs font-mono text-slate-200 transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2 font-semibold">
+              <Radio className="w-4 h-4 text-cyan-400" />
+              <span>Crew Comms · Live Racer Updates</span>
+            </span>
+            {isMobileCommsOpen ? (
+              <ChevronUp className="w-4 h-4 text-slate-400" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-slate-400" />
+            )}
+          </button>
+
+          {isMobileCommsOpen && (
+            <div className="mt-3">
+              <CrewCommsSidebar compact />
+            </div>
+          )}
+        </div>
+
+        {/* Workspace Container: Main Viewport + Persistent Desktop Crew Comms Sidebar */}
+        <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-6 pb-12 pt-2 xl:flex xl:items-start xl:gap-6">
+          <main className="flex-1 min-w-0">
+            {activeTab !== "home" && (
+              <PageNavigatorBar
+                activeTab={activeTab}
+                onNavigate={(tabId) => setActiveTab(tabId)}
+                onBack={goBackTab}
+                onOpenDirectory={() => setIsDirectoryOpen(true)}
+              />
+            )}
+            <Suspense fallback={<ViewLoadingFallback />}>
+              {renderActiveView()}
+            </Suspense>
+          </main>
+
+          <aside
+            aria-label="Crew Comms Sidebar"
+            className={`hidden xl:flex flex-col shrink-0 sticky top-[148px] max-h-[calc(100vh-160px)] pt-2 transition-all ${
+              isDesktopCommsCollapsed ? "w-[60px]" : "w-[300px]"
+            }`}
+          >
+            <CrewCommsSidebar
+              isCollapsed={isDesktopCommsCollapsed}
+              onCollapseChange={setIsDesktopCommsCollapsed}
+            />
+          </aside>
+        </div>
+
+        {/* Footer */}
+        <footer className="w-full bg-black/90 border-t border-purple-500/20 py-5 text-center text-[10px] font-mono text-slate-400">
+          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span className="text-slate-400 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-purple-500" />
+              &copy; 2026 TIMED CARBON EXOTIC MOTORSPORT • PURE EXOTIC PERFORMANCE
+            </span>
+            <div className="flex items-center gap-3 text-slate-500">
+              <span className="text-purple-400 font-bold">CYBER DYSTOPIAN ENGINE</span>
+              <span>•</span>
+              <span className="text-cyan-400 font-bold">CRYSTAL ECONOMY</span>
+              <span>•</span>
+              <span className="text-red-400 font-bold">CUSTOM TUNING</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <GameProvider>
+      <MainLayout />
+    </GameProvider>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Foreign Fuels",
+  "description": "Foreign Fuels — Pure Exotic Performance & Cyberpunk Motorsports. Features 50 custom sprite sheet racer avatars, high-resolution vehicle tuning, realistic telemetry simulations, crew alliances, and global competitive leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

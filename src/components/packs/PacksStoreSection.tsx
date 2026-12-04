@@ -49,11 +49,17 @@ export default function PacksStoreSection() {
   const [packFilter, setPackFilter] = useState<"all" | "cars" | "parts">("all");
   const [targetManufacturer, setTargetManufacturer] = useState<string>("RANDOM");
   const [revealResult, setRevealResult] = useState<PackOpeningResult | null>(null);
-  const [feedbackError, setFeedbackError] = useState<string | null>(null);\n  const [openingPackLabel, setOpeningPackLabel] = useState<string | null>(null);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [openingPackLabel, setOpeningPackLabel] = useState<string | null>(null);
 
   const activeFilterMfg = targetManufacturer === "RANDOM" ? undefined : targetManufacturer;
 
-  const revealAfterSequence = (result: PackOpeningResult) => {\n    setOpeningPackLabel(result.packName);\n    window.setTimeout(() => { setRevealResult(result); setOpeningPackLabel(null); }, 1850);\n  };\n\n  const handleOpenPartPack = (packId: string, currency: PackCurrency) => {
+  const revealAfterSequence = (result: PackOpeningResult) => {
+    setOpeningPackLabel(result.packName);
+    window.setTimeout(() => { setRevealResult(result); setOpeningPackLabel(null); }, 1850);
+  };
+
+  const handleOpenPartPack = (packId: string, currency: PackCurrency) => {
     setFeedbackError(null);
     const res = openPartPack(packId, currency, activeFilterMfg);
     if (!res.success || !res.result) {

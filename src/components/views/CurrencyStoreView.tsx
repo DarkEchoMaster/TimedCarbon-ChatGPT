@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Coins, Gem, ShieldCheck, Loader2, ArrowUpRight, Sparkles, CheckCircle2 } from "lucide-react";
+import { Coins, Gem, ShieldCheck, Loader2, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { useGame } from "../../context/GameContext";
 
 type PackageId = "credits_starter" | "credits_racer" | "credits_elite" | "gems_starter" | "gems_racer" | "gems_elite";
@@ -26,13 +26,20 @@ function CurrencySection({ currency, balance, onCheckout, loading }: {
   const isCredits = currency === "credits";
   const Icon = isCredits ? Coins : Gem;
   const accent = isCredits ? "amber" : "purple";
+  const panelTone = isCredits ? "border-amber-400/20" : "border-purple-400/20";
+  const headerTone = isCredits ? "from-amber-500/10" : "from-purple-500/10";
+  const iconTone = isCredits ? "border-amber-400/30 bg-amber-500/10" : "border-purple-400/30 bg-purple-500/10";
+  const iconColor = isCredits ? "text-amber-300" : "text-purple-300";
+  const featuredTone = isCredits ? "border-amber-300/60 bg-amber-400/10 shadow-amber-950/20" : "border-purple-300/60 bg-purple-400/10 shadow-purple-950/20";
+  const priceTone = isCredits ? "bg-amber-400/10 text-amber-200" : "bg-purple-400/10 text-purple-200";
+  const popularTone = isCredits ? "bg-amber-300" : "bg-purple-300";
   return (
-    <section className={`rounded-3xl border border-${accent}-400/20 bg-[#080d1b]/90 overflow-hidden`}>
-      <div className={`p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-${accent}-500/10 to-transparent`}>
+    <section className={`rounded-3xl border ${panelTone} bg-[#080d1b]/90 overflow-hidden`}>
+      <div className={`p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r ${headerTone} to-transparent`}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-12 h-12 rounded-2xl border border-${accent}-400/30 bg-${accent}-500/10 flex items-center justify-center`}>
-              <Icon className={`w-6 h-6 text-${accent}-300`} />
+            <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center ${iconTone}`}>
+              <Icon className={`w-6 h-6 ${iconColor}`} />
             </div>
             <div><h2 className="text-lg font-black text-white">{isCredits ? "Credits" : "Gems"}</h2><p className="text-xs text-slate-400">{isCredits ? "Everyday currency for your motorsport career" : "Premium currency for exclusive upgrades"}</p></div>
           </div>
@@ -41,12 +48,12 @@ function CurrencySection({ currency, balance, onCheckout, loading }: {
       </div>
       <div className="grid md:grid-cols-3 gap-3 p-4 sm:p-5">
         {PACKS[currency].map(pack => (
-          <button key={pack.id} type="button" disabled={loading !== null} onClick={() => onCheckout(pack.id)} className={`relative text-left rounded-2xl border p-4 transition-all hover:-translate-y-0.5 disabled:opacity-60 ${pack.featured ? `border-${accent}-300/60 bg-${accent}-400/10 shadow-lg shadow-${accent}-950/20` : "border-white/10 bg-white/[0.025] hover:bg-white/[0.06]"}`}>
-            {pack.featured && <span className={`absolute -top-2.5 left-4 rounded-full bg-${accent}-300 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-slate-950`}>Popular</span>}
-            <div className="flex items-center gap-2"><Icon className={`w-4 h-4 text-${accent}-300`} /><span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{isCredits ? "Credit pack" : "Gem pack"}</span></div>
+          <button key={pack.id} type="button" disabled={loading !== null} onClick={() => onCheckout(pack.id)} className={`relative text-left rounded-2xl border p-4 transition-all hover:-translate-y-0.5 disabled:opacity-60 ${pack.featured ? `shadow-lg ${featuredTone}` : "border-white/10 bg-white/[0.025] hover:bg-white/[0.06]"}`}>
+            {pack.featured && <span className={`absolute -top-2.5 left-4 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-slate-950 ${popularTone}`}>Popular</span>}
+            <div className="flex items-center gap-2"><Icon className={`w-4 h-4 ${iconColor}`} /><span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{isCredits ? "Credit pack" : "Gem pack"}</span></div>
             <p className="mt-3 text-3xl font-black text-white tabular-nums">{pack.units}</p>
             <p className="mt-1 text-xs text-slate-500">{pack.detail}</p>
-            <div className={`mt-5 flex items-center justify-between rounded-xl bg-${accent}-400/10 px-3 py-2.5 text-sm font-black text-${accent}-200`}>{pack.price}{loading === pack.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpRight className="w-4 h-4" />}</div>
+            <div className={`mt-5 flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-black ${priceTone}`}>{pack.price}{loading === pack.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpRight className="w-4 h-4" />}</div>
           </button>
         ))}
       </div>

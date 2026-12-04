@@ -303,39 +303,6 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
 
           {/* TOP RIGHT: Profile Icon with LVL & XP Widget + Volume + Pilot Customization */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              id="nav-profile-widget"
-              onClick={() => setActiveTab("profile")}
-              className="flex items-center gap-1.5 sm:gap-2 bg-[#0b1020] hover:bg-[#11182d] border border-white/15 hover:border-cyan-400/60 h-8 min-[390px]:h-9 px-1.5 sm:px-2.5 rounded-xl cursor-pointer transition-colors group shrink-0 text-left"
-              title="Open Pilot Profile & View Level & XP Progression"
-            >
-              <RacerAvatar
-                src={playerProfile.avatarUrl}
-                size="sm"
-                className="w-6 h-6 min-[390px]:w-7 min-[390px]:h-7 rounded-lg shadow shrink-0"
-              />
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-1.5 pr-0.5 leading-none">
-                <div className="flex items-center gap-1">
-                  <span className="text-[9px] sm:text-[10px] font-mono font-black tracking-wider text-cyan-300 group-hover:text-cyan-200 transition-colors whitespace-nowrap">
-                    LVL {playerProfile.level}
-                  </span>
-                  <span className="hidden sm:inline text-slate-600 text-[9px] font-mono">•</span>
-                </div>
-                <span className="text-[8.5px] sm:text-[10px] font-mono tabular-nums text-slate-200 font-bold tracking-tight whitespace-nowrap">
-                  {playerProfile.xp.toLocaleString()} XP
-                </span>
-                {/* Micro XP Progress Bar */}
-                <div className="w-10 sm:w-12 h-1 bg-black/60 rounded-full overflow-hidden border border-white/10 hidden md:block">
-                  <div 
-                    className="h-full bg-cyan-400 rounded-full"
-                    style={{ width: `${Math.min(100, Math.round((playerProfile.xp / (playerProfile.nextLevelXp || 1)) * 100))}%` }}
-                  />
-                </div>
-              </div>
-            </button>
-
             <button type="button" onClick={onSignOut} className="h-8 min-[390px]:h-9 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-red-500/10 hover:border-red-400/40 text-slate-400 hover:text-red-300 transition-colors" title="Sign out" aria-label="Sign out"><LogOut className="w-4 h-4" /></button>
 
             {/* Header ambient volume slider */}
@@ -567,21 +534,7 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
               )}
             </div>
 
-            {/* Quick Pilot Roster Page Launcher Button */}
-            <button
-              type="button"
-              id="nav-pilot-locker-btn"
-              aria-label="Pilot Identity Roster & Customization"
-              onClick={() => (activeTab === "pilot-locker" ? goBackTab() : setActiveTab("pilot-locker"))}
-              className={`flex items-center justify-center w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 sm:w-auto sm:h-auto sm:p-2 rounded-xl border transition-colors shrink-0 cursor-pointer ${
-                activeTab === "pilot-locker"
-                  ? "bg-cyan-500/20 border-cyan-400 text-cyan-200"
-                  : "bg-white/5 hover:bg-white/10 border-white/10 text-slate-400 hover:text-white"
-              }`}
-              title="50-Pilot Identity Roster & Achievement Locker"
-            >
-              <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
-            </button>
+
           </div>
         </div>
 

@@ -15,172 +15,28 @@ export const NAV_CATEGORIES: Array<{
   title: string;
   description: string;
 }> = [
-  {
-    id: "drive",
-    title: "Drive & Compete",
-    description: "Launch races, missions, and competitive time trials."
-  },
-  {
-    id: "garage",
-    title: "Garage & Engineering",
-    description: "Tune vehicles, forge 3D parts, and inspect the 45-car registry."
-  },
-  {
-    id: "market",
-    title: "Showroom & Economy",
-    description: "Buy manufacturer-direct cars/packs, trade P2P, and manage balances."
-  },
-  {
-    id: "identity",
-    title: "Crews & Identity",
-    description: "Manage racing crews, pilot profiles, unlocked avatars, and alerts."
-  }
+  { id: "drive", title: "Drive", description: "Race, improve lap times, and complete missions." },
+  { id: "garage", title: "Garage", description: "Manage your cars, parts, and custom builds." },
+  { id: "market", title: "Showroom & Trading", description: "Browse vehicles and trade using earned in-game credits." },
+  { id: "identity", title: "Community", description: "Connect with crews, friends, and your driver profile." }
 ];
 
 export const SITE_PAGES: SitePageMeta[] = [
-  {
-    id: "home",
-    title: "Showroom & Command Hub",
-    shortLabel: "Home",
-    description: "Featured 3D supercar stage, daily directives, manufacturer roster, and Genesis showcase.",
-    category: "drive",
-    relatedTabs: ["race", "garage", "contracts", "story"]
-  },
-  {
-    id: "race",
-    title: "Track & Race Simulator",
-    shortLabel: "Race Track",
-    description: "3D Grand Prix circuits, top-down drift tracks, 1-mile drag strip, and Live Telemetry stream.",
-    category: "drive",
-    parentTab: "home",
-    relatedTabs: ["competitive", "garage", "story"]
-  },
-  {
-    id: "competitive",
-    title: "Competitive Leaderboards & Sprints",
-    shortLabel: "Leaderboards",
-    description: "Track world record lap times, crew RP rankings, and timed sprint tournaments.",
-    category: "drive",
-    parentTab: "race",
-    relatedTabs: ["race", "crews", "story"]
-  },
-  {
-    id: "story",
-    title: "Neo-Shinjuku Operations & Missions",
-    shortLabel: "Missions",
-    description: "Interactive district sector map, 7-day weekly objectives, and fuel-for-credits heats.",
-    category: "drive",
-    parentTab: "home",
-    relatedTabs: ["race", "competitive", "wallet"]
-  },
-  {
-    id: "garage",
-    title: "3D Tuning Garage",
-    shortLabel: "Garage",
-    description: "Swap 3D performance parts, works specs, body kits, paint, and live radar telemetry.",
-    category: "garage",
-    parentTab: "home",
-    relatedTabs: ["workshop", "race", "collection"]
-  },
-  {
-    id: "workshop",
-    title: "Parts & Vehicle Inventory",
-    shortLabel: "Inventory",
-    description: "Browse owned parts by category with rarity borders, review owned cars, and jump to Part & Car Packs.",
-    category: "garage",
-    parentTab: "garage",
-    relatedTabs: ["garage", "packs", "marketplace"]
-  },
-  {
-    id: "collection",
-    title: "Genesis 3D Vehicle Registry",
-    shortLabel: "Collection",
-    description: "Search and orbit all 45 Genesis vehicles across 12 exotic manufacturers.",
-    category: "garage",
-    parentTab: "home",
-    relatedTabs: ["garage", "marketplace", "contracts"]
-  },
-  {
-    id: "details",
-    title: "Vehicle Dossier & Provenance",
-    shortLabel: "Vehicle Specs",
-    description: "Inspect full 3D vehicle specs, performance breakdowns, and ownership history.",
-    category: "garage",
-    parentTab: "collection",
-    relatedTabs: ["garage", "collection", "race"]
-  },
-  {
-    id: "contracts",
-    title: "Manufacturer Showroom & Packs",
-    shortLabel: "Showroom",
-    description: "Step-by-step manufacturer-direct vehicle orders and sealed works part packs.",
-    category: "market",
-    parentTab: "home",
-    relatedTabs: ["packs", "marketplace", "wallet"]
-  },
-  {
-    id: "packs",
-    title: "Supply Packs & Crates",
-    shortLabel: "Supply Packs",
-    description: "Open sealed car and specialized hardware packs using Crystals, Credits, or Card.",
-    category: "market",
-    parentTab: "contracts",
-    relatedTabs: ["contracts", "workshop", "garage"]
-  },
-  {
-    id: "marketplace",
-    title: "Player Trading Hub",
-    shortLabel: "Trading",
-    description: "Exchange CR, Crystals, and FUEL currencies, trade or buy 3D Genesis vehicles, and trade performance parts.",
-    category: "market",
-    parentTab: "home",
-    relatedTabs: ["contracts", "collection", "wallet"]
-  },
-  {
-    id: "wallet",
-    title: "Crystal Economy & Vault",
-    shortLabel: "Wallet",
-    description: "Manage Pilot Telemetry Vault credentials, buy or swap currencies, set active track car, and view logs.",
-    category: "market",
-    parentTab: "home",
-    relatedTabs: ["contracts", "marketplace", "story"]
-  },
-  {
-    id: "crews",
-    title: "Racing Crews & Social Alliances",
-    shortLabel: "Crews",
-    description: "Create or join racing factions, manage crew invites, friends, and territory control.",
-    category: "identity",
-    parentTab: "home",
-    relatedTabs: ["competitive", "profile", "story"]
-  },
-  {
-    id: "profile",
-    title: "Pilot Profile & Telemetry Stats",
-    shortLabel: "Profile",
-    description: "Track XP rank, 30-day race heatmap, 7-day win rate, and achievement unlocks.",
-    category: "identity",
-    parentTab: "home",
-    relatedTabs: ["pilot-locker", "crews", "garage"]
-  },
-  {
-    id: "pilot-locker",
-    title: "50-Pilot Identity Locker",
-    shortLabel: "Pilot Locker",
-    description: "Browse all 50 cyber-racing pilot portraits and unlock requirements.",
-    category: "identity",
-    parentTab: "profile",
-    relatedTabs: ["profile", "crews", "home"]
-  },
-  {
-    id: "notifications",
-    title: "Telemetry & Race Notifications",
-    shortLabel: "Notifications",
-    description: "Recent race payouts, pack deliveries, crew alerts, and system updates.",
-    category: "identity",
-    parentTab: "home",
-    relatedTabs: ["story", "wallet", "crews"]
-  }
+  { id: "home", title: "Command Center", shortLabel: "Home", description: "Your starting point for driving, garage access, missions, and featured vehicles.", category: "drive", relatedTabs: ["race", "garage", "story"] },
+  { id: "race", title: "Race & Track", shortLabel: "Race", description: "Choose a circuit, launch a driving session, and review your race telemetry.", category: "drive", parentTab: "home", relatedTabs: ["competitive", "garage", "story"] },
+  { id: "competitive", title: "Records & Rankings", shortLabel: "Rankings", description: "Compare lap records, personal bests, and crew standings.", category: "drive", parentTab: "race", relatedTabs: ["race", "crews", "story"] },
+  { id: "story", title: "Missions", shortLabel: "Missions", description: "Complete driving and workshop objectives to earn in-game progression rewards.", category: "drive", parentTab: "home", relatedTabs: ["race", "garage", "competitive"] },
+  { id: "garage", title: "Vehicle Garage", shortLabel: "Garage", description: "Select a vehicle and customize its performance, appearance, and setup.", category: "garage", parentTab: "home", relatedTabs: ["workshop", "race", "collection"] },
+  { id: "workshop", title: "Parts Workshop", shortLabel: "Parts", description: "Review owned components, manage inventory, and prepare vehicle upgrades.", category: "garage", parentTab: "garage", relatedTabs: ["garage", "collection", "marketplace"] },
+  { id: "collection", title: "Vehicle Collection", shortLabel: "Collection", description: "Browse the vehicle registry and inspect available models.", category: "garage", parentTab: "home", relatedTabs: ["garage", "marketplace", "contracts"] },
+  { id: "details", title: "Vehicle Details", shortLabel: "Vehicle Specs", description: "Review vehicle specifications, performance, and ownership details.", category: "garage", parentTab: "collection", relatedTabs: ["garage", "collection", "race"] },
+  { id: "contracts", title: "Vehicle Showroom", shortLabel: "Showroom", description: "Explore manufacturer vehicles and available in-game unlocks.", category: "market", parentTab: "home", relatedTabs: ["marketplace", "collection", "garage"] },
+  { id: "packs", title: "Parts & Supply", shortLabel: "Parts Supply", description: "Browse progression-based parts and vehicle supplies.", category: "market", parentTab: "contracts", relatedTabs: ["contracts", "workshop", "garage"] },
+  { id: "marketplace", title: "Player Marketplace", shortLabel: "Marketplace", description: "Browse player listings and trade eligible vehicles or parts with earned in-game credits.", category: "market", parentTab: "home", relatedTabs: ["contracts", "collection", "workshop"] },
+  { id: "crews", title: "Crews & Friends", shortLabel: "Crews", description: "Create or join a crew, manage invitations, and connect with other drivers.", category: "identity", parentTab: "home", relatedTabs: ["competitive", "profile", "story"] },
+  { id: "profile", title: "Driver Profile", shortLabel: "Profile", description: "View your driver level, progress, achievements, and personal statistics.", category: "identity", parentTab: "home", relatedTabs: ["pilot-locker", "crews", "garage"] },
+  { id: "pilot-locker", title: "Driver Locker", shortLabel: "Driver Locker", description: "Browse driver portraits and progression unlocks.", category: "identity", parentTab: "profile", relatedTabs: ["profile", "crews", "home"] },
+  { id: "notifications", title: "Notifications", shortLabel: "Alerts", description: "Review crew activity, race updates, and system notices.", category: "identity", parentTab: "home", relatedTabs: ["story", "crews", "profile"] }
 ];
 
 export function normalizeTabId(tabId: string): string {

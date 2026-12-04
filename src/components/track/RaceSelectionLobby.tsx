@@ -9,7 +9,7 @@
 import { useMemo, useState } from "react";
 import {
   Flag, Users, ChevronLeft, Play, CloudRain, Sun, CloudFog,
-  AlertCircle, Eye, Clock, CalendarClock, Bot, UserCheck, X, Gauge
+  Eye, Clock, CalendarClock, Bot, UserCheck, X
 } from "lucide-react";
 import { TrackRaceEvent, Vehicle } from "../../types";
 import { useGame } from "../../context/GameContext";

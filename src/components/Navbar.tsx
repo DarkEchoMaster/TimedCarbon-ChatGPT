@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useGame } from "../context/GameContext";
 import { 
-  Flag, Car, Box, ArrowRightLeft, Users, FileText, User, Wallet, 
+  Flag, Car, Box, ArrowRightLeft, Users, FileText, User, 
   Flame, Gem, Coins, Plus, Bell, Sparkles, Wrench, Trophy, ShieldCheck,
   Volume2, VolumeX, Music, SlidersHorizontal, RotateCcw, Home, Compass, Package,
   Waves
@@ -66,9 +66,6 @@ const prefetchViewChunk = (id: string) => {
       break;
     case "profile":
       import("./views/ProfileView");
-      break;
-    case "wallet":
-      import("./views/WalletView");
       break;
     default:
       break;
@@ -630,8 +627,7 @@ export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, o
             
             {/* FUEL CAPSULE (Purple) */}
             <div 
-              onClick={() => setActiveTab("wallet")}
-              className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#170e2b] border border-purple-500/40 hover:border-purple-400 px-2.5 sm:px-3 py-1 rounded-xl cursor-pointer transition-all shadow-[0_0_12px_rgba(168,85,247,0.2)] justify-center sm:justify-start"
+                            className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#170e2b] border border-purple-500/40 hover:border-purple-400 px-2.5 sm:px-3 py-1 rounded-xl transition-all shadow-[0_0_12px_rgba(168,85,247,0.2)] justify-center sm:justify-start"
               title="Fuel reserves for races and sprints"
             >
               <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
@@ -649,8 +645,7 @@ export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, o
 
             {/* CRYSTALS CAPSULE (Cyan) */}
             <div 
-              onClick={() => setActiveTab("wallet")}
-              className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#081a29] border border-cyan-500/40 hover:border-cyan-400 px-2.5 sm:px-3 py-1 rounded-xl cursor-pointer transition-all shadow-[0_0_12px_rgba(6,182,212,0.2)] justify-center sm:justify-start"
+                            className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#081a29] border border-cyan-500/40 hover:border-cyan-400 px-2.5 sm:px-3 py-1 rounded-xl transition-all shadow-[0_0_12px_rgba(6,182,212,0.2)] justify-center sm:justify-start"
               title="Crystal Balance"
             >
               <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">
@@ -668,8 +663,7 @@ export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, o
 
             {/* CREDITS CAPSULE (Gold / Amber) */}
             <div 
-              onClick={() => setActiveTab("wallet")}
-              className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#251d08] border border-amber-500/40 hover:border-amber-400 px-2.5 sm:px-3 py-1 rounded-xl cursor-pointer transition-all shadow-[0_0_12px_rgba(245,158,11,0.2)] justify-center sm:justify-start"
+                            className="flex-1 sm:flex-initial flex items-center gap-1.5 sm:gap-2 bg-[#251d08] border border-amber-500/40 hover:border-amber-400 px-2.5 sm:px-3 py-1 rounded-xl transition-all shadow-[0_0_12px_rgba(245,158,11,0.2)] justify-center sm:justify-start"
               title="Credits earned through victories"
             >
               <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">

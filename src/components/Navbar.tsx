@@ -737,9 +737,6 @@ export default function Navbar({ onOpenNotifications, isDirectoryOpen = false, o
                 >
                   <div className="relative">
                     <Icon className={`w-4.5 h-4.5 transition-colors ${isActive ? "text-cyan-400" : "text-slate-400"}`} />
-                    {item.hasBadge && (
-                      <span className="absolute -top-0.5 -right-1.5 w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                    )}
                   </div>
                   <span className={`text-[10px] font-black font-mono tracking-wider uppercase whitespace-nowrap ${
                     isActive ? "text-cyan-300 font-extrabold" : "text-slate-400"

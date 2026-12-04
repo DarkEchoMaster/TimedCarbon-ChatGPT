@@ -180,7 +180,7 @@ export interface Vehicle {
   owner: string; // pilot tag or "Player" or "Market"
   isListed: boolean;
   listPrice?: number; // In Crystals or Credits
-  listCurrency?: "CRYSTALS" | "Credits" | "USD";
+  listCurrency?: "CRYSTALS" | "Credits";
   rarity: "Standard" | "Rare" | "Epic" | "Legendary";
   imageUrl: string; // gradient / design placeholder or local canvas path
   history: TransactionRecord[];
@@ -208,7 +208,7 @@ export interface TransactionRecord {
   from: string;
   to: string;
   price?: number;
-  currency?: "CRYSTALS" | "Credits" | "USD";
+  currency?: "CRYSTALS" | "Credits";
   timestamp: string;
 }
 
@@ -549,7 +549,7 @@ export interface ManufacturerSpecializedPart {
 // PART PACKS & CAR PACKS (CRYSTALS + CR)
 // ==========================================
 
-export type PackCurrency = "CRYSTALS" | "CR" | "CARD";
+export type PackCurrency = "CRYSTALS" | "CR";
 
 export interface PackOddsEntry {
   rarity: "Standard" | "Rare" | "Epic" | "Legendary" | "Exotic";

@@ -61,7 +61,7 @@ export default function PacksStoreSection() {
 
   const handleOpenPartPack = (packId: string, currency: PackCurrency) => {
     setFeedbackError(null);
-    const res = openPartPack(packId, currency, activeFilterMfg);
+    const res = openPartPack(packId, currency, packId === "pack-part-global" ? undefined : activeFilterMfg);
     if (!res.success || !res.result) {
       setFeedbackError(res.message);
       return;
@@ -71,7 +71,7 @@ export default function PacksStoreSection() {
 
   const handleOpenCarPack = (packId: string, currency: PackCurrency) => {
     setFeedbackError(null);
-    const res = openCarPack(packId, currency, activeFilterMfg);
+    const res = openCarPack(packId, currency, packId === "pack-car-global" ? undefined : activeFilterMfg);
     if (!res.success || !res.result) {
       setFeedbackError(res.message);
       return;
@@ -366,7 +366,7 @@ export default function PacksStoreSection() {
               className="bg-transparent text-xs font-mono font-bold text-white focus:outline-none cursor-pointer"
             >
               <option value="RANDOM" className="bg-slate-900 text-white">
-                Manufacturer: Mixed Grid (All 12)
+                All Manufacturers · Random
               </option>
               {MANUFACTURERS.map((mfg) => (
                 <option key={mfg} value={mfg} className="bg-slate-900 text-white">
@@ -462,6 +462,7 @@ export default function PacksStoreSection() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {CAR_PACKS.map((pack) => {
+              const isGlobalPack = pack.id === "pack-car-global";
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
               const canAffordCr = playerProfile.credits >= pack.priceCr;
 
@@ -484,24 +485,27 @@ export default function PacksStoreSection() {
                     <Pack3DViewer
                       packType="car"
                       packId={pack.id}
-                      tierLabel={activeFilterMfg ? `${activeFilterMfg.toUpperCase()} DROP` : pack.tierLabel}
+                      tierLabel={isGlobalPack ? "ALL MANUFACTURERS" : activeFilterMfg ? `${activeFilterMfg.toUpperCase()} DROP` : pack.tierLabel}
                       accentColor={pack.accentColor}
-                      manufacturerHint={activeFilterMfg || pack.featuredManufacturers[0]}
+                      manufacturerHint={isGlobalPack ? "All manufacturers" : activeFilterMfg || pack.featuredManufacturers[0]}
                       height={175}
                       autoRotate
                     />
 
                     <div>
                       <h4 className="text-lg font-black italic text-white">
-                        {activeFilterMfg ? `${activeFilterMfg} ${pack.name}` : pack.name}
+                        {isGlobalPack ? pack.name : activeFilterMfg ? `${activeFilterMfg} ${pack.name}` : pack.name}
                       </h4>
                       <p className="text-[11px] font-mono text-cyan-300 mt-0.5">{pack.tagline}</p>
                     </div>
 
                     <p className="text-xs text-slate-300 leading-relaxed">{pack.description}</p>
+                    {isGlobalPack && <p className="text-[10px] font-mono text-purple-300">Manufacturer pool: all 16 brands · guaranteed Works hardware</p>}
 
                     <div className="text-[10px] font-mono text-slate-400">
-                      {activeFilterMfg
+                      {isGlobalPack
+                        ? "Manufacturer pool: all 16 brands"
+                        : activeFilterMfg
                         ? `Target Lock: ${activeFilterMfg} Direct Chassis`
                         : `Featured: ${pack.featuredManufacturers.join(" · ")}`}
                     </div>
@@ -584,6 +588,7 @@ export default function PacksStoreSection() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {PART_PACKS.map((pack) => {
+              const isGlobalPack = pack.id === "pack-part-global";
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
               const canAffordCr = playerProfile.credits >= pack.priceCr;
 
@@ -606,7 +611,7 @@ export default function PacksStoreSection() {
                     <Pack3DViewer
                       packType="part"
                       packId={pack.id}
-                      tierLabel={activeFilterMfg ? `${activeFilterMfg.toUpperCase()} WORKS` : pack.tierLabel}
+                      tierLabel={isGlobalPack ? "ALL MANUFACTURERS" : activeFilterMfg ? `${activeFilterMfg.toUpperCase()} WORKS` : pack.tierLabel}
                       accentColor={pack.accentColor}
                       height={175}
                       autoRotate
@@ -614,7 +619,7 @@ export default function PacksStoreSection() {
 
                     <div>
                       <h4 className="text-lg font-black italic text-white">
-                        {activeFilterMfg ? `${activeFilterMfg} ${pack.name}` : pack.name}
+                        {isGlobalPack ? pack.name : activeFilterMfg ? `${activeFilterMfg} ${pack.name}` : pack.name}
                       </h4>
                       <p className="text-[11px] font-mono text-purple-300 mt-0.5">{pack.tagline}</p>
                     </div>

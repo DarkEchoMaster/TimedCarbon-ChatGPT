@@ -18,7 +18,6 @@ import {
   Wrench,
   Gem,
   Coins,
-  CreditCard,
   Sparkles,
   ShieldCheck,
   X,
@@ -87,7 +86,6 @@ export default function PacksStoreSection() {
 
   const formatPaidLabel = (res: PackOpeningResult) => {
     if (res.currency === "CRYSTALS") return `${Math.round(res.amountPaid).toLocaleString()} CRYSTALS`;
-    if (res.currency === "CARD") return `$${res.amountPaid.toFixed(2)} USD (EXPRESS PAY)`;
     return `${res.amountPaid.toLocaleString()} CR`;
   };
 
@@ -334,7 +332,7 @@ export default function PacksStoreSection() {
             </h2>
           </div>
           <p className="text-xs font-mono text-slate-300 max-w-2xl">
-            Target any manufacturer or pull mixed grid drops using <span className="text-cyan-300 font-bold">Crystals</span>, earned <span className="text-amber-300 font-bold">$CR Credits</span>, or <span className="text-emerald-300 font-bold">Express Card Pay</span>.
+            Unlock cars and parts using credits earned through racing and missions.
           </p>
         </div>
 
@@ -447,7 +445,6 @@ export default function PacksStoreSection() {
             {CAR_PACKS.map((pack) => {
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
               const canAffordCr = playerProfile.credits >= pack.priceCr;
-              const cardUsd = (pack.priceCrystals * 0.0145 + 2.99).toFixed(2);
 
               return (
                 <div
@@ -514,7 +511,7 @@ export default function PacksStoreSection() {
                     </div>
                   </div>
 
-                  {/* Three Payment Options: CRYSTALS, $CR, Express Card */}
+                  {/* In-Game Currency Options */}
                   <div className="space-y-2 pt-2 border-t border-white/10">
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -545,14 +542,6 @@ export default function PacksStoreSection() {
                         <span className="tabular-nums">{pack.priceCr.toLocaleString()} CR</span>
                       </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenCarPack(pack.id, "CARD")}
-                      className="w-full min-h-[42px] py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-mono font-black text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="tabular-nums">EXPRESS CARD CHECKOUT · ${cardUsd} USD</span>
-                    </button>
                   </div>
                 </div>
               );
@@ -578,7 +567,6 @@ export default function PacksStoreSection() {
             {PART_PACKS.map((pack) => {
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
               const canAffordCr = playerProfile.credits >= pack.priceCr;
-              const cardUsd = (pack.priceCrystals * 0.0145 + 1.99).toFixed(2);
 
               return (
                 <div
@@ -640,7 +628,7 @@ export default function PacksStoreSection() {
                     </div>
                   </div>
 
-                  {/* Three Payment Options: CRYSTALS, $CR, Express Card */}
+                  {/* In-Game Currency Options */}
                   <div className="space-y-2 pt-2 border-t border-white/10">
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -671,14 +659,6 @@ export default function PacksStoreSection() {
                         <span className="tabular-nums">{pack.priceCr.toLocaleString()} CR</span>
                       </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenPartPack(pack.id, "CARD")}
-                      className="w-full min-h-[42px] py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-mono font-black text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="tabular-nums">EXPRESS CARD CHECKOUT · ${cardUsd} USD</span>
-                    </button>
                   </div>
                 </div>
               );

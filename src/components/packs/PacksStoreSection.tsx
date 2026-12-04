@@ -49,18 +49,18 @@ export default function PacksStoreSection() {
   const [packFilter, setPackFilter] = useState<"all" | "cars" | "parts">("all");
   const [targetManufacturer, setTargetManufacturer] = useState<string>("RANDOM");
   const [revealResult, setRevealResult] = useState<PackOpeningResult | null>(null);
-  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);\n  const [openingPackLabel, setOpeningPackLabel] = useState<string | null>(null);
 
   const activeFilterMfg = targetManufacturer === "RANDOM" ? undefined : targetManufacturer;
 
-  const handleOpenPartPack = (packId: string, currency: PackCurrency) => {
+  const revealAfterSequence = (result: PackOpeningResult) => {\n    setOpeningPackLabel(result.packName);\n    window.setTimeout(() => { setRevealResult(result); setOpeningPackLabel(null); }, 1850);\n  };\n\n  const handleOpenPartPack = (packId: string, currency: PackCurrency) => {
     setFeedbackError(null);
     const res = openPartPack(packId, currency, activeFilterMfg);
     if (!res.success || !res.result) {
       setFeedbackError(res.message);
       return;
     }
-    setRevealResult(res.result);
+    revealAfterSequence(res.result);
   };
 
   const handleOpenCarPack = (packId: string, currency: PackCurrency) => {
@@ -88,6 +88,19 @@ export default function PacksStoreSection() {
     if (res.currency === "CRYSTALS") return `${Math.round(res.amountPaid).toLocaleString()} CRYSTALS`;
     return `${res.amountPaid.toLocaleString()} CR`;
   };
+
+  if (openingPackLabel) {
+    return (
+      <div className="min-h-[65vh] flex items-center justify-center p-5" role="status" aria-live="polite">
+        <div className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-cyan-400/40 bg-[#050916] p-8 sm:p-12 text-center shadow-[0_0_70px_rgba(34,211,238,0.16)]">
+          <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_center,rgba(34,211,238,.35),transparent_62%)] animate-pulse" />
+          <div className="relative mx-auto mb-7 h-44 w-44 flex items-center justify-center"><div className="absolute inset-0 rounded-[2rem] border border-cyan-300/50 animate-ping opacity-30" /><div className="absolute inset-3 rounded-3xl border border-purple-400/60 animate-spin [animation-duration:5s]" /><div className="h-28 w-28 rounded-2xl border border-cyan-200/70 bg-gradient-to-br from-cyan-400/30 via-blue-900 to-purple-700/40 shadow-[0_0_45px_rgba(34,211,238,.35)] flex items-center justify-center animate-bounce"><Package className="w-14 h-14 text-cyan-100" /></div></div>
+          <div className="relative text-[10px] font-mono font-black tracking-[.35em] text-cyan-300">SUPPLY DROP INCOMING</div><h2 className="relative mt-3 text-2xl sm:text-3xl font-black italic uppercase text-white">{openingPackLabel}</h2><p className="relative mt-3 text-xs font-mono text-slate-400">UNSEALING • SCANNING MANUFACTURER • REVEALING REWARD</p>
+          <div className="relative mt-7 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/3 rounded-full bg-gradient-to-r from-cyan-400 via-purple-400 to-cyan-300 animate-[tc-pack-scan_1.1s_ease-in-out_infinite]" /></div><style>{`@keyframes tc-pack-scan { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }`}</style>
+        </div>
+      </div>
+    );
+  }
 
   // FULL-PAGE PACK REVEAL VIEW
   if (revealResult) {

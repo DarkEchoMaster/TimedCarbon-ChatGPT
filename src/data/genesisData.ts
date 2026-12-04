@@ -772,21 +772,20 @@ export const CYBER_PORTRAITS = RACER_CHARACTERS.map(racer => ({
 }));
 
 export const INITIAL_PLAYER_PROFILE: PlayerProfile = {
-  username: "Nova (Pilot #01)",
-  email: "pilot01@timedcarbon.io",
-  level: 24,
-  xp: 27350,
-  nextLevelXp: 40000,
-  avatarUrl: "/avatars/01_nova.jpg", // 01 Nova from official sprite sheet
-  credits: 24850,
-  fuel: 1200,
-  crystalBalance: 850,
-  reputation: "GRID LEGEND",
-  achievementsCount: 14,
-  marketplaceReputation: 98,
-  walletConnected: true,
-  walletAddress: "TC-PILOT-01",
-  walletType: "PilotVault"
+  username: "New Driver",
+  email: "",
+  level: 1,
+  xp: 0,
+  nextLevelXp: 1000,
+  avatarUrl: "/avatars/01_nova.jpg",
+  credits: 0,
+  fuel: 0,
+  crystalBalance: 0,
+  reputation: "ROOKIE",
+  achievementsCount: 0,
+  marketplaceReputation: 0,
+  walletConnected: false,
+  walletType: "None"
 };
 
 // Generates dynamic CPR calculations based on parts level + optional specialized works bonus

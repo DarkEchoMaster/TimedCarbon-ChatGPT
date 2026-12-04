@@ -1555,8 +1555,8 @@ export const CAR_PACKS: CarPackDefinition[] = [
       { rarity: "Legendary", chancePct: 55 },
       { rarity: "Exotic", chancePct: 20 }
     ]
-  }
-  ,{
+  },
+  {
     id: "pack-car-global",
     name: "World Grid All-Manufacturer Car Vault",
     tierLabel: "GLOBAL VEHICLE DROP",

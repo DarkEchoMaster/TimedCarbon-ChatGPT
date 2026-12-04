@@ -18,3 +18,7 @@ View your app in AI Studio: https://ai.studio/apps/00b32082-2af9-42cf-b7c0-d0c8f
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Cloudflare Pages deployment
+
+This application is deployed on Cloudflare Pages. Player save data is synchronized through the Pages Functions API to the `timedcarbon-production` D1 database. The D1 binding is configured as `DB` in `wrangler.toml`.

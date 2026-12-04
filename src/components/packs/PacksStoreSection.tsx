@@ -460,7 +460,7 @@ export default function PacksStoreSection() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">
             {CAR_PACKS.map((pack) => {
               const isGlobalPack = pack.id === "pack-car-global";
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
@@ -500,7 +500,7 @@ export default function PacksStoreSection() {
                     </div>
 
                     <p className="text-xs text-slate-300 leading-relaxed">{pack.description}</p>
-                    {isGlobalPack && <p className="text-[10px] font-mono text-purple-300">Manufacturer pool: all 16 brands · guaranteed Works hardware</p>}
+                    {isGlobalPack && <p className="text-[10px] font-mono text-purple-300">All 16 manufacturers represented · guaranteed Works pre-install</p>}
 
                     <div className="text-[10px] font-mono text-slate-400">
                       {isGlobalPack
@@ -586,7 +586,7 @@ export default function PacksStoreSection() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">
             {PART_PACKS.map((pack) => {
               const isGlobalPack = pack.id === "pack-part-global";
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
@@ -625,6 +625,7 @@ export default function PacksStoreSection() {
                     </div>
 
                     <p className="text-xs text-slate-300 leading-relaxed">{pack.description}</p>
+                    {isGlobalPack && <p className="text-[10px] font-mono text-purple-300">Manufacturer pool: all 16 brands · guaranteed Works hardware</p>}
 
                     <div className="bg-black/50 border border-white/10 rounded-xl p-3 space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-mono">

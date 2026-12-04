@@ -24,7 +24,6 @@ import TopDownCircuit from "../track/TopDownCircuit";
 import GrandPrix3DSimulator from "../track/GrandPrix3DSimulator";
 import RaceSelectionLobby from "../track/RaceSelectionLobby";
 import RaceResultsPage from "../track/RaceResultsPage";
-import BettingHistoryTable from "../track/BettingHistoryTable";
 import LiveTelemetryPanel, { TelemetrySnapshot } from "../track/LiveTelemetryPanel";
 import CollapsibleSection from "../ui/CollapsibleSection";
 import { buildBalancedRoster } from "../../utils/raceSchedule";
@@ -34,7 +33,7 @@ import {
   Bot, User, Sparkles, AlertTriangle, ShieldCheck, Volume2, VolumeX, Radio, Disc3,
   Smartphone, RotateCw, Check, ArrowRight, ChevronLeft
 } from "lucide-react";
-import { RaceBet, RaceSettlementSummary, TrackRaceEvent, Vehicle } from "../../types";
+import { RaceSettlementSummary, TrackRaceEvent, Vehicle } from "../../types";
 
 const TOTAL_DISTANCE_FEET = 5280; // 1 Mile = 5280 ft
 
@@ -366,82 +365,6 @@ export default function TrackSimulatorView() {
       race3DAudio.stop();
     };
   }, []);
-
-  const handleWatchBetRace = (bet: RaceBet) => {
-    const matchedLiveEvent = dailyRaceSchedule.find((ev) => ev.id === bet.raceId);
-    if (matchedLiveEvent) {
-      handleStartRaceFromLobby({
-        mode: "3d-grandprix",
-        trackId: matchedLiveEvent.trackId || bet.trackId || "neo-shinjuku",
-        weather: "night",
-        aiGridSize: matchedLiveEvent.roster.length,
-        spectateMode: true,
-        raceEvent: matchedLiveEvent
-      });
-      return;
-    }
-
-    const baseRoster = buildBalancedRoster(currentVehicle?.totalCPR || 790, 7);
-    const hasBackedRacer = baseRoster.some(
-      (r) => r.id === bet.racerId || r.driver === bet.racerDriver
-    );
-
-    const roster = hasBackedRacer
-      ? baseRoster
-      : [
-          {
-            id: bet.racerId,
-            driver: bet.racerDriver,
-            vehicle: {
-              manufacturer: "Kestrel",
-              model: "667 GT2",
-              totalCPR: currentVehicle?.totalCPR || 800,
-              tokenId: bet.vehicleTokenId,
-              cosmetics: {
-                paintColor: bet.racerColor || "#00f0ff",
-                underglow: bet.racerColor || "#00f0ff",
-                spoiler: "GT Wing"
-              } as any
-            },
-            tokenId: bet.vehicleTokenId,
-            ownerAddress: bet.vehicleOwner,
-            color: bet.racerColor || "#00f0ff",
-            isPlayer: false,
-            cpr: currentVehicle?.totalCPR || 800,
-            topSpeed: 196,
-            accel: 1.22,
-            winChancePct: 12,
-            odds: bet.odds
-          },
-          ...baseRoster.slice(0, 9)
-        ];
-
-    const heatMatch = bet.raceId.match(/(\d+)/);
-    const heatNum = heatMatch ? parseInt(heatMatch[1], 10) : 405;
-
-    handleStartRaceFromLobby({
-      mode: "3d-grandprix",
-      trackId: bet.trackId || "neo-shinjuku",
-      weather: "night",
-      aiGridSize: roster.length,
-      spectateMode: true,
-      raceEvent: {
-        id: bet.raceId,
-        trackId: bet.trackId || "neo-shinjuku",
-        title: `${bet.trackName} — Ticket Heat`,
-        heatNumber: heatNum,
-        status: "live",
-        currentLap: 1,
-        totalLaps: 3,
-        startsInSeconds: 0,
-        elapsedSeconds: 0,
-        initialProgressRatio: 0,
-        poolCredits: Math.max(25000, bet.potentialPayout * 3),
-        poolCrystals: 420,
-        roster
-      }
-    });
-  };
 
   // AI Opponent state
   const [isAiEnabled, setIsAiEnabled] = useState(true);
@@ -1735,7 +1658,6 @@ export default function TrackSimulatorView() {
           initialMode={trackMode}
           initialTrackId={activeRaceConfig.trackId}
         />
-        <BettingHistoryTable onWatchActiveBetRace={handleWatchBetRace} />
       </div>
     );
   }

@@ -1479,6 +1479,24 @@ export const PART_PACKS: PartPackDefinition[] = [
       { rarity: "Exotic", chancePct: 15 }
     ]
   }
+  ,{
+    id: "pack-part-global",
+    name: "World Grid All-Works Parts Vault",
+    tierLabel: "GLOBAL MANUFACTURER DROP",
+    tagline: "Parts and specialist hardware from every manufacturer",
+    description: "Opens 5 high-grade parts drawn from the complete manufacturer inventory, with a guaranteed Legendary component and one guaranteed Works hardware unlock from across the full 16-manufacturer lineup.",
+    itemCount: 5,
+    guaranteedRarity: "Legendary",
+    specializedDropChancePct: 100,
+    priceCrystals: 185,
+    priceCr: 18500,
+    accentColor: "#a855f7",
+    odds: [
+      { rarity: "Epic", chancePct: 35 },
+      { rarity: "Legendary", chancePct: 50 },
+      { rarity: "Exotic", chancePct: 15 }
+    ]
+  }
 ];
 
 export const CAR_PACKS: CarPackDefinition[] = [
@@ -1536,6 +1554,24 @@ export const CAR_PACKS: CarPackDefinition[] = [
       { rarity: "Epic", chancePct: 25 },
       { rarity: "Legendary", chancePct: 55 },
       { rarity: "Exotic", chancePct: 20 }
+    ]
+  }
+  ,{
+    id: "pack-car-global",
+    name: "World Grid All-Manufacturer Car Vault",
+    tierLabel: "GLOBAL VEHICLE DROP",
+    tagline: "A randomized chassis from the complete manufacturer roster",
+    description: "Unlocks one vehicle selected from all 16 manufacturers, with an A-Class minimum and a chance at a Legendary flagship. Every manufacturer is in the draw.",
+    guaranteedMinClass: "A",
+    specializedEquipChancePct: 100,
+    featuredManufacturers: ["Kestrel", "Mercer", "Tetsuo", "Vettori", "Caliber", "Kyber", "Bruckner", "Echelon", "Acheron", "Hellion", "Bramwell", "Celeris", "Kaze", "Kranz", "Verona", "Hoshino"],
+    priceCrystals: 450,
+    priceCr: 45000,
+    accentColor: "#06b6d4",
+    odds: [
+      { rarity: "Epic", chancePct: 35 },
+      { rarity: "Legendary", chancePct: 50 },
+      { rarity: "Exotic", chancePct: 15 }
     ]
   }
 ];

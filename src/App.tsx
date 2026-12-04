@@ -28,6 +28,7 @@ const TrackSimulatorView = lazy(() => import("./components/views/TrackSimulatorV
 const CrewsView = lazy(() => import("./components/views/CrewsView"));
 const ProfileView = lazy(() => import("./components/views/ProfileView"));
 const FactoryShowroomView = lazy(() => import("./components/views/FactoryShowroomView"));
+const CurrencyStoreView = lazy(() => import("./components/views/CurrencyStoreView"));
 
 function ViewLoadingFallback() {
   return (
@@ -95,6 +96,8 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
         return <FactoryShowroomView initialSubTab="packs" />;
       case "profile":
         return <ProfileView />;
+      case "currency-store":
+        return <CurrencyStoreView />;
       case "notifications":
         return <NotificationsDrawer isOpen={true} onClose={goBackTab} />;
       case "pilot-locker":

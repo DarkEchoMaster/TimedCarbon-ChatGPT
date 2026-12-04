@@ -6,7 +6,7 @@
  */
 
 import { RaceSettlementSummary } from "../../types";
-import { Trophy, RotateCcw, LogOut, ChevronLeft, Flag, Fuel, Zap } from "lucide-react";
+import { Trophy, RotateCcw, LogOut, ChevronLeft, Flag, Zap } from "lucide-react";
 
 export interface RaceResultsPageProps {
   summary: RaceSettlementSummary;

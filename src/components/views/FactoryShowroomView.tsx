@@ -27,7 +27,6 @@ import {
   Building2,
   CheckCircle2,
   Coins,
-  CreditCard,
   Gem,
   Package,
   Rotate3d,

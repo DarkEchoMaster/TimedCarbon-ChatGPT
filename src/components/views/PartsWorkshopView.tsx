@@ -244,7 +244,11 @@ export default function PartsWorkshopView() {
 
     const sorted = [...list];
     sorted.sort((a, b) => {
-      if (sortBy === "manufacturer-asc") {\n        const manufacturerDiff = (a.manufacturer || "Universal").localeCompare(b.manufacturer || "Universal");\n        return manufacturerDiff !== 0 ? manufacturerDiff : a.name.localeCompare(b.name);\n      }\n      if (sortBy === "rarity-desc") {
+      if (sortBy === "manufacturer-asc") {
+        const manufacturerDiff = (a.manufacturer || "Universal").localeCompare(b.manufacturer || "Universal");
+        return manufacturerDiff !== 0 ? manufacturerDiff : a.name.localeCompare(b.name);
+      }
+      if (sortBy === "rarity-desc") {
         const rankDiff =
           RARITY_STYLE_MAP[resolvePartRarityTier(b.rarity, b.level)].rank -
           RARITY_STYLE_MAP[resolvePartRarityTier(a.rarity, a.level)].rank;
@@ -654,7 +658,8 @@ export default function PartsWorkshopView() {
                   onChange={(e) => setSortBy(e.target.value as PartSortOption)}
                   className="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"
                 >
-                  <option value="manufacturer-asc">Sort: Manufacturer A–Z</option>\n                  <option value="rarity-desc">Sort: Rarity</option>
+                  <option value="manufacturer-asc">Sort: Manufacturer A–Z</option>
+                  <option value="rarity-desc">Sort: Rarity</option>
                   <option value="value-desc">Sort: CR Value</option>
                   <option value="cpr-desc">Sort: +CPR</option>
                   <option value="name-asc">Sort: Name A–Z</option>

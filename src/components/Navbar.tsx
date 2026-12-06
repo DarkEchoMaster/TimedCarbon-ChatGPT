@@ -59,6 +59,9 @@ const prefetchViewChunk = (id: string) => {
     case "story":
       import("./views/StoryView");
       break;
+    case "career":
+      import("./views/CareerView");
+      break;
     case "competitive":
       import("./views/CompetitiveView");
       break;
@@ -211,6 +214,7 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
   // Keep the primary navigation focused on the core game loop.
   const navItems = [
     { id: "race", label: "RACE", icon: Flag },
+    { id: "career", label: "CAREER", icon: Trophy },
     { id: "garage", label: "GARAGE", icon: Car },
     { id: "currency-store", label: "CREDITS", icon: Coins },
     { id: "profile", label: "PROFILE", icon: User }

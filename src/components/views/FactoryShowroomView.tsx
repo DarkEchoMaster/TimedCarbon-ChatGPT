@@ -593,6 +593,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
 
   const handleSelectManufacturer = (catalog: ManufacturerBodyCatalog) => {
     setSelectedCatalog(catalog);
+    setSelectedPartVehicleId("");
+    setPartPurchaseFeedback(null);
     const firstModel = MANUFACTURER_CATALOG_MODELS[catalog.manufacturerName]?.[0]?.model || null;
     setPreviewModelInStep2(firstModel);
     setCheckoutError(null);
@@ -672,10 +674,10 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <h1 className="text-2xl font-black italic text-white uppercase tracking-wider">
-            {initialSubTab === "packs" ? "Pack Store" : "Vehicle & Parts Showroom"}
+            {initialSubTab === "packs" ? "Pack Store" : initialSubTab === "mechanic" ? "Manufacturer Showroom & Parts" : "Vehicle & Parts Showroom"}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            {initialSubTab === "packs" ? "Purchase car packs and performance part packs. Your rewards are delivered to your inventory." : "Choose your next vehicle, source performance parts, then visit the mechanic to build a race-ready setup."}
+            {initialSubTab === "packs" ? "Purchase car packs and performance part packs. Your rewards are delivered to your inventory." : initialSubTab === "mechanic" ? "Browse every manufacturer, purchase your next car, and buy compatible performance parts as your career advances." : "Choose your next vehicle, source performance parts, then visit the mechanic to build a race-ready setup."}
           </p>
         </div>
 
@@ -745,7 +747,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
             {[
               { num: 1 as CheckoutStep, title: "1. Manufacturer", sub: "Select brand" },
-              { num: 2 as CheckoutStep, title: "2. Car or Pack", sub: selectedCatalog.manufacturerName },
+              { num: 2 as CheckoutStep, title: "2. Vehicles & Parts", sub: selectedCatalog.manufacturerName },
               { num: 3 as CheckoutStep, title: "3. Payment", sub: "CRYS · CR" },
               { num: 4 as CheckoutStep, title: "4. Delivered", sub: "In Garage" }
             ].map((s) => {
@@ -1003,7 +1005,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                   </div>
                   <div className="sm:min-w-64">
                     <label className="block mb-1.5 text-[10px] uppercase tracking-wider text-slate-500">Install onto your {selectedCatalog.manufacturerName}</label>
-                    <select value={selectedPartVehicleId || vehicles.find(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase())?.id || ""} onChange={(e) => setSelectedPartVehicleId(e.target.value)} className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white">
+                    <select value={vehicles.some(v => v.id === selectedPartVehicleId && v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()) ? selectedPartVehicleId : vehicles.find(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase())?.id || ""} onChange={(e) => setSelectedPartVehicleId(e.target.value)} className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white">
                       <option value="">Select owned vehicle</option>
                       {vehicles.filter(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()).map(v => <option key={v.id} value={v.id}>{v.model}</option>)}
                     </select>
@@ -1022,7 +1024,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                       <h4 className="text-sm font-bold text-white">{part.name}</h4>
                       <p className="text-[11px] leading-relaxed text-slate-400 flex-1">{part.description}</p>
                       <div className="flex items-center justify-between pt-2 border-t border-white/5"><span className="text-xs font-mono font-bold text-amber-200">{part.costCredits.toLocaleString()} CR</span><button type="button" disabled={!hasVehicle || !unlocked || playerProfile.credits < part.costCredits || equipped} onClick={() => {
-                        const targetId = selectedPartVehicleId || compatibleCars[0]?.id;
+                        const targetId = compatibleCars.some(v => v.id === selectedPartVehicleId) ? selectedPartVehicleId : compatibleCars[0]?.id;
                         if (!targetId) return;
                         const result = equipSpecializedPart(targetId, part.id, "CR");
                         setPartPurchaseFeedback(result.message);

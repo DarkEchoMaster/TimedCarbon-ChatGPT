@@ -43,6 +43,11 @@ interface FactoryShowroomViewProps {
   initialSubTab?: string;
 }
 
+const getStoryVehiclePrice = (rarity: FactoryVehicleOffer["rarity"], manufacturerIndex: number, modelIndex = 0) =>
+  rarity === "Rare" ? 4200 + manufacturerIndex * 180 + modelIndex * 250 : rarity === "Epic" ? 9500 + manufacturerIndex * 350 + modelIndex * 600 : 18000 + manufacturerIndex * 500 + modelIndex * 900;
+
+const getStoryUnlockLevel = (rarity: FactoryVehicleOffer["rarity"]) => rarity === "Rare" ? 1 : rarity === "Epic" ? 3 : 6;
+
 type StoreMode = "manufacturer" | "packs";
 type CheckoutStep = 1 | 2 | 3 | 4;
 type DisciplineFilter = "all" | "gt" | "jdm" | "hyper" | "muscle" | "classic";
@@ -526,6 +531,12 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         cat.bodyTypeTitle.toLowerCase().includes(q) ||
         models.some((m) => m.model.toLowerCase().includes(q));
       return matchesDiscipline && matchesQuery;
+    }).sort((a, b) => {
+      const aIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(a);
+      const bIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(b);
+      const aPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[a.manufacturerName] || []).map((model, index) => getStoryVehiclePrice(model.rarity, aIndex, index)));
+      const bPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[b.manufacturerName] || []).map((model, index) => getStoryVehiclePrice(model.rarity, bIndex, index)));
+      return aPrice - bPrice;
     });
   }, [searchQuery, disciplineFilter]);
 
@@ -542,12 +553,12 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
       horsepower: bp.horsepower,
       topSpeedMph: bp.topSpeedMph,
       priceCrystals: bp.rarity === "Rare" ? 42 + manufacturerIndex * 2 : bp.rarity === "Epic" ? 95 + manufacturerIndex * 3 : 180 + manufacturerIndex * 4,
-      priceCr: bp.rarity === "Rare" ? 4200 + manufacturerIndex * 180 + index * 250 : bp.rarity === "Epic" ? 9500 + manufacturerIndex * 350 + index * 600 : 18000 + manufacturerIndex * 500 + index * 900,
+      priceCr: getStoryVehiclePrice(bp.rarity, manufacturerIndex, index),
       paintColor: selectedCatalog.accentColor
     })).sort((a, b) => a.priceCr - b.priceCr);
   }, [selectedCatalog]);
 
-  const storyLevelForRarity = (rarity: FactoryVehicleOffer["rarity"]) => rarity === "Rare" ? 1 : rarity === "Epic" ? 3 : 6;
+  const storyLevelForRarity = getStoryUnlockLevel;
   const manufacturerPageCount = Math.max(1, Math.ceil(filteredManufacturers.length / MANUFACTURERS_PER_PAGE));
   const paginatedManufacturers = filteredManufacturers.slice(manufacturerPage * MANUFACTURERS_PER_PAGE, (manufacturerPage + 1) * MANUFACTURERS_PER_PAGE);
 
@@ -782,6 +793,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
           {/* STEP 1: SELECT MANUFACTURER */}
           {step === 1 && (
             <div className="space-y-5">
+              <div className="rounded-2xl border border-amber-400/25 bg-amber-400/[.06] p-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[.18em] font-black text-amber-300">Mara’s first-car recommendation</p><h2 className="mt-1 text-sm font-black text-white">Start with an entry-level vehicle</h2><p className="mt-1 text-xs text-slate-400">Claim the 8,000 CR welcome contract in Career, then choose an available Level 1 car. Entry models are listed first by price.</p></div><button type="button" onClick={() => setActiveTab("career")} className="rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-300/20">Open Career Contract</button></div>
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -828,7 +840,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                 {paginatedManufacturers.map((catalog) => {
                   const models = MANUFACTURER_CATALOG_MODELS[catalog.manufacturerName] || [];
                   const flagshipModel = models[0]?.model || `${catalog.manufacturerName} GT`;
-                  const startingCrystals = models[0]?.priceCrystals ?? 125;
+                  const manufacturerIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(catalog);
+                  const startingPrice = Math.min(...models.map((model, index) => getStoryVehiclePrice(model.rarity, manufacturerIndex, index)));
 
                   return (
                     <div
@@ -836,7 +849,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                       onClick={() => handleSelectManufacturer(catalog)}
                       className="rounded-xl overflow-hidden bg-black/50 border border-white/10 hover:border-cyan-400/60 flex flex-col justify-between group cursor-pointer transition-all"
                     >
-                      <div className="px-4 pt-4 flex items-center justify-between gap-3"><div className="text-lg font-black tracking-[.18em] uppercase text-white/90">{catalog.manufacturerLabel}</div><div className="w-10 h-10 rounded-xl border border-white/15 bg-white/[.04] flex items-center justify-center text-xs font-black tracking-tight text-cyan-200">{catalog.manufacturerName.slice(0, 2).toUpperCase()}</div></div>
+                      <div className="px-4 pt-4 flex items-center justify-between gap-3"><div className="text-lg font-black tracking-[.18em] uppercase text-white/90">{catalog.manufacturerLabel}</div><div className="w-10 h-10 rounded-xl border border-white/15 bg-white/[.04] flex items-center justify-center"><svg viewBox="0 0 40 40" role="img" aria-label={`${catalog.manufacturerLabel} emblem`} className="w-8 h-8"><path d="M20 2 36 11v18L20 38 4 29V11L20 2Z" fill="none" stroke={catalog.accentColor} strokeWidth="1.8"/><path d="M10 25 20 9l10 16M14 21h12" fill="none" stroke={catalog.accentColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><text x="20" y="33" textAnchor="middle" fontSize="7" fontWeight="900" fill="white">{catalog.manufacturerName.slice(0, 2).toUpperCase()}</text></svg></div></div>
                       <div className="h-36 bg-gradient-to-b from-slate-900/90 to-black flex items-center justify-center p-2">
                         <Vehicle3DThumbnail
                           vehicle={{
@@ -860,7 +873,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                             {catalog.manufacturerLabel}
                           </h2>
                           <span className="text-xs font-mono text-cyan-300 font-bold tabular-nums shrink-0">
-                            From {startingCrystals.toLocaleString()} CRYS
+                            From {startingPrice.toLocaleString()} CR
                           </span>
                         </div>
 

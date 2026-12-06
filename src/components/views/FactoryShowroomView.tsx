@@ -15,6 +15,7 @@ import { useGame } from "../../context/GameContext";
 import { ALL_MANUFACTURER_BODY_CATALOGS, ManufacturerBodyCatalog } from "../../data/manufacturerBodyParts";
 import { CAR_PACKS, PART_PACKS, MANUFACTURER_SPECIALIZED_PARTS } from "../../data/partsData";
 import { PackCurrency, PackOpeningResult, Vehicle } from "../../types";
+import { calculateVehicleEconomyProfile } from "../../data/vehicleEconomy";
 import Vehicle3DViewer from "../track/Vehicle3DViewer";
 import Vehicle3DThumbnail from "../track/Vehicle3DThumbnail";
 import Pack3DViewer from "../track/Pack3DViewer";
@@ -43,8 +44,13 @@ interface FactoryShowroomViewProps {
   initialSubTab?: string;
 }
 
-const getStoryVehiclePrice = (rarity: FactoryVehicleOffer["rarity"], manufacturerIndex: number, modelIndex = 0) =>
-  rarity === "Rare" ? 4200 + manufacturerIndex * 180 + modelIndex * 250 : rarity === "Epic" ? 9500 + manufacturerIndex * 350 + modelIndex * 600 : 18000 + manufacturerIndex * 500 + modelIndex * 900;
+const getStoryVehiclePrice = (model: ManufacturerModelBlueprint) =>
+  calculateVehicleEconomyProfile({
+    horsepower: model.horsepower,
+    topSpeedMph: model.topSpeedMph,
+    rarity: model.rarity,
+    discipline: model.discipline
+  }).priceCr;
 
 const getStoryUnlockLevel = (rarity: FactoryVehicleOffer["rarity"]) => rarity === "Rare" ? 1 : rarity === "Epic" ? 3 : 6;
 
@@ -540,8 +546,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
     }).sort((a, b) => {
       const aIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(a);
       const bIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(b);
-      const aPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[a.manufacturerName] || []).map((model, index) => getStoryVehiclePrice(model.rarity, aIndex, index)));
-      const bPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[b.manufacturerName] || []).map((model, index) => getStoryVehiclePrice(model.rarity, bIndex, index)));
+      const aPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[a.manufacturerName] || []).map((model) => getStoryVehiclePrice(model)));
+      const bPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[b.manufacturerName] || []).map((model) => getStoryVehiclePrice(model)));
       return aPrice - bPrice;
     });
   }, [searchQuery, disciplineFilter]);
@@ -549,19 +555,27 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
   const activeCatalogVehicles: FactoryVehicleOffer[] = useMemo(() => {
     const blueprints = MANUFACTURER_CATALOG_MODELS[selectedCatalog.manufacturerName] || [];
     const manufacturerIndex = Math.max(0, ALL_MANUFACTURER_BODY_CATALOGS.findIndex((item) => item.manufacturerName === selectedCatalog.manufacturerName));
-    return blueprints.map((bp, index) => ({
-      id: `factory-${selectedCatalog.familyId}-${index + 1}`,
-      manufacturer: selectedCatalog.manufacturerName,
-      model: bp.model,
-      tagline: bp.tagline,
-      rarity: bp.rarity,
-      baseCPR: bp.baseCPR,
-      horsepower: bp.horsepower,
-      topSpeedMph: bp.topSpeedMph,
-      priceCrystals: bp.rarity === "Rare" ? 42 + manufacturerIndex * 2 : bp.rarity === "Epic" ? 95 + manufacturerIndex * 3 : 180 + manufacturerIndex * 4,
-      priceCr: getStoryVehiclePrice(bp.rarity, manufacturerIndex, index),
-      paintColor: selectedCatalog.accentColor
-    })).sort((a, b) => a.priceCr - b.priceCr);
+    return blueprints.map((bp, index) => {
+      const economy = calculateVehicleEconomyProfile({
+        horsepower: bp.horsepower,
+        topSpeedMph: bp.topSpeedMph,
+        rarity: bp.rarity,
+        discipline: bp.discipline
+      });
+      return {
+        id: `factory-${selectedCatalog.familyId}-${index + 1}`,
+        manufacturer: selectedCatalog.manufacturerName,
+        model: bp.model,
+        tagline: bp.tagline,
+        rarity: bp.rarity,
+        baseCPR: economy.baseCPR,
+        horsepower: bp.horsepower,
+        topSpeedMph: bp.topSpeedMph,
+        priceCrystals: economy.priceCrystals,
+        priceCr: economy.priceCr,
+        paintColor: selectedCatalog.accentColor
+      };
+    }).sort((a, b) => a.priceCr - b.priceCr);
   }, [selectedCatalog]);
 
   const storyLevelForRarity = getStoryUnlockLevel;

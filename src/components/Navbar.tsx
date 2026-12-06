@@ -12,7 +12,6 @@ import {
   Waves, LogOut
 } from "lucide-react";
 import RacerAvatar from "./RacerAvatar";
-import CurrencyPurchaseModal from "./CurrencyPurchaseModal";
 import {
   getAudioSettings,
   updateAudioSettings,
@@ -79,7 +78,6 @@ const prefetchViewChunk = (id: string) => {
 
 export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen = false, onToggleDirectory }: NavbarProps) {
   const { playerProfile, activeTab, setActiveTab, goBackTab, updatePurchasedCurrencyBalances } = useGame();
-  const [purchaseCurrency, setPurchaseCurrency] = useState<"fuel" | null>(null);
   const [isAudioMenuOpen, setIsAudioMenuOpen] = useState(false);
   const [audioSettings, setAudioSettings] = useState<GlobalAudioSettings>(() => getAudioSettings());
   const audioMenuRef = useRef<HTMLDivElement>(null);
@@ -574,14 +572,13 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
           <button type="button" onClick={() => setActiveTab("currency-store")} aria-label="Purchase credits" className="min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/15 px-2.5 py-1.5 transition-colors">
             <Coins className="w-4 h-4 text-amber-300 shrink-0" /><span className="text-[11px] sm:text-xs font-black font-mono text-white tabular-nums truncate">{(playerProfile.credits ?? 0).toLocaleString()}</span><span className="hidden sm:inline text-[8px] font-mono font-bold tracking-wider text-amber-300">CR</span><Plus className="w-3 h-3 text-amber-300 shrink-0" />
           </button>
-          <button type="button" onClick={() => setPurchaseCurrency("fuel")} aria-label="Fuel balance and earning information" className="min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/5 hover:bg-cyan-500/15 px-2.5 py-1.5 transition-colors">
+          <button type="button" onClick={() => setActiveTab("gas-station")} aria-label="Open Gas Station" className="min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/5 hover:bg-cyan-500/15 px-2.5 py-1.5 transition-colors">
             <Flame className="w-4 h-4 text-cyan-300 shrink-0" /><span className="text-[11px] sm:text-xs font-black font-mono text-white tabular-nums truncate">{(playerProfile.fuel ?? 0).toLocaleString()}</span><span className="hidden sm:inline text-[8px] font-mono font-bold tracking-wider text-cyan-300">FUEL</span><Plus className="w-3 h-3 text-cyan-300 shrink-0" />
           </button>
           <button type="button" onClick={() => setActiveTab("currency-store")} aria-label="Purchase gems" className="min-w-0 inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl border border-purple-500/30 bg-purple-500/5 hover:bg-purple-500/15 px-2.5 py-1.5 transition-colors">
             <Gem className="w-4 h-4 text-purple-300 shrink-0" /><span className="text-[11px] sm:text-xs font-black font-mono text-white tabular-nums truncate">{(playerProfile.crystalBalance ?? 0).toLocaleString()}</span><span className="hidden sm:inline text-[8px] font-mono font-bold tracking-wider text-purple-300">GEMS</span><Plus className="w-3 h-3 text-purple-300 shrink-0" />
           </button>
         </div>
-        <CurrencyPurchaseModal currency={purchaseCurrency} onClose={() => setPurchaseCurrency(null)} />
 
         {/* BOTTOM ROW: Horizontal Navigation Menu with Icons + All Pages Navigator */}
         <div className="relative mt-2.5 pt-2 border-t border-white/5">

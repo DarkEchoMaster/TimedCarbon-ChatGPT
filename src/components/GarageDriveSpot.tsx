@@ -269,12 +269,16 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
     container.appendChild(renderer.domElement);
 
     // Lighting & IBL
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
+    // Skip the expensive studio environment bake in test modes; direct lighting is enough
+    // for readable vehicle silhouettes and dyno rollers while keeping GPU setup responsive.
+    if (!isPerformanceTest) {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+      scene.environment = envRT.texture;
+      roomEnv.dispose();
+      pmremGenerator.dispose();
+    }
 
     const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x1e293b, 1.5);
     scene.add(hemiLight);
@@ -548,6 +552,7 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
       animFrameId = window.setTimeout(poll, 5);
     }
 
+    let performanceRenderFrame = 0;
     function animate() {
       if (isDisposed) return;
 
@@ -885,7 +890,10 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
         camera.lookAt(_lookAt);
       }
 
-      renderer.render(scene, camera);
+      // Keep physics stepping at full speed, but cap the heavier 3D test view to ~30 FPS.
+      if (!isPerformanceTest || ++performanceRenderFrame % 2 === 0) {
+        renderer.render(scene, camera);
+      }
 
       // Throttle HUD updates to ~15 FPS
       state.hudTimer += dt;

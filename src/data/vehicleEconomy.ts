@@ -48,6 +48,10 @@ export function estimateVehicleTopSpeedMph(
   return Math.round(clamp(baseline + DISCIPLINE_RATINGS[discipline].speedOffset, 170, 310));
 }
 
+export function getVehicleClassForCPR(cpr: number): VehicleEconomyClass {
+  return cpr >= 800 ? "S" : cpr >= 700 ? "A" : cpr >= 625 ? "B" : "C";
+}
+
 export function calculateVehicleEconomyProfile(input: {
   horsepower: number;
   topSpeedMph: number;
@@ -74,10 +78,7 @@ export function calculateVehicleEconomyProfile(input: {
 
   // CPR is a performance rating; rarity affects market value, not the car's speed.
   const baseCPR = Math.round(540 + performanceScore * 300);
-  const vehicleClass: VehicleEconomyClass =
-    baseCPR >= 770 ? "S" :
-    baseCPR >= 700 ? "A" :
-    baseCPR >= 625 ? "B" : "C";
+  const vehicleClass = getVehicleClassForCPR(baseCPR);
 
   const rarityMultiplier: Record<VehicleEconomyRarity, number> = {
     Standard: 0.92,

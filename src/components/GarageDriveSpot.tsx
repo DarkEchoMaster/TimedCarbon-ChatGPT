@@ -251,16 +251,18 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
     const height = container.clientHeight || 420;
 
     const camera = new THREE.PerspectiveCamera(60, width / height, 0.5, 12000);
+    const isPerformanceTest = driveModeRef.current === "dyno" || driveModeRef.current === "drag_test";
     const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
+      antialias: !isSoftwareGl && !isPerformanceTest,
       powerPreference: "high-performance"
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    // The dyno and drag strip prioritize stable frame pacing over decorative fidelity.
+    renderer.setPixelRatio(isSoftwareGl || isPerformanceTest ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.enabled = !isSoftwareGl && !isPerformanceTest;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     container.innerHTML = "";
@@ -279,7 +281,7 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
 
     const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.2);
     keyLight.position.set(160, 220, 110);
-    keyLight.castShadow = !isSoftwareGl;
+    keyLight.castShadow = !isSoftwareGl && !isPerformanceTest;
     keyLight.shadow.mapSize.width = 1024;
     keyLight.shadow.mapSize.height = 1024;
     keyLight.shadow.bias = -0.0005;

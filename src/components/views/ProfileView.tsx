@@ -49,7 +49,7 @@ export default function ProfileView() {
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-mono font-bold uppercase tracking-[.2em] text-cyan-300">Driver profile</p>
             <h1 className="mt-1 truncate text-2xl font-black uppercase tracking-tight text-white">
-              {playerProfile.username || playerProfile.name || activeDriver.name}
+              {playerProfile.username || activeDriver.name}
             </h1>
             <p className="mt-1 text-xs text-slate-400">{activeDriver.archetype} · {activeDriver.reputation}</p>
             <button type="button" onClick={() => setShowPilotLocker(true)}

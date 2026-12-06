@@ -73,7 +73,7 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
         return <VehicleDetailsView />;
       case "marketplace":
       case "trading":
-        return <FactoryShowroomView initialSubTab="packs" />;
+        return <FactoryShowroomView initialSubTab="storefront" />;
       case "garage":
         return <GarageView />;
       case "workshop":

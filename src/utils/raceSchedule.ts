@@ -223,7 +223,6 @@ function mintedVehicleToLineupItem(
     ? `${callsign} · #${v.tokenId}`
     : `${callsign} (${ownerDisplay})`;
 
-  // Seed deterministic spectator CR + Crystal stakes already placed on this minted car
 
   return {
     id: `minted-${v.id}-s${seed}`,
@@ -540,7 +539,7 @@ export function buildBalancedRoster(
   includePlayerCar?: { vehicle: Vehicle; driverName: string }
 ): RaceRacerLineupItem[] {
   const baseAnchor = Math.max(680, Math.min(930, referenceCpr || 790));
-  const raw: Array<Omit<RaceRacerLineupItem, "winChancePct">> = [];
+  const raw: Array<RaceRacerLineupItem> = [];
 
   const shuffledPilots = [...PRO_PILOTS];
   for (let i = shuffledPilots.length - 1; i > 0; i--) {

@@ -490,6 +490,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
   const [step, setStep] = useState<CheckoutStep>(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [disciplineFilter, setDisciplineFilter] = useState<DisciplineFilter>("all");
+  const [manufacturerPage, setManufacturerPage] = useState(0);
+  const MANUFACTURERS_PER_PAGE = 8;
   const [selectedCatalog, setSelectedCatalog] = useState<ManufacturerBodyCatalog>(ALL_MANUFACTURER_BODY_CATALOGS[0]);
   const [previewModelInStep2, setPreviewModelInStep2] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<SelectedItem | null>(null);
@@ -509,6 +511,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
     setStoreMode(initialSubTab === "packs" ? "packs" : "manufacturer");
   }, [initialSubTab]);
 
+  useEffect(() => { setManufacturerPage(0); }, [searchQuery, disciplineFilter]);
+
   const filteredManufacturers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return ALL_MANUFACTURER_BODY_CATALOGS.filter((cat) => {
@@ -527,6 +531,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
 
   const activeCatalogVehicles: FactoryVehicleOffer[] = useMemo(() => {
     const blueprints = MANUFACTURER_CATALOG_MODELS[selectedCatalog.manufacturerName] || [];
+    const manufacturerIndex = Math.max(0, ALL_MANUFACTURER_BODY_CATALOGS.findIndex((item) => item.manufacturerName === selectedCatalog.manufacturerName));
     return blueprints.map((bp, index) => ({
       id: `factory-${selectedCatalog.familyId}-${index + 1}`,
       manufacturer: selectedCatalog.manufacturerName,
@@ -536,11 +541,15 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
       baseCPR: bp.baseCPR,
       horsepower: bp.horsepower,
       topSpeedMph: bp.topSpeedMph,
-      priceCrystals: bp.priceCrystals,
-      priceCr: bp.priceCr,
+      priceCrystals: bp.rarity === "Rare" ? 42 + manufacturerIndex * 2 : bp.rarity === "Epic" ? 95 + manufacturerIndex * 3 : 180 + manufacturerIndex * 4,
+      priceCr: bp.rarity === "Rare" ? 4200 + manufacturerIndex * 180 + index * 250 : bp.rarity === "Epic" ? 9500 + manufacturerIndex * 350 + index * 600 : 18000 + manufacturerIndex * 500 + index * 900,
       paintColor: selectedCatalog.accentColor
-    }));
+    })).sort((a, b) => a.priceCr - b.priceCr);
   }, [selectedCatalog]);
+
+  const storyLevelForRarity = (rarity: FactoryVehicleOffer["rarity"]) => rarity === "Rare" ? 1 : rarity === "Epic" ? 3 : 6;
+  const manufacturerPageCount = Math.max(1, Math.ceil(filteredManufacturers.length / MANUFACTURERS_PER_PAGE));
+  const paginatedManufacturers = filteredManufacturers.slice(manufacturerPage * MANUFACTURERS_PER_PAGE, (manufacturerPage + 1) * MANUFACTURERS_PER_PAGE);
 
   const activeCatalogPacks = useMemo(() => {
     const factoryCarPack = CAR_PACKS[1] || CAR_PACKS[0];
@@ -816,7 +825,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredManufacturers.map((catalog) => {
+                {paginatedManufacturers.map((catalog) => {
                   const models = MANUFACTURER_CATALOG_MODELS[catalog.manufacturerName] || [];
                   const flagshipModel = models[0]?.model || `${catalog.manufacturerName} GT`;
                   const startingCrystals = models[0]?.priceCrystals ?? 125;
@@ -827,7 +836,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                       onClick={() => handleSelectManufacturer(catalog)}
                       className="rounded-xl overflow-hidden bg-black/50 border border-white/10 hover:border-cyan-400/60 flex flex-col justify-between group cursor-pointer transition-all"
                     >
-                      <div className="h-44 bg-gradient-to-b from-slate-900/90 to-black flex items-center justify-center p-2">
+                      <div className="px-4 pt-4 flex items-center justify-between gap-3"><div className="text-lg font-black tracking-[.18em] uppercase text-white/90">{catalog.manufacturerLabel}</div><div className="w-10 h-10 rounded-xl border border-white/15 bg-white/[.04] flex items-center justify-center text-xs font-black tracking-tight text-cyan-200">{catalog.manufacturerName.slice(0, 2).toUpperCase()}</div></div>
+                      <div className="h-36 bg-gradient-to-b from-slate-900/90 to-black flex items-center justify-center p-2">
                         <Vehicle3DThumbnail
                           vehicle={{
                             manufacturer: catalog.manufacturerName,
@@ -867,10 +877,14 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                   );
                 })}
               </div>
+              <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                <p className="text-xs text-slate-400">Showing {Math.min(filteredManufacturers.length, manufacturerPage * MANUFACTURERS_PER_PAGE + 1)}–{Math.min(filteredManufacturers.length, (manufacturerPage + 1) * MANUFACTURERS_PER_PAGE)} of {filteredManufacturers.length} manufacturers</p>
+                <div className="flex items-center gap-2"><button type="button" onClick={() => setManufacturerPage((page) => Math.max(0, page - 1))} disabled={manufacturerPage === 0} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-white disabled:opacity-30">Previous</button><span className="text-xs font-mono text-slate-400">{manufacturerPage + 1} / {manufacturerPageCount}</span><button type="button" onClick={() => setManufacturerPage((page) => Math.min(manufacturerPageCount - 1, page + 1))} disabled={manufacturerPage >= manufacturerPageCount - 1} className="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-white disabled:opacity-30">Next</button></div>
+              </div>
             </div>
           )}
 
-          {/* STEP 2: SELECT CAR OR MANUFACTURER PACK */}
+          {/* STEP 2: SELECT VEHICLE */}
           {step === 2 && (
             <div className="space-y-6">
               <div className="flex items-center justify-between gap-4">
@@ -921,8 +935,12 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                 </div>
               )}
 
+              <div className="mb-3 rounded-xl border border-cyan-400/20 bg-cyan-400/[.05] p-3 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] uppercase tracking-[.18em] text-cyan-300 font-black">Career dealership</p><p className="text-xs text-slate-300">Entry models unlock at Level 1 · performance models unlock as your story advances</p></div><span className="text-xs font-mono text-amber-200">{playerProfile.credits.toLocaleString()} CR available</span></div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {activeCatalogVehicles.map((offer) => (
+                {activeCatalogVehicles.map((offer) => {
+                  const requiredLevel = storyLevelForRarity(offer.rarity);
+                  const isStoryLocked = (playerProfile.level || 1) < requiredLevel;
+                  return (
                   <div
                     key={offer.id}
                     className="rounded-xl overflow-hidden bg-black/50 border border-white/10 hover:border-cyan-400/50 flex flex-col justify-between transition-all"
@@ -970,59 +988,21 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                         </button>
                         <button
                           type="button"
+                          disabled={isStoryLocked}
                           onClick={() => handleProceedToCheckout({ kind: "vehicle", vehicle: offer })}
-                          className="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs uppercase flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-800 disabled:text-slate-500 text-black font-black text-xs uppercase flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
                         >
-                          <span>Select Vehicle</span>
+                          <span>{isStoryLocked ? `Unlock at Level ${requiredLevel}` : playerProfile.credits >= offer.priceCr ? "Purchase Vehicle" : "Select Vehicle"}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
                   </div>
-                ))}
+                );
+                })}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {[activeCatalogPacks.carPack, activeCatalogPacks.partPack].map((pack) => (
-                  <div
-                    key={pack.kind}
-                    className="rounded-xl overflow-hidden bg-black/50 border border-white/10 hover:border-purple-400/50 flex flex-col justify-between transition-all"
-                  >
-                    <Pack3DViewer
-                      packType={pack.kind === "car_pack" ? "car" : "part"}
-                      packId={pack.packId}
-                      tierLabel={`${selectedCatalog.manufacturerName.toUpperCase()} SUPPLY`}
-                      accentColor={pack.accentColor}
-                      manufacturerHint={selectedCatalog.manufacturerName}
-                      height={175}
-                      autoRotate
-                    />
-
-                    <div className="p-4 space-y-3 border-t border-white/5">
-                      <div>
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h4 className="text-base font-black text-white">{pack.title}</h4>
-                          <span className="text-sm font-mono font-black text-purple-300 tabular-nums shrink-0">
-                            {pack.priceCrystals.toLocaleString()} CRYS
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-400 mt-1">{pack.subtitle}</p>
-                        <div className="text-[11px] font-mono text-slate-400 mt-1 tabular-nums">
-                          Or {pack.priceCr.toLocaleString()} CR
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleProceedToCheckout(pack)}
-                        className="w-full py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <span>Select Pack</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+              <p className="text-xs text-slate-500 border-t border-white/10 pt-4">Vehicle purchases are direct showroom orders. Parts and vehicle packs are available separately in the Pack Store.</p>
               </div>
             </div>
           )}

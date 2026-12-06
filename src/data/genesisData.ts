@@ -1975,7 +1975,6 @@ export const generateInitialCollection = (): Vehicle[] => {
   }
 
   // 3. Generate remaining dynamic vehicles to total 50+, covering all manufacturers & models
-  const classes: Array<"S" | "A" | "B" | "C"> = ["S", "A", "B", "C"];
   const rarities: Array<"Standard" | "Rare" | "Epic" | "Legendary"> = ["Standard", "Rare", "Epic", "Legendary"];
 
   let carCount = 16;

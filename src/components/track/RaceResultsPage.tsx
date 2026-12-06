@@ -6,7 +6,7 @@
  */
 
 import { RaceSettlementSummary } from "../../types";
-import { Trophy, RotateCcw, LogOut, ChevronLeft, Flag, Zap } from "lucide-react";
+import { Trophy, RotateCcw, LogOut, ChevronLeft, Flag, Zap, CarFront } from "lucide-react";
 
 export interface RaceResultsPageProps {
   summary: RaceSettlementSummary;
@@ -42,6 +42,42 @@ export default function RaceResultsPage({
           </div>
         </div>
       </div>
+
+      {summary.standings[0] && (
+        <section className="relative overflow-hidden rounded-3xl border border-amber-400/35 bg-[#080910] min-h-[230px] sm:min-h-[270px] flex flex-col justify-between p-5 sm:p-7">
+          <style>{`
+            @keyframes tcWinnerSprint { 0% { transform: translateX(-125%) skewX(-8deg); opacity: .2; } 55% { opacity: 1; } 100% { transform: translateX(0) skewX(0); opacity: 1; } }
+            @keyframes tcFinishFlash { 0%,100% { opacity: .35; } 50% { opacity: .9; } }
+            @keyframes tcWinnerGlow { 0%,100% { box-shadow: 0 0 18px rgba(245,158,11,.08); } 50% { box-shadow: 0 0 42px rgba(245,158,11,.24); } }
+            .tc-winner-car { animation: tcWinnerSprint 1.05s cubic-bezier(.16,1,.3,1) both; }
+            .tc-finish-line { animation: tcFinishFlash 1.2s ease-in-out infinite; }
+            .tc-winner-panel { animation: tcWinnerGlow 2.4s ease-in-out infinite; }
+            @media (prefers-reduced-motion: reduce) { .tc-winner-car,.tc-finish-line,.tc-winner-panel { animation: none !important; } }
+          `}</style>
+          <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(115deg, transparent 0%, rgba(245,158,11,.12) 48%, transparent 75%), repeating-linear-gradient(0deg, transparent 0 34px, rgba(255,255,255,.035) 35px 36px)" }} />
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[10px] sm:text-xs font-mono font-black tracking-[.28em] text-amber-300 uppercase">Finish Line · Official Winner</div>
+              <h2 className="mt-2 text-3xl sm:text-5xl font-black italic uppercase text-white tracking-tight">{summary.standings[0].driver}</h2>
+              <p className="mt-1 text-xs sm:text-sm text-slate-400">{summary.standings[0].model} · {summary.standings[0].speedMph} MPH</p>
+            </div>
+            <div className="tc-winner-panel shrink-0 rounded-2xl border border-amber-400/50 bg-amber-400/10 px-3 py-2 sm:px-5 sm:py-3 text-center">
+              <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-amber-300 mx-auto" />
+              <div className="text-xl sm:text-3xl font-black text-amber-200">P1</div>
+              <div className="text-[9px] font-mono tracking-widest text-amber-200/80">WINNER</div>
+            </div>
+          </div>
+          <div className="relative z-10 mt-7 h-16 sm:h-20 overflow-hidden rounded-xl border border-white/10 bg-black/50">
+            <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(255,255,255,.15) 0 1px, transparent 1px 54px)" }} />
+            <div className="tc-finish-line absolute right-[13%] top-0 bottom-0 w-3 sm:w-4" style={{ backgroundImage: "repeating-conic-gradient(#f8fafc 0% 25%, #111827 0% 50%)", backgroundSize: "12px 12px" }} />
+            <div className="tc-winner-car absolute left-0 top-1/2 -translate-y-1/2 flex items-center gap-2 text-amber-300 drop-shadow-[0_0_14px_rgba(245,158,11,.65)]">
+              <CarFront className="w-12 h-12 sm:w-16 sm:h-16" strokeWidth={1.7} />
+              <span className="text-[9px] font-mono font-black tracking-widest text-white">P1</span>
+            </div>
+            <div className="absolute right-3 bottom-1 text-[8px] font-mono tracking-[.2em] text-slate-500">CHECKERED FLAG</div>
+          </div>
+        </section>
+      )}
 
       {playerEntry && (
         <section className="rounded-2xl border border-cyan-400/30 bg-cyan-950/20 p-5 flex flex-wrap items-center justify-between gap-4">

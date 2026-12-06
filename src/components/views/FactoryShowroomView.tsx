@@ -49,7 +49,7 @@ const getStoryVehiclePrice = (model: ManufacturerModelBlueprint) =>
     horsepower: model.horsepower,
     topSpeedMph: model.topSpeedMph,
     rarity: model.rarity,
-    discipline: model.discipline
+    discipline: model.discipline === "all" ? "gt" : model.discipline
   }).priceCr;
 
 const getStoryUnlockLevel = (rarity: FactoryVehicleOffer["rarity"]) => rarity === "Rare" ? 1 : rarity === "Epic" ? 3 : 6;
@@ -557,7 +557,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         horsepower: bp.horsepower,
         topSpeedMph: bp.topSpeedMph,
         rarity: bp.rarity,
-        discipline: bp.discipline
+        discipline: bp.discipline === "all" ? "gt" : bp.discipline
       });
       return {
         id: `factory-${selectedCatalog.familyId}-${index + 1}`,
@@ -840,8 +840,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                 {paginatedManufacturers.map((catalog) => {
                   const models = MANUFACTURER_CATALOG_MODELS[catalog.manufacturerName] || [];
                   const flagshipModel = models[0]?.model || `${catalog.manufacturerName} GT`;
-                  const manufacturerIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(catalog);
-                  const startingPrice = Math.min(...models.map((model, index) => getStoryVehiclePrice(model.rarity, manufacturerIndex, index)));
+                  const startingPrice = Math.min(...models.map((model) => getStoryVehiclePrice(model)));
 
                   return (
                     <div

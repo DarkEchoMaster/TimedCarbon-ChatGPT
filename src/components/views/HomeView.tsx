@@ -244,7 +244,7 @@ export default function HomeView() {
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <button type="button" onClick={() => setActiveTab("career")} className="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-black text-xs font-black">Start Career</button>
-            <button type="button" onClick={() => setActiveTab("marketplace")} className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold">Browse Cars</button>
+            <button type="button" onClick={() => setActiveTab("contracts")} className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold">Browse First Cars</button>
           </div>
         </section>
       )}

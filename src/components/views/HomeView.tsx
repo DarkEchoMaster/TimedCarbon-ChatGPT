@@ -233,7 +233,7 @@ export default function HomeView() {
     );
   }
 
-  if (ownedVehicleCount === 0) {
+  if (ownedVehicleCount >= 0) {
     return (
       <main id="new-driver-home" className="space-y-6 py-5">
         <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#080d14] p-6 sm:p-9">
@@ -241,7 +241,7 @@ export default function HomeView() {
           <div className="relative grid gap-8 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
             <div className="space-y-5">
               <div className="inline-flex items-center gap-2 rounded-md border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-cyan-300">
-                <Flag className="h-3.5 w-3.5" /> Driver career · Day one
+                <Flag className="h-3.5 w-3.5" /> Driver career · Your journey
               </div>
               <div>
                 <p className="text-xs font-mono uppercase tracking-[.25em] text-slate-400">Welcome to the underground</p>
@@ -249,7 +249,7 @@ export default function HomeView() {
                   Every driver starts <span className="text-cyan-300">somewhere.</span>
                 </h1>
                 <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">
-                  Build your reputation, complete career missions, earn credits, and choose the first vehicle that belongs in your garage.
+                  Build your reputation, complete career missions, earn credits, and grow a garage that reflects your progress.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -267,14 +267,14 @@ export default function HomeView() {
               </div>
               <div className="mt-5 text-center">
                 <p className="text-[10px] font-mono uppercase tracking-[.22em] text-slate-500">Personal garage</p>
-                <h2 className="mt-2 text-xl font-black uppercase text-white">No vehicle owned</h2>
+                <h2 className="mt-2 text-xl font-black uppercase text-white">{ownedVehicleCount > 0 ? "Your personal garage" : "Your garage awaits"}</h2>
                 <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-slate-400">
-                  Your garage is empty. No starter car or vehicle has been added to your account.
+                  {ownedVehicleCount > 0 ? `You have ${ownedVehicleCount} vehicle${ownedVehicleCount === 1 ? "" : "s"} registered to your account. Keep building your collection.` : "No vehicle has been added to your account yet. Expand your garage when you're ready."}
                 </p>
               </div>
               <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs">
                 <span className="text-slate-400">Registered vehicles</span>
-                <span className="font-mono font-bold tabular-nums text-white">0</span>
+                <span className="font-mono font-bold tabular-nums text-white">{ownedVehicleCount}</span>
               </div>
             </div>
           </div>
@@ -284,7 +284,7 @@ export default function HomeView() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="text-[10px] font-mono uppercase tracking-[.2em] text-cyan-300">Your first milestones</p>
-              <h2 className="mt-1 text-xl font-black uppercase text-white">Build your way onto the grid</h2>
+              <h2 className="mt-1 text-xl font-black uppercase text-white">Build your career on the grid</h2>
             </div>
             <span className="text-[10px] font-mono text-slate-500">CAREER START</span>
           </div>
@@ -304,7 +304,7 @@ export default function HomeView() {
             <button type="button" onClick={() => setActiveTab("contracts")} className="group rounded-xl border border-white/10 bg-white/[.03] p-5 text-left transition-colors hover:border-cyan-400/40 hover:bg-white/[.05]">
               <span className="font-mono text-xs text-cyan-300">03 / ACQUIRE</span>
               <h3 className="mt-3 text-base font-bold text-white">Choose your first car</h3>
-              <p className="mt-2 text-xs leading-5 text-slate-400">Compare manufacturers and work toward a vehicle you actually own.</p>
+              <p className="mt-2 text-xs leading-5 text-slate-400">Explore manufacturers and add another vehicle to your collection.</p>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-cyan-300">Open showroom <ChevronRight className="h-3.5 w-3.5" /></span>
             </button>
           </div>
@@ -312,8 +312,8 @@ export default function HomeView() {
 
         <section className="flex flex-col gap-3 rounded-xl border border-white/10 bg-black/25 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold text-white">Your career starts with a clean slate.</p>
-            <p className="mt-1 text-xs text-slate-400">Your garage and balance will reflect only vehicles and credits you have actually earned or acquired.</p>
+            <p className="text-xs font-bold text-white">Your career keeps moving forward.</p>
+            <p className="mt-1 text-xs text-slate-400">Your garage, reputation, and balance move forward with every milestone you complete.</p>
           </div>
           <button type="button" onClick={() => setActiveTab("profile")} className="shrink-0 rounded-lg border border-white/15 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/5">View driver profile</button>
         </section>

@@ -51,6 +51,7 @@ export default function HomeView() {
     .map((id) => vehicles.find((v) => v.tokenId === id))
     .filter(Boolean) as typeof vehicles;
   const currentHeroCar = heroFeaturedCars[heroCarIndex] || vehicles[0];
+  const ownedVehicleCount = vehicles.filter((vehicle) => vehicle.owner === "Player").length;
 
   const handleNextHeroCar = () => {
     setHeroCarIndex((prev) => (prev + 1) % heroFeaturedCars.length);
@@ -234,6 +235,19 @@ export default function HomeView() {
 
   return (
     <div className="space-y-6 py-4">
+      {ownedVehicleCount === 0 && (
+        <section className="rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-400/[.08] to-transparent p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold tracking-[.22em] uppercase text-amber-300">Career start · Empty garage</p>
+            <h2 className="mt-1 text-lg font-black text-white">Your first car is yours to earn.</h2>
+            <p className="mt-1 text-xs text-slate-400 max-w-2xl">No vehicle has been assigned to your account. Start the 90-day campaign, earn your welcome credits, and choose your own first car.</p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onClick={() => setActiveTab("career")} className="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-black text-xs font-black">Start Career</button>
+            <button type="button" onClick={() => setActiveTab("marketplace")} className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold">Browse Cars</button>
+          </div>
+        </section>
+      )}
       {/* Compact Section Nav */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
         <span className="text-xs font-mono text-slate-400">Timed Carbon Showroom · 45 Genesis Fleet</span>
@@ -347,12 +361,16 @@ export default function HomeView() {
                 </button>
                 <button
                   onClick={() => {
-                    setSelectedVehicleId(currentHeroCar.id);
-                    setActiveTab("garage");
+                    if (currentHeroCar.owner === "Player") {
+                      setSelectedVehicleId(currentHeroCar.id);
+                      setActiveTab("garage");
+                    } else {
+                      setActiveTab("collection");
+                    }
                   }}
                   className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs rounded-lg whitespace-nowrap cursor-pointer transition-colors"
                 >
-                  Tune in Garage
+                  {currentHeroCar.owner === "Player" ? "Tune in Garage" : "View in Registry"}
                 </button>
               </div>
             </div>

@@ -56,6 +56,7 @@ import { ACHIEVEMENT_UNLOCKS } from "../data/racerAvatars";
 import { INITIAL_DAILY_MISSIONS, GRAND_BONUS_REWARD } from "../data/dailyMissionsData";
 import { buildDynamicBotChallenges, buildChallengeRaceEvent } from "../data/challengesData";
 import { getManufacturerBodyCatalog } from "../data/manufacturerBodyParts";
+import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, inferVehicleDiscipline } from "../data/vehicleEconomy";
 import {
   generateDailyMintedRaceSchedule,
   injectPlayerIntoRoster,
@@ -613,14 +614,30 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             const migratedListCurrency = v.listCurrency === "IMX" ? "CRYSTALS" : v.listCurrency;
             const migratedListPrice = migratePrice(v.listPrice, v.listCurrency);
             const migratedOwner = migrateOwner(v.owner);
+            const rebalancedParts = v.parts || fresh?.parts || DEFAULT_PARTS;
+            const fallbackDiscipline = inferVehicleDiscipline(normalizedMfg, normalizedModel);
+            const fallbackHorsepower = v.horsepower || getVehicleEngineSpecs(normalizedMfg, normalizedModel, v.tokenId || 0).horsepower;
+            const fallbackEconomy = fresh ? null : calculateVehicleEconomyProfile({
+              horsepower: fallbackHorsepower,
+              topSpeedMph: v.topSpeed || (v.speedRating ? 145 + v.speedRating * 8.5 : estimateVehicleTopSpeedMph(fallbackHorsepower, fallbackDiscipline)),
+              acceleration: v.accelRating,
+              handling: v.handlingRating,
+              rarity: v.rarity || "Rare",
+              discipline: fallbackDiscipline
+            });
+            const rebalancedBaseCPR = fresh?.baseCPR ?? fallbackEconomy!.baseCPR;
+            const rebalancedClass = fresh?.class ?? fallbackEconomy!.vehicleClass;
+            const rebalancedPerformance = calculateCPR(rebalancedBaseCPR, rebalancedParts);
 
             // Upgrade legacy #892 "Caliber S" coupe into the new "Caliber Striker SRT-10" truck
             if (fresh && v.id === "#892" && (v.model === "Caliber S" || v.model === "Volt S" || v.model === "Ironclad S")) {
               return {
                 ...fresh,
                 owner: migratedOwner || fresh.owner,
-                parts: v.parts || fresh.parts,
-                totalCPR: Math.max(fresh.totalCPR, v.totalCPR || fresh.totalCPR),
+                parts: rebalancedParts,
+                baseCPR: rebalancedBaseCPR,
+                totalCPR: rebalancedPerformance.total,
+                class: rebalancedClass,
                 stats: v.stats || fresh.stats,
                 specializedPartIds: v.specializedPartIds || fresh.specializedPartIds,
                 isListed: v.isListed !== undefined ? v.isListed : fresh.isListed,
@@ -633,8 +650,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               return {
                 ...fresh,
                 owner: migratedOwner || fresh.owner,
-                parts: v.parts || fresh.parts,
-                totalCPR: v.totalCPR || fresh.totalCPR,
+                parts: rebalancedParts,
+                baseCPR: rebalancedBaseCPR,
+                totalCPR: rebalancedPerformance.total,
+                class: rebalancedClass,
                 stats: v.stats || fresh.stats,
                 specializedPartIds: v.specializedPartIds || fresh.specializedPartIds,
                 isListed: v.isListed !== undefined ? v.isListed : fresh.isListed,
@@ -646,6 +665,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             return {
               ...v,
               owner: migratedOwner,
+              parts: rebalancedParts,
+              baseCPR: rebalancedBaseCPR,
+              totalCPR: rebalancedPerformance.total,
+              class: rebalancedClass,
               listCurrency: migratedListCurrency,
               listPrice: migratedListPrice,
               history: migratedHistory,

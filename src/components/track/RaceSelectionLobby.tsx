@@ -427,7 +427,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="text-[10px] text-slate-400">{chapter.objective}<div className="mt-1 text-emerald-300">Race payout: {chapter.reward}</div></div>
-                      <button type="button" disabled={!unlocked || !hasOwnedVehicle} onClick={() => onStartRace({ mode: track.mode, trackId: track.id, weather, aiGridSize: 10, rivalName: chapter.rival })} className="shrink-0 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-white/10 disabled:text-slate-500 px-4 py-2.5 text-xs font-black uppercase text-white disabled:cursor-not-allowed"><Play className="inline w-3.5 h-3.5 mr-1" />{!hasOwnedVehicle ? "Get a car first" : unlocked ? "Enter championship" : `Unlock at ${chapter.unlockAt} races`}</button>
+                      <button type="button" disabled={!unlocked} onClick={() => onStartRace({ mode: track.mode, trackId: track.id, weather, aiGridSize: 10, rivalName: chapter.rival })} className="shrink-0 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-white/10 disabled:text-slate-500 px-4 py-2.5 text-xs font-black uppercase text-white disabled:cursor-not-allowed"><Play className="inline w-3.5 h-3.5 mr-1" />{unlocked ? "Enter championship" : `Unlock at ${chapter.unlockAt} races`}</button>
                     </div>
                   </div>
                 </article>

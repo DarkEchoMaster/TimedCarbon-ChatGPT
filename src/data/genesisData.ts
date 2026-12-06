@@ -17,7 +17,7 @@ import {
 } from "../types";
 import { EngineType } from "../utils/engineAudio";
 import { getManufacturerBodyCatalog } from "./manufacturerBodyParts";
-import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, inferVehicleDiscipline } from "./vehicleEconomy";
+import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, getVehicleClassForCPR, inferVehicleDiscipline } from "./vehicleEconomy";
 
 export const MANUFACTURERS = [
   "Kestrel",
@@ -1674,7 +1674,7 @@ export const generateInitialCollection = (): Vehicle[] => {
       tokenId,
       manufacturer,
       model,
-      class: economy.vehicleClass,
+      class: getVehicleClassForCPR(totalCPR),
       baseCPR: economy.baseCPR,
       totalCPR,
       stats,
@@ -1902,6 +1902,7 @@ export const generateInitialCollection = (): Vehicle[] => {
       suspension: "Sport"
     };
 
+    const totalCPR = calculateCPR(economy.baseCPR, parts).total;
     const bodyCatalog = getManufacturerBodyCatalog(bonus.manufacturer, bonus.model);
     const isBajaTruck = bonus.manufacturer === "Hellion";
     const isSportTruck = bonus.manufacturer === "Caliber";
@@ -1942,9 +1943,9 @@ export const generateInitialCollection = (): Vehicle[] => {
       tokenId: bonus.tokenId,
       manufacturer: bonus.manufacturer,
       model: bonus.model,
-      class: economy.vehicleClass,
+      class: getVehicleClassForCPR(totalCPR),
       baseCPR: economy.baseCPR,
-      totalCPR: calculateCPR(economy.baseCPR, parts).total,
+      totalCPR,
       drive: isBajaTruck ? "AWD" : undefined,
       weightKg: isBajaTruck ? 2140 : isSportTruck ? 1890 : undefined,
       stats: {
@@ -1994,7 +1995,6 @@ export const generateInitialCollection = (): Vehicle[] => {
         rarity,
         discipline
       });
-      const vehicleClass = economy.vehicleClass;
       const baseCPR = economy.baseCPR;
       const parts: VehicleParts = {
         ...DEFAULT_PARTS,
@@ -2044,7 +2044,7 @@ export const generateInitialCollection = (): Vehicle[] => {
         tokenId,
         manufacturer,
         model,
-        class: vehicleClass,
+        class: getVehicleClassForCPR(calculated.total),
         baseCPR,
         totalCPR: calculated.total,
         stats: {

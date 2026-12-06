@@ -683,7 +683,7 @@ export default function GarageView() {
         <Wrench className="w-12 h-12 text-slate-600 mx-auto" />
         <h3 className="text-lg font-bold text-white">YOUR GARAGE IS EMPTY</h3>
         <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
-          You don't own any Genesis vehicles yet. Swap Crystals or acquire a supercar on the Marketplace to customize it in 3D.
+          Your garage is empty. Get a vehicle from the Marketplace to start customizing it in 3D.
         </p>
         <button
           onClick={() => setActiveTab("marketplace")}

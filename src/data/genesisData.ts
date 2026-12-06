@@ -17,6 +17,7 @@ import {
 } from "../types";
 import { EngineType } from "../utils/engineAudio";
 import { getManufacturerBodyCatalog } from "./manufacturerBodyParts";
+import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, inferVehicleDiscipline } from "./vehicleEconomy";
 
 export const MANUFACTURERS = [
   "Kestrel",
@@ -1612,9 +1613,8 @@ export const generateInitialCollection = (): Vehicle[] => {
   for (let i = 0; i < showcaseConfig.length; i++) {
     const cfg = showcaseConfig[i];
     const tokenId = cfg.tokenId;
-    const totalCPR = cfg.cpr;
     const stats = screenshotStats[i] || { engine: 70, drivetrain: 65, handling: 70 };
-    
+
     // Set parts levels dynamically
     const parts: VehicleParts = {
       ...DEFAULT_PARTS,
@@ -1624,6 +1624,21 @@ export const generateInitialCollection = (): Vehicle[] => {
       transmission: i % 2 === 0 ? "Street" : "Stock",
       suspension: i % 4 === 0 ? "Street" : "Stock"
     };
+
+    const manufacturer = cfg.mfg;
+    const model = cfg.model;
+    const { engineType, horsepower } = getVehicleEngineSpecs(manufacturer, model, tokenId);
+    const discipline = inferVehicleDiscipline(manufacturer, model);
+    const economy = calculateVehicleEconomyProfile({
+      horsepower,
+      topSpeedMph: 145 + cfg.speedRating * 8.5,
+      acceleration: cfg.accelRating,
+      handling: cfg.handlingRating,
+      rarity: cfg.rarity,
+      discipline
+    });
+    const calculated = calculateCPR(economy.baseCPR, parts);
+    const totalCPR = calculated.total;
 
     const bodyCatalog = getManufacturerBodyCatalog(cfg.mfg, cfg.model);
     const mirrorChoices = ["Carbon GT", "Aero Blade", "Body Color", "Chrome Bullet", "Stock"];
@@ -1652,19 +1667,15 @@ export const generateInitialCollection = (): Vehicle[] => {
     const isPlayerOwned = cfg.isPlayerOwned;
     const owner = isPlayerOwned ? "Player" : `Pilot #${1000 + ((tokenId * 37) % 8999)}`;
     const isListed = Boolean(cfg.isListed);
-    const listPrice = cfg.listPrice || (isListed ? Math.round((1.2 + (totalCPR - 600) * 0.04) * 100) : undefined);
-
-    const manufacturer = cfg.mfg;
-    const model = cfg.model;
-    const { engineType, horsepower } = getVehicleEngineSpecs(manufacturer, model, tokenId);
+    const listPrice = isListed ? economy.priceCrystals : undefined;
 
     collection.push({
       id: `#${tokenId}`,
       tokenId,
       manufacturer,
       model,
-      class: cfg.class,
-      baseCPR: totalCPR - 18,
+      class: economy.vehicleClass,
+      baseCPR: economy.baseCPR,
       totalCPR,
       stats,
       parts,
@@ -1876,6 +1887,13 @@ export const generateInitialCollection = (): Vehicle[] => {
 
   for (const bonus of bonusPlayerCars) {
     const { engineType, horsepower } = getVehicleEngineSpecs(bonus.manufacturer, bonus.model, bonus.tokenId);
+    const discipline = inferVehicleDiscipline(bonus.manufacturer, bonus.model);
+    const economy = calculateVehicleEconomyProfile({
+      horsepower,
+      topSpeedMph: estimateVehicleTopSpeedMph(horsepower, discipline),
+      rarity: bonus.rarity,
+      discipline
+    });
     const parts: VehicleParts = {
       ...DEFAULT_PARTS,
       engine: bonus.rarity === "Legendary" ? "Sport" : "Street",
@@ -1924,15 +1942,15 @@ export const generateInitialCollection = (): Vehicle[] => {
       tokenId: bonus.tokenId,
       manufacturer: bonus.manufacturer,
       model: bonus.model,
-      class: bonus.cpr >= 750 ? "S" : "A",
-      baseCPR: bonus.cpr - 25,
-      totalCPR: bonus.cpr,
+      class: economy.vehicleClass,
+      baseCPR: economy.baseCPR,
+      totalCPR: calculateCPR(economy.baseCPR, parts).total,
       drive: isBajaTruck ? "AWD" : undefined,
       weightKg: isBajaTruck ? 2140 : isSportTruck ? 1890 : undefined,
       stats: {
-        engine: Math.round(bonus.cpr * 0.12),
-        drivetrain: Math.round(bonus.cpr * 0.11),
-        handling: Math.round(bonus.cpr * 0.11)
+        engine: Math.round(economy.baseCPR * 0.12),
+        drivetrain: Math.round(economy.baseCPR * 0.11),
+        handling: Math.round(economy.baseCPR * 0.11)
       },
       parts,
       cosmetics,
@@ -1968,10 +1986,17 @@ export const generateInitialCollection = (): Vehicle[] => {
 
       const model = VEHICLE_MODELS[modelIndex];
       const tokenId = 3000 + carCount * 123;
-      const vehicleClass = classes[(m + modelIndex) % classes.length];
       const rarity = rarities[(m * 3 + modelIndex) % rarities.length];
-      
-      const baseCPR = vehicleClass === "S" ? 780 : vehicleClass === "A" ? 700 : vehicleClass === "B" ? 620 : 540;
+      const { engineType, horsepower } = getVehicleEngineSpecs(manufacturer, model, tokenId);
+      const discipline = inferVehicleDiscipline(manufacturer, model);
+      const economy = calculateVehicleEconomyProfile({
+        horsepower,
+        topSpeedMph: estimateVehicleTopSpeedMph(horsepower, discipline),
+        rarity,
+        discipline
+      });
+      const vehicleClass = economy.vehicleClass;
+      const baseCPR = economy.baseCPR;
       const parts: VehicleParts = {
         ...DEFAULT_PARTS,
         engine: rarity === "Legendary" ? "Sport" : rarity === "Epic" ? "Street" : "Stock",
@@ -2013,9 +2038,7 @@ export const generateInitialCollection = (): Vehicle[] => {
       const calculated = calculateCPR(baseCPR, parts);
       const owner = (carCount % 8 === 0) ? "Player" : `Pilot #${1000 + ((tokenId * 37) % 8999)}`;
       const isListed = owner !== "Player" && tokenId % 3 !== 0;
-      const listPrice = isListed ? Math.round((1.5 + (calculated.total - 500) * 0.02 + (carCount % 3)) * 100) : undefined;
-
-      const { engineType, horsepower } = getVehicleEngineSpecs(manufacturer, model, tokenId);
+      const listPrice = isListed ? economy.priceCrystals : undefined;
 
       collection.push({
         id: `#${tokenId}`,

@@ -950,10 +950,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
 
               <div className="mb-3 rounded-xl border border-cyan-400/20 bg-cyan-400/[.05] p-3 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] uppercase tracking-[.18em] text-cyan-300 font-black">Career dealership</p><p className="text-xs text-slate-300">Entry models unlock at Level 1 · performance models unlock as your story advances</p></div><span className="text-xs font-mono text-amber-200">{playerProfile.credits.toLocaleString()} CR available</span></div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {activeCatalogVehicles.map((offer) => {
-                  const requiredLevel = storyLevelForRarity(offer.rarity);
-                  const isStoryLocked = (playerProfile.level || 1) < requiredLevel;
-                  return (
+                {activeCatalogVehicles.map((offer) => (
                   <div
                     key={offer.id}
                     className="rounded-xl overflow-hidden bg-black/50 border border-white/10 hover:border-cyan-400/50 flex flex-col justify-between transition-all"
@@ -1001,18 +998,17 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                         </button>
                         <button
                           type="button"
-                          disabled={isStoryLocked}
+                          disabled={(playerProfile.level || 1) < storyLevelForRarity(offer.rarity)}
                           onClick={() => handleProceedToCheckout({ kind: "vehicle", vehicle: offer })}
                           className="flex-1 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:bg-slate-800 disabled:text-slate-500 text-black font-black text-xs uppercase flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
                         >
-                          <span>{isStoryLocked ? `Unlock at Level ${requiredLevel}` : playerProfile.credits >= offer.priceCr ? "Purchase Vehicle" : "Select Vehicle"}</span>
+                          <span>{(playerProfile.level || 1) < storyLevelForRarity(offer.rarity) ? `Unlock at Level ${storyLevelForRarity(offer.rarity)}` : playerProfile.credits >= offer.priceCr ? "Purchase Vehicle" : "Select Vehicle"}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
                   </div>
-                );
-                })}
+                ))}
               </div>
 
               <p className="text-xs text-slate-500 border-t border-white/10 pt-4">Vehicle purchases are direct showroom orders. Parts and vehicle packs are available separately in the Pack Store.</p>

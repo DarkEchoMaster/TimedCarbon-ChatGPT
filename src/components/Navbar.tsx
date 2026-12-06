@@ -208,13 +208,11 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
     engineAudio.playSfxPreview();
   };
 
+  // Keep the primary navigation focused on the core game loop.
   const navItems = [
-    { id: "home", label: "HOME", icon: Home },
-    { id: "race", label: "DRIVE", icon: Flag },
+    { id: "race", label: "RACE", icon: Flag },
     { id: "garage", label: "GARAGE", icon: Car },
-    { id: "contracts", label: "SHOWROOM", icon: ShieldCheck },
-    { id: "marketplace", label: "MARKET", icon: ArrowRightLeft },
-    { id: "crews", label: "CREWS", icon: Users },
+    { id: "currency-store", label: "CREDITS", icon: Coins },
     { id: "profile", label: "PROFILE", icon: User }
   ];
 
@@ -587,26 +585,6 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
             aria-label="Main Menu"
             className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-nowrap px-0.5 py-0.5"
           >
-            {onToggleDirectory && (
-              <button
-                id="nav-all-pages-toggle"
-                type="button"
-                onClick={onToggleDirectory}
-                aria-expanded={isDirectoryOpen}
-                className={`shrink-0 min-w-[70px] min-h-[46px] py-1.5 px-2.5 flex flex-col items-center justify-center gap-1 rounded-xl transition-all cursor-pointer relative select-none border ${
-                  isDirectoryOpen
-                    ? "bg-purple-500/20 border-purple-400 text-purple-200"
-                    : "bg-white/[0.04] hover:bg-white/10 border-white/10 text-slate-300 hover:text-white"
-                }`}
-                title="Browse All Pages & Sections (Ctrl+K)"
-              >
-                <Compass className={`w-4.5 h-4.5 ${isDirectoryOpen ? "text-purple-300" : "text-cyan-400"}`} />
-                <span className="text-[10px] font-black font-mono tracking-wider uppercase whitespace-nowrap">
-                  ALL PAGES
-                </span>
-              </button>
-            )}
-
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive =

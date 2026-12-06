@@ -462,55 +462,20 @@ export default function PartsWorkshopView() {
 
   return (
     <div className="space-y-6 py-6 select-none" id="parts-inventory-root">
-      {/* Header + Quick Navigation */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-4 border-b border-white/10 pb-5">
+      {/* Simple mechanic header */}
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-white/10 pb-4">
         <div>
-          <h1 className="text-2xl font-black italic text-white uppercase tracking-wider flex items-center gap-2">
-            <Package className="w-6 h-6 text-amber-400" /> Parts &amp; Vehicle Inventory
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Inspect owned parts in square slots, view technical specs, sell directly for CR, or list individually or in bulk on the Marketplace.
-          </p>
+          <div className="text-[10px] font-bold uppercase tracking-[.22em] text-amber-300">Workshop</div>
+          <h1 className="mt-1 text-2xl font-black text-white">Mechanic</h1>
+          <p className="mt-1 text-sm text-slate-400">Manage your parts, prepare your vehicles, and keep your build race-ready.</p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="text-xs font-mono text-slate-300 mr-1 tabular-nums">
-            <span>{partsInventory.length} Parts</span>
-            <span className="text-slate-600 mx-1.5">·</span>
-            <span>{myListedParts.length} Listed</span>
-            <span className="text-slate-600 mx-1.5">·</span>
-            <span>{playerOwnedCars.length} Cars</span>
-            <span className="text-slate-600 mx-1.5">·</span>
-            <strong className="text-amber-300">{playerProfile.credits.toLocaleString()} CR</strong>
-            <span className="text-slate-600 mx-1.5">·</span>
-            <strong className="text-cyan-300">{Math.round(playerProfile.crystalBalance || 0).toLocaleString()} CRYS</strong>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("packs")}
-            className="px-3.5 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs uppercase rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <Package className="w-3.5 h-3.5" /> Part Packs
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("packs")}
-            className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <Car className="w-3.5 h-3.5" /> Car Packs
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("marketplace")}
-            className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase rounded-lg flex items-center gap-1.5 border border-white/15 transition-colors whitespace-nowrap cursor-pointer"
-          >
-            Marketplace <ArrowRight className="w-3.5 h-3.5 text-cyan-400" />
-          </button>
+        <div className="flex items-center gap-3 text-xs font-semibold">
+          <span className="text-slate-300">{partsInventory.length} parts</span>
+          <span className="text-slate-300">{playerOwnedCars.length} vehicles</span>
+          <span className="text-amber-300">{playerProfile.credits.toLocaleString()} CR</span>
+          <button type="button" onClick={() => setActiveTab("marketplace")} className="rounded-lg bg-white/10 px-3 py-2 text-white hover:bg-white/15">Marketplace</button>
         </div>
-      </div>
+      </header>
 
       {/* Feedback Banner */}
       {feedback && (
@@ -544,205 +509,50 @@ export default function PartsWorkshopView() {
         </div>
       )}
 
-      {/* Primary Inventory Sub-Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+      {/* Main workshop sections */}
+      <nav className="flex gap-2 border-b border-white/10 pb-3">
         {[
-          {
-            id: "parts" as const,
-            label: `Parts Inventory (${partsInventory.length})`,
-            icon: Package
-          },
-          {
-            id: "listings" as const,
-            label: `Active Marketplace Listings (${myListedParts.length})`,
-            icon: Tag
-          },
-          {
-            id: "vehicles" as const,
-            label: `Owned Vehicles (${playerOwnedCars.length})`,
-            icon: Car
-          },
-          {
-            id: "manufacturers" as const,
-            label: `By Manufacturer (${ALL_MANUFACTURER_BODY_CATALOGS.length})`,
-            icon: Factory
-          }
+          { id: "parts" as const, label: "My Parts", count: partsInventory.length, icon: Package },
+          { id: "vehicles" as const, label: "My Vehicles", count: playerOwnedCars.length, icon: Car },
+          { id: "listings" as const, label: "For Sale", count: myListedParts.length, icon: Tag }
         ].map((tab) => {
           const Icon = tab.icon;
-          const isActive = activeSubView === tab.id;
+          const active = activeSubView === tab.id;
           return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveSubView(tab.id)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
-                isActive
-                  ? "bg-cyan-500 text-black"
-                  : "bg-white/5 text-slate-300 hover:text-white hover:bg-white/10"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
+            <button key={tab.id} type="button" onClick={() => setActiveSubView(tab.id)}
+              className={`flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-bold transition-colors ${active ? "bg-cyan-400 text-slate-950" : "bg-white/5 text-slate-300 hover:bg-white/10"}`}>
+              <Icon className="h-4 w-4" />
+              {tab.label}
+              <span className={`text-xs ${active ? "text-slate-800" : "text-slate-500"}`}>{tab.count}</span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* ============================================================ */}
       {/* TAB 1: SQUARE PARTS INVENTORY + DETAILS + BULK SELL / LIST   */}
       {/* ============================================================ */}
       {activeSubView === "parts" && (
         <div className="space-y-4">
-          {/* Search, Category, Manufacturer & Sort Controls */}
-          <div className="bg-[#080c18] border border-white/10 rounded-xl p-3.5 space-y-3">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-              <div className="md:col-span-5 relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="inventory-parts-search"
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search part name, brand, level, or specs..."
-                  className="w-full bg-black/60 border border-white/15 rounded-lg pl-8 pr-8 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              <div className="md:col-span-3">
-                <select
-                  aria-label="Filter by part category"
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value as PartCategory | "all")}
-                  className="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"
-                >
-                  <option value="all">All Categories ({partsInventory.length})</option>
-                  {PART_CATEGORY_CONFIG.map((cat) => (
-                    <option key={cat.key} value={cat.key}>
-                      {cat.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="md:col-span-2">
-                <select
-                  aria-label="Filter by manufacturer"
-                  value={mfgFilter}
-                  onChange={(e) => setMfgFilter(e.target.value)}
-                  className="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"
-                >
-                  <option value="all">All Brands</option>
-                  <option value="universal">Universal Fit</option>
-                  {inventoryManufacturers.map((mfg) => (
-                    <option key={mfg} value={mfg}>
-                      {mfg}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="md:col-span-2">
-                <select
-                  aria-label="Sort inventory parts"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as PartSortOption)}
-                  className="w-full bg-black/60 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"
-                >
-                  <option value="manufacturer-asc">Sort: Manufacturer A–Z</option>
-                  <option value="rarity-desc">Sort: Rarity</option>
-                  <option value="value-desc">Sort: CR Value</option>
-                  <option value="cpr-desc">Sort: +CPR</option>
-                  <option value="name-asc">Sort: Name A–Z</option>
-                </select>
-              </div>
+          {/* Simple search and category filter */}
+          <div className="flex flex-col sm:flex-row gap-2 rounded-xl border border-white/10 bg-[#080c18] p-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <input id="inventory-parts-search" type="text" value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search your parts..."
+                className="w-full rounded-lg border border-white/10 bg-black/40 py-2.5 pl-9 pr-3 text-sm text-white focus:border-cyan-400 focus:outline-none" />
             </div>
-
-            {/* Rarity Filter Strip & Multi-Select Helpers */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-1 border-t border-white/10">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-mono uppercase text-slate-400 mr-1">
-                  Rarity:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setRarityFilter("all")}
-                  className={`px-2.5 py-1 rounded-lg border text-xs font-mono font-bold whitespace-nowrap cursor-pointer transition-colors ${
-                    rarityFilter === "all"
-                      ? "border-white bg-white/15 text-white"
-                      : "border-white/15 bg-black/40 text-slate-400 hover:text-white"
-                  }`}
-                >
-                  All ({partsInventory.length})
-                </button>
-                {(["Common", "Rare", "Epic", "Exotic"] as RarityTier[]).map((tier) => {
-                  const style = RARITY_STYLE_MAP[tier];
-                  const isSelected = rarityFilter === tier;
-                  return (
-                    <button
-                      key={tier}
-                      type="button"
-                      onClick={() => setRarityFilter(tier)}
-                      className={`px-2.5 py-1 rounded-lg border-2 text-xs font-mono font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all ${
-                        isSelected
-                          ? style.filterActiveClass
-                          : `bg-black/40 ${style.textClass} border-white/15 hover:border-white/40`
-                      }`}
-                    >
-                      <span className={`w-2 h-2 rounded-full ${style.dotClass}`} />
-                      <span>
-                        {tier} ({rarityCounts[tier]})
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  id="btn-select-all-filtered"
-                  onClick={handleSelectAllFiltered}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-mono font-bold text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                >
-                  <CheckSquare className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>
-                    {filteredParts.length > 0 &&
-                    filteredParts.every((p) => multiSelectedIds.includes(p.id))
-                      ? "Unselect Filtered"
-                      : `Select Filtered (${filteredParts.length})`}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  id="btn-select-duplicates"
-                  onClick={handleSelectDuplicates}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-[11px] font-mono font-bold text-slate-200 whitespace-nowrap cursor-pointer"
-                >
-                  Select Duplicates
-                </button>
-
-                {multiSelectedIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setMultiSelectedIds([])}
-                    className="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-400/35 text-[11px] font-mono font-bold text-red-200 whitespace-nowrap cursor-pointer"
-                  >
-                    Clear ({multiSelectedIds.length})
-                  </button>
-                )}
-              </div>
-            </div>
+            <select aria-label="Filter by part category" value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value as PartCategory | "all")}
+              className="rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white sm:w-56">
+              <option value="all">All part types</option>
+              {PART_CATEGORY_CONFIG.map((cat) => <option key={cat.key} value={cat.key}>{cat.label}</option>)}
+            </select>
+            <button type="button" onClick={handleSelectAllFiltered}
+              className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">
+              {filteredParts.length > 0 && filteredParts.every((p) => multiSelectedIds.includes(p.id)) ? "Clear selection" : "Select all"}
+            </button>
           </div>
 
           {/* Multi-Select Bulk Action Bar */}

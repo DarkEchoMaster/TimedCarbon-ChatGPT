@@ -42,7 +42,7 @@ export default function CareerView() {
     day >= chapter.unlockDay && (playerProfile.level || 1) >= chapter.level && careerRaceCount >= chapter.races;
   const claimStarter = () => {
     if (starterClaimed) return;
-    if (claimCareerReward("career-starter-contract", 2500, 100)) {
+    if (claimCareerReward("career-starter-contract", 8000, 100)) {
       try { localStorage.setItem("timedcarbon_career_starter_claimed", "true"); } catch {}
       setClaimed(v => v + 1);
     }
@@ -80,7 +80,7 @@ export default function CareerView() {
             <Gift className="w-7 h-7 text-amber-300 shrink-0" />
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono text-sm font-bold text-amber-200">+2,500 CR · +100 XP</span>
+            <span className="font-mono text-sm font-bold text-amber-200">+8,000 CR · +100 XP</span>
             <button type="button" onClick={claimStarter} disabled={starterClaimed} className="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 disabled:bg-white/10 disabled:text-slate-500 text-black text-xs font-black transition-colors">{starterClaimed ? "CONTRACT CLAIMED" : "CLAIM STARTER CONTRACT"}</button>
           </div>
         </div>

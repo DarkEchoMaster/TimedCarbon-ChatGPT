@@ -648,10 +648,10 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <h1 className="text-2xl font-black italic text-white uppercase tracking-wider">
-            Manufacturer Showroom
+            Vehicle & Parts Showroom
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Unlock vehicles and supply packs using credits earned in races and missions.
+            Choose your next vehicle, source performance parts, then visit the mechanic to build a race-ready setup.
           </p>
         </div>
 
@@ -703,6 +703,20 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
           </div>
         </div>
       </div>
+
+      <section className="grid md:grid-cols-[1.25fr_1fr] gap-3">
+        <div className="rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-950/35 to-slate-950 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/25 flex items-center justify-center shrink-0"><Wrench className="w-5 h-5 text-amber-300" /></div>
+            <div><div className="text-[10px] uppercase tracking-[.2em] font-black text-amber-300">Mechanic Bay</div><h2 className="mt-1 text-sm font-black text-white">Build and tune your car</h2><p className="mt-1 text-xs text-slate-400">Install owned parts, inspect performance, and prepare your vehicle for the next career event.</p></div>
+          </div>
+          <button type="button" onClick={() => setActiveTab("workshop")} className="shrink-0 rounded-xl bg-amber-300 px-4 py-2.5 text-xs font-black uppercase text-black hover:bg-amber-200">Open Mechanic</button>
+        </div>
+        <div className="rounded-2xl border border-cyan-400/20 bg-cyan-950/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><div className="text-[10px] uppercase tracking-[.2em] font-black text-cyan-300">Parts Exchange</div><h2 className="mt-1 text-sm font-black text-white">Find parts for your build</h2><p className="mt-1 text-xs text-slate-400">Browse player-listed performance parts and trade-ins.</p></div>
+          <button type="button" onClick={() => setActiveTab("marketplace")} className="shrink-0 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2.5 text-xs font-bold uppercase text-cyan-200 hover:bg-cyan-400/20">Browse Parts</button>
+        </div>
+      </section>
 
       {/* Quick Packs Storefront Mode */}
       {storeMode === "packs" ? (

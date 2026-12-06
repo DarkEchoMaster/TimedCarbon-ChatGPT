@@ -18,7 +18,7 @@ const CHAPTERS = [
 ];
 
 export default function CareerView() {
-  const { playerProfile, vehicles, claimCareerReward, setActiveTab, dailyMissions } = useGame();
+  const { playerProfile, vehicles, claimCareerReward, setActiveTab, dailyMissions, careerRaceCount } = useGame();
   const [startDate, setStartDate] = useState<number>(() => {
     try {
       const saved = localStorage.getItem("timedcarbon_campaign_start_v1");
@@ -38,8 +38,8 @@ export default function CareerView() {
   const starterClaimed = useMemo(() => {
     try { return localStorage.getItem("timedcarbon_career_starter_claimed") === "true"; } catch { return false; }
   }, [claimed]);
-  const chapterReady = (chapter: typeof CHAPTERS[number], index: number) =>
-    day >= chapter.unlockDay && (playerProfile.level || 1) >= chapter.level && (playerProfile.level || 1) >= chapter.level;
+  const chapterReady = (chapter: typeof CHAPTERS[number]) =>
+    day >= chapter.unlockDay && (playerProfile.level || 1) >= chapter.level && careerRaceCount >= chapter.races;
   const claimStarter = () => {
     if (starterClaimed) return;
     if (claimCareerReward("career-starter-contract", 2500, 100)) {
@@ -49,7 +49,7 @@ export default function CareerView() {
   };
   const claimChapter = (index: number) => {
     const chapter = CHAPTERS[index];
-    if (!chapterReady(chapter, index)) return;
+    if (!chapterReady(chapter)) return;
     if (claimCareerReward(`career-chapter-${index + 1}`, chapter.reward, 250)) setClaimed(v => v + 1);
   };
 
@@ -88,6 +88,7 @@ export default function CareerView() {
           <p className="text-[10px] uppercase tracking-[.2em] text-slate-500">Your career</p>
           <div className="mt-3 flex justify-between"><span className="text-xs text-slate-400">Owned vehicles</span><b className="text-white">{ownedCount}</b></div>
           <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Credits</span><b className="text-amber-200">{(playerProfile.credits || 0).toLocaleString()} CR</b></div>
+          <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Races completed</span><b className="text-white">{careerRaceCount}</b></div>
           <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Daily missions complete</span><b className="text-white">{completedDaily}/{dailyMissions.length}</b></div>
           <button type="button" onClick={() => setActiveTab("garage")} className="mt-4 w-full rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20">Open garage <ChevronRight className="inline w-3.5 h-3.5" /></button>
         </div>
@@ -105,7 +106,7 @@ export default function CareerView() {
         <div className="grid md:grid-cols-2 gap-3">
           {CHAPTERS.map((chapter, index) => {
             const unlocked = day >= chapter.unlockDay;
-            const ready = chapterReady(chapter, index);
+            const ready = chapterReady(chapter);
             const wasClaimed = (() => { try { return localStorage.getItem("timedcarbon_career_claimed_rewards")?.includes(`career-chapter-${index + 1}`) ?? false; } catch { return false; } })();
             return <article key={chapter.title} className={`rounded-2xl border p-4 ${unlocked ? "border-white/10 bg-white/[.025]" : "border-white/5 bg-black/20 opacity-60"}`}>
               <div className="flex items-start justify-between gap-3">
@@ -114,7 +115,7 @@ export default function CareerView() {
               </div>
               <p className="mt-3 text-xs leading-relaxed text-slate-400">{chapter.story}</p>
               <div className="mt-3 rounded-xl bg-black/30 p-3"><p className="text-[10px] uppercase tracking-wider text-slate-500">Chapter objective</p><p className="mt-1 text-xs text-slate-200">{chapter.objective}</p><p className="mt-2 text-[10px] text-slate-500">Featured rival / contact: <span className="text-slate-300">{chapter.rival}</span></p></div>
-              <div className="mt-3 flex items-center justify-between gap-2"><span className="text-xs font-mono font-bold text-amber-200">+{chapter.reward.toLocaleString()} CR</span><button type="button" disabled={!ready || wasClaimed} onClick={() => claimChapter(index)} className="rounded-lg px-3 py-2 text-[10px] font-black bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:bg-white/5 disabled:text-slate-500">{wasClaimed ? "REWARD CLAIMED" : !unlocked ? "COMING SOON" : !ready ? `REACH LEVEL ${chapter.level}` : "CLAIM CHAPTER REWARD"}</button></div>
+              <div className="mt-3 flex items-center justify-between gap-2"><span className="text-xs font-mono font-bold text-amber-200">+{chapter.reward.toLocaleString()} CR</span><button type="button" disabled={!ready || wasClaimed} onClick={() => claimChapter(index)} className="rounded-lg px-3 py-2 text-[10px] font-black bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:bg-white/5 disabled:text-slate-500">{wasClaimed ? "REWARD CLAIMED" : !unlocked ? "COMING SOON" : !ready ? (playerProfile.level || 1) < chapter.level ? `REACH LEVEL ${chapter.level}` : `COMPLETE ${chapter.races} RACES` : "CLAIM CHAPTER REWARD"}</button></div>
             </article>;
           })}
         </div>

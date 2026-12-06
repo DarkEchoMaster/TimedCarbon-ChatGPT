@@ -465,7 +465,7 @@ export default function PacksStoreSection() {
             <span className="text-[11px] font-mono text-slate-400 tabular-nums">
               Available: {Math.round(playerProfile.crystalBalance || 0).toLocaleString()} CRYSTALS · {playerProfile.credits.toLocaleString()} CR
             </span>
-            {sortedCarPacks[0] && <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Lowest-priced car pack · {sortedCarPacks[0].priceCr.toLocaleString()} CR</span>
+            {sortedCarPacks[0] && <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Lowest-priced car pack · {sortedCarPacks[0].priceCr.toLocaleString()} CR</span>}
             </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">

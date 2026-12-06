@@ -273,7 +273,21 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
   };
 
   return (
-    <div className="space-y-6 py-4" id="race-selection-lobby">
+    <div className="space-y-5 py-4" id="race-selection-lobby">
+      <section className="relative overflow-hidden rounded-3xl border border-purple-400/25 bg-gradient-to-br from-[#171126] via-[#080b16] to-black p-5 sm:p-7 shadow-2xl shadow-purple-950/20">
+        <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-purple-600/15 blur-3xl" />
+        <div className="relative flex flex-col xl:flex-row xl:items-end xl:justify-between gap-5">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-[10px] font-mono font-black uppercase tracking-[.24em] text-purple-300"><Flag className="h-4 w-4" /> Neo-Shinjuku Motorsport · Race Control</div>
+            <h1 className="mt-3 text-3xl sm:text-4xl font-black italic uppercase tracking-tight text-white">{viewTab === "schedule" ? "Race Schedule" : selectedTrackId ? TRACKS.find((track) => track.id === selectedTrackId)?.name : "Choose Your Circuit"}</h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">Select a circuit, stage your vehicle, and get on the grid. Every event moves your career forward.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 min-w-[230px]">
+            <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-3"><span className="block text-[9px] font-mono uppercase tracking-widest text-emerald-300">Live heats</span><strong className="mt-1 block text-2xl font-black text-white tabular-nums">{totalLiveRaces}</strong></div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><span className="block text-[9px] font-mono uppercase tracking-widest text-slate-400">Today's grid</span><strong className="mt-1 block text-2xl font-black text-white tabular-nums">{schedule.length}</strong></div>
+          </div>
+        </div>
+      </section>
       <header className="space-y-4 border-b border-white/10 pb-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>

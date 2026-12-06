@@ -1012,7 +1012,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
               </div>
 
               <p className="text-xs text-slate-500 border-t border-white/10 pt-4">Vehicle purchases are direct showroom orders. Parts and vehicle packs are available separately in the Pack Store.</p>
-              </div>
             </div>
           )}
 

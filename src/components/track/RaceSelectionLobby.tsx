@@ -126,7 +126,7 @@ const formatCountdown = (totalSeconds: number): string => {
 };
 
 export default function RaceSelectionLobby({ currentVehicle, onStartRace }: RaceSelectionLobbyProps) {
-  const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot } = useGame();
+  const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab } = useGame();
   const [viewTab, setViewTab] = useState<"tracks" | "schedule">("tracks");
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "live" | "upcoming" | "claimed">("all");
@@ -283,7 +283,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
             <h1 className="text-2xl font-black italic text-white uppercase">
               {viewTab === "schedule" ? "Race Schedule" : selectedTrackId ? TRACKS.find((track) => track.id === selectedTrackId)?.name : "Choose Your Circuit"}
             </h1>
-            <p className="text-xs text-slate-400 mt-1">Race your cars, set lap records, and earn credits through performance.</p>
+            <p className="text-xs text-slate-400 mt-1">Career events move your story forward. Race clean, improve your setup, and earn rewards from performance.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="text-xs font-mono text-slate-300">
@@ -309,6 +309,18 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         </div>
         {slotNotice && <div className="p-3 rounded-xl bg-cyan-950/50 border border-cyan-500/40 text-xs text-cyan-100 flex items-center justify-between gap-2"><span>{slotNotice}</span><button type="button" onClick={() => setSlotNotice(null)}><X className="w-4 h-4" /></button></div>}
       </header>
+
+      <section className="rounded-2xl border border-cyan-400/25 bg-gradient-to-r from-cyan-950/45 via-slate-950 to-slate-950 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="max-w-2xl">
+          <div className="text-[10px] font-mono font-black tracking-[.22em] uppercase text-cyan-300">The Underground · Career Racing</div>
+          <h2 className="mt-1 text-lg font-black text-white">Every race moves your career forward.</h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">Follow chapter objectives, take on featured rivals, and use race results to build credits, XP, and your reputation. No wagers or entry stakes.</p>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <button type="button" onClick={() => setActiveTab("career")} className="px-4 py-2.5 rounded-xl bg-cyan-500 text-black text-xs font-black uppercase hover:bg-cyan-400">Continue Career</button>
+          <button type="button" onClick={() => setActiveTab("story")} className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-white text-xs font-bold uppercase hover:bg-white/10">Daily Missions</button>
+        </div>
+      </section>
 
       {viewTab === "tracks" && !selectedTrackId && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

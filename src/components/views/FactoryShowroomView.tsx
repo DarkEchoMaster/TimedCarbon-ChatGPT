@@ -15,7 +15,7 @@ import { useGame } from "../../context/GameContext";
 import { ALL_MANUFACTURER_BODY_CATALOGS, ManufacturerBodyCatalog } from "../../data/manufacturerBodyParts";
 import { CAR_PACKS, PART_PACKS, MANUFACTURER_SPECIALIZED_PARTS } from "../../data/partsData";
 import { PackCurrency, PackOpeningResult, Vehicle } from "../../types";
-import { calculateVehicleEconomyProfile } from "../../data/vehicleEconomy";
+import { calculateVehicleEconomyProfile, getVehicleClassForCPR, getVehicleClassRange } from "../../data/vehicleEconomy";
 import Vehicle3DViewer from "../track/Vehicle3DViewer";
 import Vehicle3DThumbnail from "../track/Vehicle3DThumbnail";
 import Pack3DViewer from "../track/Pack3DViewer";
@@ -979,8 +979,12 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                             {offer.priceCr.toLocaleString()} CR
                           </span>
                         </div>
-                        <div className="text-xs font-mono text-slate-400 mt-0.5 tabular-nums">
-                          {offer.rarity} · {offer.baseCPR} CPR · {offer.horsepower} HP · {offer.topSpeedMph} MPH
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-purple-400/40 bg-purple-500/15 px-2 py-1 text-[10px] font-mono font-black text-purple-200"><ShieldCheck className="w-3 h-3" /> CLASS {getVehicleClassForCPR(offer.baseCPR)}</span>
+                          <span className="text-[10px] font-mono text-slate-400">{getVehicleClassRange(getVehicleClassForCPR(offer.baseCPR))} BASE CPR</span>
+                        </div>
+                        <div className="text-xs font-mono text-slate-400 mt-1 tabular-nums">
+                          {offer.rarity} · {offer.baseCPR} BASE CPR · {offer.horsepower} HP · {offer.topSpeedMph} MPH
                         </div>
                                               </div>
 
@@ -1113,6 +1117,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                         <div>
                           <span className="text-[10px] text-slate-400 block">BASE CPR</span>
                           <span className="text-cyan-300 font-black">{selectedItem.vehicle.baseCPR}</span>
+                          <span className="text-[10px] text-purple-300 block">CLASS {getVehicleClassForCPR(selectedItem.vehicle.baseCPR)} · {getVehicleClassRange(getVehicleClassForCPR(selectedItem.vehicle.baseCPR))}</span>
                         </div>
                         <div>
                           <span className="text-[10px] text-slate-400 block">POWER</span>

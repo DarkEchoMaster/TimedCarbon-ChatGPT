@@ -6,14 +6,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { GameProvider, useGame } from "./context/GameContext";
 import Navbar from "./components/Navbar";
-import CrewCommsSidebar from "./components/CrewCommsSidebar";
 import NotificationsDrawer from "./components/NotificationsDrawer";
 import PilotSelectorModal from "./components/PilotSelectorModal";
 import HomeView from "./components/views/HomeView";
-import PageNavigatorBar from "./components/ui/PageNavigatorBar";
 import SiteDirectoryPanel from "./components/ui/SiteDirectoryPanel";
 import cyberDystopianBg from "./assets/images/cyber_dystopian_bg_1787670278347.jpg";
-import { Radio, ChevronDown, ChevronUp } from "lucide-react";
 import AuthScreen from "./components/AuthScreen";
 
 // Code-split dynamic imports for massive speedup of initial page load
@@ -49,8 +46,6 @@ function ViewLoadingFallback() {
 
 function MainLayout({ onSignOut }: { onSignOut: () => void }) {
   const { activeTab, setActiveTab, goBackTab } = useGame();
-  const [isDesktopCommsCollapsed, setIsDesktopCommsCollapsed] = useState(false);
-  const [isMobileCommsOpen, setIsMobileCommsOpen] = useState(false);
   const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
 
   useEffect(() => {
@@ -154,67 +149,21 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
           onClose={() => setIsDirectoryOpen(false)}
         />
 
-        {/* Mobile/Tablet Expandable Crew Comms Toggle Bar (< xl) */}
-        <div className="xl:hidden max-w-[1440px] w-full mx-auto px-4 md:px-6 pt-3">
-          <button
-            type="button"
-            id="mobile-crew-comms-toggle"
-            onClick={() => setIsMobileCommsOpen((prev) => !prev)}
-            className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#070b18]/90 border border-white/10 hover:border-cyan-400/40 flex items-center justify-between gap-2 text-xs font-mono text-slate-200 transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-2 font-semibold">
-              <Radio className="w-4 h-4 text-cyan-400" />
-              <span>Crew Comms · Live Racer Updates</span>
-            </span>
-            {isMobileCommsOpen ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
-            )}
-          </button>
-
-          {isMobileCommsOpen && (
-            <div className="mt-3">
-              <CrewCommsSidebar compact />
-            </div>
-          )}
-        </div>
-
         {/* Workspace Container: Main Viewport + Persistent Desktop Crew Comms Sidebar */}
-        <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-6 pb-12 pt-2 xl:flex xl:items-start xl:gap-6">
+        <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-6 pb-12 pt-4">
           <main className="flex-1 min-w-0">
-            {activeTab !== "home" && (
-              <PageNavigatorBar
-                activeTab={activeTab}
-                onNavigate={(tabId) => setActiveTab(tabId)}
-                onBack={goBackTab}
-                onOpenDirectory={() => setIsDirectoryOpen(true)}
-              />
-            )}
             <Suspense fallback={<ViewLoadingFallback />}>
               {renderActiveView()}
             </Suspense>
           </main>
 
-          <aside
-            aria-label="Crew Comms Sidebar"
-            className={`hidden xl:flex flex-col shrink-0 sticky top-[148px] max-h-[calc(100vh-160px)] pt-2 transition-all ${
-              isDesktopCommsCollapsed ? "w-[60px]" : "w-[300px]"
-            }`}
-          >
-            <CrewCommsSidebar
-              isCollapsed={isDesktopCommsCollapsed}
-              onCollapseChange={setIsDesktopCommsCollapsed}
-            />
-          </aside>
-        </div>
+       </div>
 
         {/* TimedCarbon site footer */}
         <footer className="w-full border-t border-cyan-500/20 bg-[#02040b] mt-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 sm:grid-cols-3 gap-7">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="space-y-2"><div className="text-lg font-black italic tracking-[.18em] text-white">TIMED <span className="text-cyan-400">CARBON</span></div><p className="max-w-xs text-xs leading-relaxed text-slate-500">Build your machine. Tune every detail. Own the streets of Neo‑Shinjuku.</p></div>
-            <div><div className="text-[10px] font-mono font-black tracking-[.25em] text-cyan-300 mb-3">PIT LANE</div><div className="grid grid-cols-2 gap-2 text-xs text-slate-400"><button onClick={() => setActiveTab("garage")} className="text-left hover:text-cyan-300">Garage</button><button onClick={() => setActiveTab("packs")} className="text-left hover:text-cyan-300">Supply Packs</button><button onClick={() => setActiveTab("marketplace")} className="text-left hover:text-cyan-300">Marketplace</button><button onClick={() => setActiveTab("profile")} className="text-left hover:text-cyan-300">Pilot Profile</button></div></div>
-            <div><div className="text-[10px] font-mono font-black tracking-[.25em] text-purple-300 mb-3">THE ECONOMY</div><p className="text-xs leading-relaxed text-slate-500">Credits • Fuel • Gems<br/>Earn, collect, customize and compete.</p></div>
+
           </div>
           <div className="border-t border-white/5 py-3 px-4 text-center text-[9px] font-mono tracking-wider text-slate-600">© 2026 TIMED CARBON • NEO-SHINJUKU MOTORSPORT • ALL SYSTEMS ONLINE</div>
         </footer>

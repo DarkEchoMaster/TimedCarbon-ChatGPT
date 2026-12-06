@@ -214,6 +214,7 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
     { id: "race", label: "RACE", icon: Flag },
     { id: "career", label: "CAREER", icon: Trophy },
     { id: "garage", label: "GARAGE", icon: Car },
+    { id: "workshop", label: "MECHANIC", icon: Wrench },
     { id: "currency-store", label: "CREDITS", icon: Coins },
     { id: "profile", label: "PROFILE", icon: User }
   ];

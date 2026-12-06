@@ -661,6 +661,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
           </div>
 
           {initialSubTab !== "packs" && (
+          <>
           <div className="md:hidden">
             <MobileTabDropdown
               id="mobile-store-mode-select"
@@ -701,7 +702,9 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
               <Package className="w-4 h-4" />
               <span>All Packs</span>
             </button>
-          </div>          )}
+          </div>
+          </>
+          )}
 
         </div>
       </div>

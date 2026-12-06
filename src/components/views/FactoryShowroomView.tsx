@@ -13,7 +13,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useGame } from "../../context/GameContext";
 import { ALL_MANUFACTURER_BODY_CATALOGS, ManufacturerBodyCatalog } from "../../data/manufacturerBodyParts";
-import { CAR_PACKS, PART_PACKS } from "../../data/partsData";
+import { CAR_PACKS, PART_PACKS, MANUFACTURER_SPECIALIZED_PARTS } from "../../data/partsData";
 import { PackCurrency, PackOpeningResult, Vehicle } from "../../types";
 import Vehicle3DViewer from "../track/Vehicle3DViewer";
 import Vehicle3DThumbnail from "../track/Vehicle3DThumbnail";
@@ -485,6 +485,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
     setActiveTab,
     setSelectedVehicleId,
     mintFactoryVehicle,
+    equipSpecializedPart,
+    vehicles,
     openCarPack,
     openPartPack
   } = useGame();
@@ -499,6 +501,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
   const MANUFACTURERS_PER_PAGE = 8;
   const [selectedCatalog, setSelectedCatalog] = useState<ManufacturerBodyCatalog>(ALL_MANUFACTURER_BODY_CATALOGS[0]);
   const [previewModelInStep2, setPreviewModelInStep2] = useState<string | null>(null);
+  const [selectedPartVehicleId, setSelectedPartVehicleId] = useState("");
+  const [partPurchaseFeedback, setPartPurchaseFeedback] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<SelectedItem | null>(null);
 
   // Step 3 Payment State
@@ -685,7 +689,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
             )}
           </div>
 
-          {initialSubTab !== "packs" && (
+          {initialSubTab !== "packs" && initialSubTab !== "mechanic" && (
           <>
           <div className="md:hidden">
             <MobileTabDropdown
@@ -696,40 +700,22 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
               onChange={(val) => setStoreMode(val as StoreMode)}
               accent="cyan"
               options={[
-                { value: "manufacturer", label: "Manufacturer Direct (Step-by-Step)" },
-                { value: "packs", label: "All Car & Part Packs" }
+                { value: "manufacturer", label: "Manufacturer Direct" },
+                { value: "packs", label: "All Packs" }
               ]}
             />
           </div>
-
           <div className="hidden md:flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setStoreMode("manufacturer")}
-              className={`px-3.5 py-2 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-                storeMode === "manufacturer"
-                  ? "bg-cyan-500 text-black font-black"
-                  : "bg-white/5 text-slate-300 hover:text-white"
-              }`}
-            >
-              <Building2 className="w-4 h-4" />
-              <span>By Manufacturer</span>
+            <button type="button" onClick={() => setStoreMode("manufacturer")} className={`px-3.5 py-2 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${storeMode === "manufacturer" ? "bg-cyan-500 text-black font-black" : "bg-white/5 text-slate-300 hover:text-white"}`}>
+              <Building2 className="w-4 h-4" /><span>By Manufacturer</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setStoreMode("packs")}
-              className={`px-3.5 py-2 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-                storeMode === "packs"
-                  ? "bg-purple-600 text-white"
-                  : "bg-white/5 text-slate-300 hover:text-white"
-              }`}
-            >
-              <Package className="w-4 h-4" />
-              <span>All Packs</span>
+            <button type="button" onClick={() => setStoreMode("packs")} className={`px-3.5 py-2 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${storeMode === "packs" ? "bg-purple-600 text-white" : "bg-white/5 text-slate-300 hover:text-white"}`}>
+              <Package className="w-4 h-4" /><span>All Packs</span>
             </button>
           </div>
           </>
           )}
+}
 
         </div>
       </div>
@@ -751,7 +737,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
       )}
 
       {/* Quick Packs Storefront Mode */}
-      {storeMode === "packs" ? (
+      {storeMode === "packs" && initialSubTab !== "mechanic" ? (
         <PacksStoreSection />
       ) : (
         <div className="space-y-6">
@@ -1008,7 +994,46 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                 ))}
               </div>
 
-              <p className="text-xs text-slate-500 border-t border-white/10 pt-4">Vehicle purchases are direct showroom orders. Parts and vehicle packs are available separately in the Pack Store.</p>
+              <section className="rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-950/20 to-black/40 p-4 sm:p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[.2em] font-black text-amber-300">Manufacturer Works Department</p>
+                    <h3 className="mt-1 text-lg font-black text-white">Factory performance parts</h3>
+                    <p className="mt-1 text-xs text-slate-400">Buy individual upgrades for this manufacturer. Parts are installed directly onto one of your compatible cars and consume credits.</p>
+                  </div>
+                  <div className="sm:min-w-64">
+                    <label className="block mb-1.5 text-[10px] uppercase tracking-wider text-slate-500">Install onto your {selectedCatalog.manufacturerName}</label>
+                    <select value={selectedPartVehicleId || vehicles.find(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase())?.id || ""} onChange={(e) => setSelectedPartVehicleId(e.target.value)} className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white">
+                      <option value="">Select owned vehicle</option>
+                      {vehicles.filter(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()).map(v => <option key={v.id} value={v.id}>{v.model}</option>)}
+                    </select>
+                  </div>
+                </div>
+                {partPurchaseFeedback && <p className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200">{partPurchaseFeedback}</p>}
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {MANUFACTURER_SPECIALIZED_PARTS.filter(part => part.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()).map(part => {
+                    const rarityLevel = part.rarity === "Rare" ? 1 : part.rarity === "Epic" ? 3 : 6;
+                    const compatibleCars = vehicles.filter(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase());
+                    const equipped = compatibleCars.some(v => (v.specializedPartIds || []).includes(part.id));
+                    const hasVehicle = Boolean(selectedPartVehicleId || compatibleCars[0]?.id);
+                    const unlocked = (playerProfile.level || 1) >= rarityLevel;
+                    return <article key={part.id} className="rounded-xl border border-white/10 bg-black/40 p-3 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-wider text-amber-300">{part.rarity} · {part.slot.replaceAll("_"," ")}</span><span className="text-[10px] font-mono text-emerald-300">+{part.cprBonus} CPR</span></div>
+                      <h4 className="text-sm font-bold text-white">{part.name}</h4>
+                      <p className="text-[11px] leading-relaxed text-slate-400 flex-1">{part.description}</p>
+                      <div className="flex items-center justify-between pt-2 border-t border-white/5"><span className="text-xs font-mono font-bold text-amber-200">{part.costCredits.toLocaleString()} CR</span><button type="button" disabled={!hasVehicle || !unlocked || playerProfile.credits < part.costCredits || equipped} onClick={() => {
+                        const targetId = selectedPartVehicleId || compatibleCars[0]?.id;
+                        if (!targetId) return;
+                        const result = equipSpecializedPart(targetId, part.id, "CR");
+                        setPartPurchaseFeedback(result.message);
+                      }} className="rounded-lg bg-amber-300 px-3 py-2 text-[10px] font-black uppercase text-black hover:bg-amber-200 disabled:bg-white/10 disabled:text-slate-500">{equipped ? "Already installed" : !unlocked ? `Level ${rarityLevel} required` : !hasVehicle ? "Buy car first" : playerProfile.credits < part.costCredits ? "Not enough CR" : "Buy & Install"}</button></div>
+                    </article>;
+                  })}
+                </div>
+                {MANUFACTURER_SPECIALIZED_PARTS.filter(part => part.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()).length === 0 && <p className="text-xs text-slate-500">This manufacturer has no specialized works parts listed yet.</p>}
+              </section>
+
+              <p className="text-xs text-slate-500 border-t border-white/10 pt-4">Choose your vehicle here, then buy and install manufacturer-specific performance parts as your driver level and career credits grow.</p>
             </div>
           )}
 

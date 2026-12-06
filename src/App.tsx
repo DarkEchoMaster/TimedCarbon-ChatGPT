@@ -77,6 +77,7 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
       case "garage":
         return <GarageView />;
       case "workshop":
+        return <FactoryShowroomView initialSubTab="packs" />;
       case "inventory":
       case "parts":
         return <PartsWorkshopView />;

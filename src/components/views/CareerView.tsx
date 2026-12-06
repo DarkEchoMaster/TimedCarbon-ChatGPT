@@ -90,7 +90,7 @@ export default function CareerView() {
           <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Credits</span><b className="text-amber-200">{(playerProfile.credits || 0).toLocaleString()} CR</b></div>
           <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Races completed</span><b className="text-white">{careerRaceCount}</b></div>
           <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Daily missions complete</span><b className="text-white">{completedDaily}/{dailyMissions.length}</b></div>
-          <button type="button" onClick={() => setActiveTab("garage")} className="mt-4 w-full rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20">Open garage <ChevronRight className="inline w-3.5 h-3.5" /></button>
+          <button type="button" onClick={() => setActiveTab(ownedCount === 0 ? "contracts" : "garage")} className="mt-4 w-full rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20">{ownedCount === 0 ? "Browse first cars" : "Open garage"} <ChevronRight className="inline w-3.5 h-3.5" /></button>
         </div>
       </section>
 

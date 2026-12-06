@@ -977,16 +977,13 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                         <div className="flex items-baseline justify-between gap-2">
                           <h4 className="text-base font-black text-white">{offer.model}</h4>
                           <span className="text-sm font-mono font-black text-cyan-300 tabular-nums">
-                            {offer.priceCrystals.toLocaleString()} CRYS
+                            {offer.priceCr.toLocaleString()} CR
                           </span>
                         </div>
                         <div className="text-xs font-mono text-slate-400 mt-0.5 tabular-nums">
                           {offer.rarity} · {offer.baseCPR} CPR · {offer.horsepower} HP · {offer.topSpeedMph} MPH
                         </div>
-                        <div className="text-[11px] font-mono text-slate-400 mt-1 tabular-nums">
-                          Or {offer.priceCr.toLocaleString()} CR
-                        </div>
-                      </div>
+                                              </div>
 
                       <div className="flex items-center gap-2">
                         <button

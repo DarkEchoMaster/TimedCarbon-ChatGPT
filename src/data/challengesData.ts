@@ -311,7 +311,7 @@ export function buildChallengeRaceEvent(params: {
     cpr: playerVehicle?.totalCPR || 785,
     topSpeed: playerTopSpeed,
     accel: 1.22,
-    winChancePct: 14,
+
   };
 
   const botEntries: RaceRacerLineupItem[] = BOT_POOL.slice(0, Math.max(1, challenge.aiGridSize - 1)).map((bot, idx) => {

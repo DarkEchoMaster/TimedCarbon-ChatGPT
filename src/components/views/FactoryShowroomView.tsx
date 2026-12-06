@@ -544,8 +544,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         models.some((m) => m.model.toLowerCase().includes(q));
       return matchesDiscipline && matchesQuery;
     }).sort((a, b) => {
-      const aIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(a);
-      const bIndex = ALL_MANUFACTURER_BODY_CATALOGS.indexOf(b);
       const aPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[a.manufacturerName] || []).map((model) => getStoryVehiclePrice(model)));
       const bPrice = Math.min(...(MANUFACTURER_CATALOG_MODELS[b.manufacturerName] || []).map((model) => getStoryVehiclePrice(model)));
       return aPrice - bPrice;
@@ -554,7 +552,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
 
   const activeCatalogVehicles: FactoryVehicleOffer[] = useMemo(() => {
     const blueprints = MANUFACTURER_CATALOG_MODELS[selectedCatalog.manufacturerName] || [];
-    const manufacturerIndex = Math.max(0, ALL_MANUFACTURER_BODY_CATALOGS.findIndex((item) => item.manufacturerName === selectedCatalog.manufacturerName));
     return blueprints.map((bp, index) => {
       const economy = calculateVehicleEconomyProfile({
         horsepower: bp.horsepower,

@@ -56,7 +56,7 @@ import { ACHIEVEMENT_UNLOCKS } from "../data/racerAvatars";
 import { INITIAL_DAILY_MISSIONS, GRAND_BONUS_REWARD } from "../data/dailyMissionsData";
 import { buildDynamicBotChallenges, buildChallengeRaceEvent } from "../data/challengesData";
 import { getManufacturerBodyCatalog } from "../data/manufacturerBodyParts";
-import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, inferVehicleDiscipline } from "../data/vehicleEconomy";
+import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, getVehicleClassForCPR, inferVehicleDiscipline } from "../data/vehicleEconomy";
 import {
   generateDailyMintedRaceSchedule,
   injectPlayerIntoRoster,
@@ -626,8 +626,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               discipline: fallbackDiscipline
             });
             const rebalancedBaseCPR = fresh?.baseCPR ?? fallbackEconomy!.baseCPR;
-            const rebalancedClass = fresh?.class ?? fallbackEconomy!.vehicleClass;
             const rebalancedPerformance = calculateCPR(rebalancedBaseCPR, rebalancedParts);
+            const rebalancedClass = getVehicleClassForCPR(rebalancedPerformance.total);
 
             // Upgrade legacy #892 "Caliber S" coupe into the new "Caliber Striker SRT-10" truck
             if (fresh && v.id === "#892" && (v.model === "Caliber S" || v.model === "Volt S" || v.model === "Ironclad S")) {
@@ -3055,7 +3055,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       tokenId,
       manufacturer,
       model,
-      class: calculated.total >= 800 ? "S" : calculated.total >= 700 ? "A" : "B",
+      class: getVehicleClassForCPR(calculated.total),
       baseCPR,
       totalCPR: calculated.total,
       stats: {

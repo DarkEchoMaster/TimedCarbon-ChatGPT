@@ -49,6 +49,11 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
   const { activeTab, setActiveTab, goBackTab } = useGame();
   const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
 
+  // Every primary-page navigation starts at the top of the new view.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [activeTab]);
+
   useEffect(() => {
     const handleShortcut = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

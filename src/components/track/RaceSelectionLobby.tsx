@@ -9,7 +9,7 @@
 import { useMemo, useState } from "react";
 import {
   Flag, Users, ChevronLeft, Play, CloudRain, Sun, CloudFog,
-  Eye, Clock, CalendarClock, Bot, UserCheck, X
+  Eye, Clock, CalendarClock, Bot, UserCheck, X, Trophy, Lock, CheckCircle2, Crown
 } from "lucide-react";
 import { TrackRaceEvent, Vehicle } from "../../types";
 import { useGame } from "../../context/GameContext";
@@ -118,6 +118,57 @@ const TRACKS: TrackOption[] = [
 ];
 
 
+const CAMPAIGN = [
+  {
+    id: "rookie",
+    title: "A Name on the Grid",
+    trackId: "neo-shinjuku",
+    rival: "Kai Mercer",
+    subtitle: "Rookie qualifier",
+    story: "Mara Voss has secured you a place in the Neo-Shinjuku night qualifier. Local favorite Kai Mercer thinks the newcomer spot should have gone to him. Make your first result count.",
+    objective: "Finish your first professional circuit event.",
+    unlockAt: 0,
+    image: neoShinjukuImg,
+    reward: "1,500 CR + career XP"
+  },
+  {
+    id: "eastline",
+    title: "Eastline Challenge",
+    trackId: "cyber-ring",
+    rival: "The Eastline Crew",
+    subtitle: "Regional invitational",
+    story: "Your debut gets noticed. The Eastline Crew invites you to the Cyber-Ring Speedway, where their drivers control the regional standings. Their captain has no intention of making your rise easy.",
+    objective: "Complete two career races to earn an invitational grid.",
+    unlockAt: 2,
+    image: cyberRingImg,
+    reward: "Championship points + 1,500 CR"
+  },
+  {
+    id: "touge",
+    title: "The Mountain Test",
+    trackId: "akina-drift",
+    rival: "Rin Takahashi",
+    subtitle: "Technical circuit duel",
+    story: "A wet-weather specialist, Rin Takahashi, challenges you at Akina Touge. Power alone will not win this one. Mara tells you to trust your setup, stay smooth, and prove you can handle a technical course.",
+    objective: "Complete four career races to unlock the mountain event.",
+    unlockAt: 4,
+    image: akinaTougeImg,
+    reward: "Rival respect + 2,000 CR"
+  },
+  {
+    id: "finale",
+    title: "The Circuit Crown",
+    trackId: "outlaw-highway",
+    rival: "Adrian Cross",
+    subtitle: "Season championship finale",
+    story: "Adrian Cross and his factory-backed Syndicate team have dominated the Aetheris championship. Your results have earned one final invitation. Beat Cross's field and put your name at the top of the professional circuit.",
+    objective: "Complete six career races to qualify for the season finale.",
+    unlockAt: 6,
+    image: aetherisCityImg,
+    reward: "Champion's payout + 3,500 CR"
+  }
+] as const;
+
 const formatCountdown = (totalSeconds: number): string => {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const mins = Math.floor(safe / 60);
@@ -126,8 +177,8 @@ const formatCountdown = (totalSeconds: number): string => {
 };
 
 export default function RaceSelectionLobby({ currentVehicle, onStartRace }: RaceSelectionLobbyProps) {
-  const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab } = useGame();
-  const [viewTab, setViewTab] = useState<"tracks" | "schedule">("tracks");
+  const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab, careerRaceCount } = useGame();
+  const [viewTab, setViewTab] = useState<"campaign" | "tracks" | "schedule">("campaign");
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "live" | "upcoming" | "claimed">("all");
   const [scheduleTrackFilter, setScheduleTrackFilter] = useState("ALL");
@@ -279,7 +330,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         <div className="relative flex flex-col xl:flex-row xl:items-end xl:justify-between gap-5">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-[10px] font-mono font-black uppercase tracking-[.24em] text-purple-300"><Flag className="h-4 w-4" /> Neo-Shinjuku Motorsport · Race Control</div>
-            <h1 className="mt-3 text-3xl sm:text-4xl font-black italic uppercase tracking-tight text-white">{viewTab === "schedule" ? "Race Schedule" : selectedTrackId ? TRACKS.find((track) => track.id === selectedTrackId)?.name : "Choose Your Circuit"}</h1>
+            <h1 className="mt-3 text-3xl sm:text-4xl font-black italic uppercase tracking-tight text-white">{viewTab === "campaign" ? "The Underground Championship" : viewTab === "schedule" ? "Race Schedule" : selectedTrackId ? TRACKS.find((track) => track.id === selectedTrackId)?.name : "Choose Your Circuit"}</h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">Select a circuit, stage your vehicle, and get on the grid. Every event moves your career forward.</p>
           </div>
           <div className="grid grid-cols-2 gap-2 min-w-[230px]">
@@ -306,6 +357,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
               <span>{(playerProfile?.fuel || 0).toLocaleString()} FUEL</span>
             </div>
             <div className="flex items-center gap-1 bg-black/50 border border-white/10 p-1 rounded-xl">
+              <button type="button" onClick={() => { setViewTab("campaign"); setSelectedTrackId(null); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${viewTab === "campaign" ? "bg-purple-500 text-white" : "text-slate-400"}`}><Trophy className="w-3.5 h-3.5 inline mr-1" />Campaign</button>
               <button type="button" onClick={() => setViewTab("tracks")} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${viewTab === "tracks" ? "bg-cyan-500 text-black" : "text-slate-400"}`}>Tracks</button>
               <button type="button" onClick={() => { setViewTab("schedule"); setSelectedTrackId(null); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${viewTab === "schedule" ? "bg-cyan-500 text-black" : "text-slate-400"}`}>
                 <CalendarClock className="w-3.5 h-3.5 inline mr-1" />Schedule
@@ -335,6 +387,56 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
           <button type="button" onClick={() => setActiveTab("story")} className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-white text-xs font-bold uppercase hover:bg-white/10">Daily Missions</button>
         </div>
       </section>
+
+      {viewTab === "campaign" && (
+        <section className="space-y-5" id="underground-campaign">
+          <div className="rounded-3xl border border-purple-400/25 bg-gradient-to-br from-[#1b1230] via-[#0b1020] to-black p-5 sm:p-7">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <div className="flex items-center gap-2 text-[10px] font-mono font-black uppercase tracking-[.24em] text-purple-300"><Crown className="w-4 h-4" /> Professional career series</div>
+                <h2 className="mt-2 text-3xl sm:text-4xl font-black italic uppercase text-white">Road to the Crown</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">Start as an unknown driver, earn your place in the regional field, settle rivalries, and challenge the reigning champion across four circuits.</p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/35 p-4 min-w-[150px]">
+                <div className="text-[10px] uppercase tracking-widest text-slate-400">Career races</div>
+                <div className="text-3xl font-black text-white tabular-nums">{careerRaceCount}<span className="text-sm text-slate-500"> / 6</span></div>
+                <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-purple-400" style={{ width: `${Math.min(100, careerRaceCount / 6 * 100)}%` }} /></div>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {CAMPAIGN.map((chapter, index) => {
+              const unlocked = careerRaceCount >= chapter.unlockAt;
+              const completed = index < CAMPAIGN.length - 1 && careerRaceCount >= CAMPAIGN[index + 1].unlockAt;
+              const track = TRACKS.find((item) => item.id === chapter.trackId)!;
+              return (
+                <article key={chapter.id} className={`overflow-hidden rounded-2xl border ${unlocked ? "border-purple-400/30 bg-black/55" : "border-white/10 bg-black/35 opacity-75"}`}>
+                  <div className="relative h-40 bg-slate-900">
+                    <img src={chapter.image} alt={track.name} className="h-full w-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
+                    <div className="absolute left-4 right-4 bottom-3 flex items-end justify-between gap-2">
+                      <div><div className="text-[10px] font-mono font-bold uppercase tracking-widest text-purple-200">Round {index + 1} · {chapter.subtitle}</div><h3 className="text-xl font-black uppercase text-white">{chapter.title}</h3></div>
+                      <span className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase ${completed ? "bg-emerald-400/20 text-emerald-200" : unlocked ? "bg-purple-400/20 text-purple-100" : "bg-black/60 text-slate-300"}`}>{completed ? <><CheckCircle2 className="inline w-3 h-3 mr-1" />Qualified</> : unlocked ? "Available" : <><Lock className="inline w-3 h-3 mr-1" />Locked</>}</span>
+                    </div>
+                  </div>
+                  <div className="p-4 space-y-3">
+                    <p className="text-xs leading-relaxed text-slate-300">{chapter.story}</p>
+                    <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+                      <div className="rounded-lg bg-white/[.04] p-2"><span className="block text-slate-500 uppercase">Circuit</span><span className="mt-1 block text-white font-bold">{track.name}</span></div>
+                      <div className="rounded-lg bg-white/[.04] p-2"><span className="block text-slate-500 uppercase">Featured rival</span><span className="mt-1 block text-amber-200 font-bold">{chapter.rival}</span></div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="text-[10px] text-slate-400">{chapter.objective}<div className="mt-1 text-emerald-300">Race payout: {chapter.reward}</div></div>
+                      <button type="button" disabled={!unlocked || !hasOwnedVehicle} onClick={() => onStartRace({ mode: track.mode, trackId: track.id, weather, aiGridSize: 10, rivalName: chapter.rival })} className="shrink-0 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-white/10 disabled:text-slate-500 px-4 py-2.5 text-xs font-black uppercase text-white disabled:cursor-not-allowed"><Play className="inline w-3.5 h-3.5 mr-1" />{!hasOwnedVehicle ? "Get a car first" : unlocked ? "Enter championship" : `Unlock at ${chapter.unlockAt} races`}</button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="text-[10px] text-slate-500">Campaign access is based on completed race count. Race rewards are issued by the existing race-results system.</p>
+        </section>
+      )}
 
       {viewTab === "tracks" && !selectedTrackId && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

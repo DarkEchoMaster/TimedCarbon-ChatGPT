@@ -27,6 +27,7 @@ const CrewsView = lazy(() => import("./components/views/CrewsView"));
 const ProfileView = lazy(() => import("./components/views/ProfileView"));
 const FactoryShowroomView = lazy(() => import("./components/views/FactoryShowroomView"));
 const CurrencyStoreView = lazy(() => import("./components/views/CurrencyStoreView"));
+const GasStationView = lazy(() => import("./components/views/GasStationView"));
 
 function ViewLoadingFallback() {
   return (
@@ -96,6 +97,8 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
         return <ProfileView />;
       case "currency-store":
         return <CurrencyStoreView />;
+      case "gas-station":
+        return <GasStationView />;
       case "notifications":
         return <NotificationsDrawer isOpen={true} onClose={goBackTab} />;
       case "pilot-locker":

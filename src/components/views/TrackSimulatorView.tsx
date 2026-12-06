@@ -210,6 +210,7 @@ export default function TrackSimulatorView() {
     return playerFirstIdx !== -1 ? playerFirstIdx : 0;
   });
 
+  const hasOwnedVehicle = vehicles.some((vehicle) => vehicle.owner === "Player");
   const validIndex = (selectedCarIndex >= 0 && selectedCarIndex < vehicles.length) ? selectedCarIndex : 0;
   const currentVehicle: Vehicle = vehicles[validIndex] || vehicles[0] || {
     id: "fallback-kestrel-car",
@@ -1620,6 +1621,23 @@ export default function TrackSimulatorView() {
   };
 
   const deltaFeet = Math.round(distanceFeet - aiDistanceFeet);
+
+  // Racing requires a vehicle the player actually owns; never use the visual fallback car as a free starter.
+  if (!hasOwnedVehicle) {
+    return (
+      <div className="max-w-3xl mx-auto py-10">
+        <section className="rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-slate-950 via-[#071523] to-slate-950 p-6 sm:p-8 space-y-4">
+          <div className="text-[10px] font-mono font-black tracking-[.24em] uppercase text-cyan-300">Race Control · Driver Entry</div>
+          <h1 className="text-2xl sm:text-3xl font-black text-white uppercase">Your first race starts in the showroom.</h1>
+          <p className="max-w-xl text-sm leading-relaxed text-slate-300">You need to own a vehicle before entering a race. Follow your career contract, earn credits, choose your first car, then return here to race through the story.</p>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <button type="button" onClick={() => setActiveTab("career")} className="px-4 py-3 rounded-xl bg-cyan-500 text-black text-xs font-black uppercase">Open Career</button>
+            <button type="button" onClick={() => setActiveTab("contracts")} className="px-4 py-3 rounded-xl border border-white/15 bg-white/5 text-white text-xs font-bold uppercase">Browse Vehicles</button>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   // If not currently in active race, show the dedicated Post-Race Results Page (when completed) or the Race Selection Lobby
   if (!isRaceActive) {

@@ -407,7 +407,6 @@ export interface RaceRacerLineupItem {
   cpr: number;
   topSpeed: number;
   accel: number;
-  winChancePct: number;
 }
 
 export interface TrackRaceEvent {

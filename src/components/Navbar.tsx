@@ -592,7 +592,7 @@ export default function Navbar({ onOpenNotifications, onSignOut, isDirectoryOpen
               const isActive =
                 activeTab === item.id ||
                 (item.id === "race" && activeTab === "track") ||
-                (item.id === "workshop" && (activeTab === "parts" || activeTab === "inventory")) ||
+                (item.id === "workshop" && activeTab === "workshop") ||
                 (item.id === "marketplace" && activeTab === "trading") ||
                 (item.id === "contracts" && activeTab === "packs");
               return (

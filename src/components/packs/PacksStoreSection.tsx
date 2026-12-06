@@ -47,6 +47,13 @@ export default function PacksStoreSection() {
   } = useGame();
 
   const [packFilter, setPackFilter] = useState<"all" | "cars" | "parts">("all");
+  const [carPage, setCarPage] = useState(1);
+  const [partPage, setPartPage] = useState(1);
+  const packsPerPage = 4;
+  const sortedCarPacks = [...CAR_PACKS].sort((a, b) => a.priceCr - b.priceCr);
+  const sortedPartPacks = [...PART_PACKS].sort((a, b) => a.priceCr - b.priceCr);
+  const visibleCarPacks = sortedCarPacks.slice((carPage - 1) * packsPerPage, carPage * packsPerPage);
+  const visiblePartPacks = sortedPartPacks.slice((partPage - 1) * packsPerPage, partPage * packsPerPage);
   const [targetManufacturer, setTargetManufacturer] = useState<string>("RANDOM");
   const [revealResult, setRevealResult] = useState<PackOpeningResult | null>(null);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
@@ -458,10 +465,11 @@ export default function PacksStoreSection() {
             <span className="text-[11px] font-mono text-slate-400 tabular-nums">
               Available: {Math.round(playerProfile.crystalBalance || 0).toLocaleString()} CRYSTALS · {playerProfile.credits.toLocaleString()} CR
             </span>
-          </div>
+            {sortedCarPacks[0] && <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Lowest-priced car pack · {sortedCarPacks[0].priceCr.toLocaleString()} CR</span>
+            </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">
-            {CAR_PACKS.map((pack) => {
+            {visibleCarPacks.map((pack) => {
               const isGlobalPack = pack.id === "pack-car-global";
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
               const canAffordCr = playerProfile.credits >= pack.priceCr;
@@ -570,6 +578,16 @@ export default function PacksStoreSection() {
               );
             })}
           </div>
+          {sortedCarPacks.length > packsPerPage && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+              <span className="text-xs text-slate-400">Showing {((carPage - 1) * packsPerPage) + 1}–{Math.min(carPage * packsPerPage, sortedCarPacks.length)} of {sortedCarPacks.length} car packs · lowest price first</span>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setCarPage((p) => Math.max(1, p - 1))} disabled={carPage === 1} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-white disabled:opacity-30">Previous</button>
+                <span className="text-xs tabular-nums text-slate-300">Page {carPage} / {Math.ceil(sortedCarPacks.length / packsPerPage)}</span>
+                <button type="button" onClick={() => setCarPage((p) => Math.min(Math.ceil(sortedCarPacks.length / packsPerPage), p + 1))} disabled={carPage >= Math.ceil(sortedCarPacks.length / packsPerPage)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-white disabled:opacity-30">Next</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -587,7 +605,7 @@ export default function PacksStoreSection() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">
-            {PART_PACKS.map((pack) => {
+            {visiblePartPacks.map((pack) => {
               const isGlobalPack = pack.id === "pack-part-global";
               const canAffordCrystals = (playerProfile.crystalBalance || 0) >= pack.priceCrystals;
               const canAffordCr = playerProfile.credits >= pack.priceCr;
@@ -689,6 +707,16 @@ export default function PacksStoreSection() {
               );
             })}
           </div>
+          {sortedPartPacks.length > packsPerPage && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+              <span className="text-xs text-slate-400">Showing {((partPage - 1) * packsPerPage) + 1}–{Math.min(partPage * packsPerPage, sortedPartPacks.length)} of {sortedPartPacks.length} part packs · lowest price first</span>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setPartPage((p) => Math.max(1, p - 1))} disabled={partPage === 1} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-white disabled:opacity-30">Previous</button>
+                <span className="text-xs tabular-nums text-slate-300">Page {partPage} / {Math.ceil(sortedPartPacks.length / packsPerPage)}</span>
+                <button type="button" onClick={() => setPartPage((p) => Math.min(Math.ceil(sortedPartPacks.length / packsPerPage), p + 1))} disabled={partPage >= Math.ceil(sortedPartPacks.length / packsPerPage)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-white disabled:opacity-30">Next</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -486,6 +486,8 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
     setSelectedVehicleId,
     mintFactoryVehicle,
     equipSpecializedPart,
+    purchaseSpecializedPart,
+    unlockedSpecializedParts,
     vehicles,
     openCarPack,
     openPartPack
@@ -999,11 +1001,11 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                   <div>
                     <p className="text-[10px] uppercase tracking-[.2em] font-black text-amber-300">Manufacturer Works Department</p>
-                    <h3 className="mt-1 text-lg font-black text-white">Factory performance parts</h3>
-                    <p className="mt-1 text-xs text-slate-400">Buy individual upgrades for this manufacturer. Parts are installed directly onto one of your compatible cars and consume credits.</p>
+                    <h3 className="mt-1 text-lg font-black text-white">Parts & performance upgrades</h3>
+                    <p className="mt-1 text-xs text-slate-400">Purchase hardware into your parts inventory first, then install it on a compatible vehicle in your garage.</p>
                   </div>
                   <div className="sm:min-w-64">
-                    <label className="block mb-1.5 text-[10px] uppercase tracking-wider text-slate-500">Install onto your {selectedCatalog.manufacturerName}</label>
+                    <label className="block mb-1.5 text-[10px] uppercase tracking-wider text-slate-500">Compatible vehicle</label>
                     <select value={vehicles.some(v => v.id === selectedPartVehicleId && v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()) ? selectedPartVehicleId : vehicles.find(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase())?.id || ""} onChange={(e) => setSelectedPartVehicleId(e.target.value)} className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white">
                       <option value="">Select owned vehicle</option>
                       {vehicles.filter(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()).map(v => <option key={v.id} value={v.id}>{v.model}</option>)}
@@ -1015,19 +1017,22 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
                   {MANUFACTURER_SPECIALIZED_PARTS.filter(part => part.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase()).map(part => {
                     const rarityLevel = part.rarity === "Rare" ? 1 : part.rarity === "Epic" ? 3 : 6;
                     const compatibleCars = vehicles.filter(v => v.owner === "Player" && v.manufacturer.toLowerCase() === selectedCatalog.manufacturerName.toLowerCase());
-                    const equipped = compatibleCars.some(v => (v.specializedPartIds || []).includes(part.id));
-                    const hasVehicle = Boolean(selectedPartVehicleId || compatibleCars[0]?.id);
+                    const targetId = compatibleCars.some(v => v.id === selectedPartVehicleId) ? selectedPartVehicleId : compatibleCars[0]?.id;
+                    const targetCar = compatibleCars.find(v => v.id === targetId);
+                    const equipped = Boolean(targetCar?.specializedPartIds?.includes(part.id));
+                    const ownedCount = unlockedSpecializedParts[part.id] || 0;
+                    const hasVehicle = Boolean(targetId);
                     const unlocked = (playerProfile.level || 1) >= rarityLevel;
                     return <article key={part.id} className="rounded-xl border border-white/10 bg-black/40 p-3 flex flex-col gap-2">
                       <div className="flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-wider text-amber-300">{part.rarity} · {part.slot.replaceAll("_"," ")}</span><span className="text-[10px] font-mono text-emerald-300">+{part.cprBonus} CPR</span></div>
                       <h4 className="text-sm font-bold text-white">{part.name}</h4>
                       <p className="text-[11px] leading-relaxed text-slate-400 flex-1">{part.description}</p>
-                      <div className="flex items-center justify-between pt-2 border-t border-white/5"><span className="text-xs font-mono font-bold text-amber-200">{part.costCredits.toLocaleString()} CR</span><button type="button" disabled={!hasVehicle || !unlocked || playerProfile.credits < part.costCredits || equipped} onClick={() => {
-                        const targetId = compatibleCars.some(v => v.id === selectedPartVehicleId) ? selectedPartVehicleId : compatibleCars[0]?.id;
-                        if (!targetId) return;
-                        const result = equipSpecializedPart(targetId, part.id, "CR");
-                        setPartPurchaseFeedback(result.message);
-                      }} className="rounded-lg bg-amber-300 px-3 py-2 text-[10px] font-black uppercase text-black hover:bg-amber-200 disabled:bg-white/10 disabled:text-slate-500">{equipped ? "Already installed" : !unlocked ? `Level ${rarityLevel} required` : !hasVehicle ? "Buy car first" : playerProfile.credits < part.costCredits ? "Not enough CR" : "Buy & Install"}</button></div>
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/5">
+                        <div className="min-w-0"><span className="block text-xs font-mono font-bold text-amber-200">{part.costCredits.toLocaleString()} CR</span><span className="text-[9px] text-slate-500">{ownedCount} owned · Level {rarityLevel} required</span></div>
+                        {equipped ? <span className="rounded-lg bg-emerald-500/15 border border-emerald-400/30 px-3 py-2 text-[10px] font-black uppercase text-emerald-200">Installed</span>
+                        : ownedCount > 0 ? <button type="button" disabled={!hasVehicle} onClick={() => { if (!targetId) return; const result = equipSpecializedPart(targetId, part.id, "FREE"); setPartPurchaseFeedback(result.message); }} className="rounded-lg bg-cyan-400 px-3 py-2 text-[10px] font-black uppercase text-black hover:bg-cyan-300 disabled:bg-white/10 disabled:text-slate-500">Install</button>
+                        : <button type="button" disabled={!unlocked || !hasVehicle || playerProfile.credits < part.costCredits} onClick={() => { const result = purchaseSpecializedPart(part.id, "CR"); setPartPurchaseFeedback(result.message); }} className="rounded-lg bg-amber-300 px-3 py-2 text-[10px] font-black uppercase text-black hover:bg-amber-200 disabled:bg-white/10 disabled:text-slate-500">{!unlocked ? `Level ${rarityLevel} locked` : !hasVehicle ? "Buy vehicle first" : playerProfile.credits < part.costCredits ? "Not enough CR" : "Purchase"}</button>}
+                      </div>
                     </article>;
                   })}
                 </div>

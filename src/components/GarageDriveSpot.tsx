@@ -251,35 +251,42 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
     const height = container.clientHeight || 420;
 
     const camera = new THREE.PerspectiveCamera(60, width / height, 0.5, 12000);
+    const isPerformanceTest = driveModeRef.current === "dyno" || driveModeRef.current === "drag_test";
     const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
+      antialias: !isSoftwareGl && !isPerformanceTest,
       powerPreference: "high-performance"
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    // The dyno and drag strip prioritize stable frame pacing over decorative fidelity.
+    renderer.setPixelRatio(isSoftwareGl || isPerformanceTest ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.24;
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.enabled = !isSoftwareGl && !isPerformanceTest;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     // Lighting & IBL
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envRT.texture;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
+    // Skip the expensive studio environment bake in test modes; direct lighting is enough
+    // for readable vehicle silhouettes and dyno rollers while keeping GPU setup responsive.
+    let envRT: THREE.WebGLRenderTarget | null = null;
+    if (!isPerformanceTest) {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const roomEnv = new RoomEnvironment();
+      envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+      scene.environment = envRT.texture;
+      roomEnv.dispose();
+      pmremGenerator.dispose();
+    }
 
     const hemiLight = new THREE.HemisphereLight(0x7dd3fc, 0x1e293b, 1.5);
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.2);
     keyLight.position.set(160, 220, 110);
-    keyLight.castShadow = !isSoftwareGl;
+    keyLight.castShadow = !isSoftwareGl && !isPerformanceTest;
     keyLight.shadow.mapSize.width = 1024;
     keyLight.shadow.mapSize.height = 1024;
     keyLight.shadow.bias = -0.0005;
@@ -546,6 +553,7 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
       animFrameId = window.setTimeout(poll, 5);
     }
 
+    let performanceRenderFrame = 0;
     function animate() {
       if (isDisposed) return;
 
@@ -883,7 +891,10 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
         camera.lookAt(_lookAt);
       }
 
-      renderer.render(scene, camera);
+      // Keep physics stepping at full speed, but cap the heavier 3D test view to ~30 FPS.
+      if (!isPerformanceTest || ++performanceRenderFrame % 2 === 0) {
+        renderer.render(scene, camera);
+      }
 
       // Throttle HUD updates to ~15 FPS
       state.hudTimer += dt;
@@ -955,7 +966,7 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
           }
         }
       });
-      envRT.dispose();
+      envRT?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

@@ -365,6 +365,7 @@ interface GameContextType {
     challengeId?: string;
   }) => RaceSettlementSummary;
   unlockedSpecializedParts: Record<string, number>;
+  purchaseSpecializedPart: (partId: string, currency: "CR" | "CRYSTALS") => { success: boolean; message: string };
   equipSpecializedPart: (
     vehicleId: string,
     partId: string,
@@ -2547,6 +2548,31 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }, 0);
   };
 
+  const purchaseSpecializedPart = (
+    partId: string,
+    currency: "CR" | "CRYSTALS"
+  ): { success: boolean; message: string } => {
+    const specPart = MANUFACTURER_SPECIALIZED_PARTS.find(part => part.id === partId);
+    if (!specPart) return { success: false, message: "Manufacturer part not found." };
+    const requiredLevel = specPart.rarity === "Rare" ? 1 : specPart.rarity === "Epic" ? 3 : 6;
+    if ((playerProfile.level || 1) < requiredLevel) {
+      return { success: false, message: `Driver level ${requiredLevel} required to purchase this ${specPart.rarity} part.` };
+    }
+    if (currency === "CR") {
+      if (playerProfile.credits < specPart.costCredits) {
+        return { success: false, message: `Insufficient CR (${specPart.costCredits.toLocaleString()} CR required).` };
+      }
+      setPlayerProfile(prev => ({ ...prev, credits: prev.credits - specPart.costCredits }));
+    } else {
+      if ((playerProfile.crystalBalance || 0) < specPart.costCrystals) {
+        return { success: false, message: `Insufficient Crystals (${specPart.costCrystals.toLocaleString()} required).` };
+      }
+      setPlayerProfile(prev => ({ ...prev, crystalBalance: Math.max(0, (prev.crystalBalance || 0) - specPart.costCrystals) }));
+    }
+    setUnlockedSpecializedParts(prev => ({ ...prev, [partId]: (prev[partId] || 0) + 1 }));
+    return { success: true, message: `Purchased ${specPart.name}. It is now in your parts inventory and ready to install.` };
+  };
+
   const equipSpecializedPart = (
     vehicleId: string,
     partId: string,
@@ -3654,6 +3680,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       releaseRaceSlot,
       settleRaceResults,
       unlockedSpecializedParts,
+      purchaseSpecializedPart,
       equipSpecializedPart,
       removeSpecializedPart,
       openPartPack,
@@ -3753,6 +3780,7 @@ export function useGame(): GameContextType {
         standings: params.standings
       }),
       unlockedSpecializedParts: {},
+      purchaseSpecializedPart: () => ({ success: false, message: "Context unavailable" }),
       equipSpecializedPart: () => ({ success: false, message: "Context unavailable" }),
       removeSpecializedPart: () => {},
       openPartPack: () => ({ success: false, message: "Context unavailable" }),

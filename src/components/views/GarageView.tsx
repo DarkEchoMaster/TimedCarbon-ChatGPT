@@ -1188,12 +1188,17 @@ export default function GarageView() {
 
             <h1 className="text-xl sm:text-2xl font-black italic text-white uppercase tracking-wider flex items-center gap-2">
               <Wrench className="w-5 h-5 text-purple-400" />
-              <span>3D Tuning Garage</span>
+              <span>Driver Garage</span>
             </h1>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Rotate your car above and scroll through categories, sub-categories, and 3D parts directly below.
+            Your workshop, vehicle setup, and factory hardware in one place. Select a vehicle, review its build, then tune or test it.
           </p>
+          <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-wider">
+            <span className="rounded-full border border-purple-400/25 bg-purple-400/10 px-3 py-1.5 text-purple-200">{myOwnedCars.length} vehicles</span>
+            <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 text-cyan-200">{selectedCar?.totalCPR || 0} CPR · selected build</span>
+            <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1.5 text-amber-200">{playerProfile.credits.toLocaleString()} CR available</span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -1473,6 +1478,8 @@ export default function GarageView() {
                   {compatibleSpecializedParts.map((spec) => {
                     const isEquipped = (selectedCar.specializedPartIds || []).includes(spec.id);
                     const certCount = unlockedSpecializedParts[spec.id] || 0;
+                    const requiredLevel = spec.rarity === "Rare" ? 1 : spec.rarity === "Epic" ? 3 : 6;
+                    const levelLocked = (playerProfile.level || 1) < requiredLevel;
                     const part3dCategory =
                       spec.slot === "chassis_aero"
                         ? "aero"
@@ -1519,6 +1526,9 @@ export default function GarageView() {
                         </div>
 
                         <p className="text-[10px] text-slate-300 line-clamp-2">{spec.description}</p>
+                        <div className={`text-[9px] font-mono uppercase tracking-wider ${levelLocked ? "text-rose-300" : certCount > 0 ? "text-emerald-300" : "text-slate-500"}`}>
+                          {levelLocked ? `LOCKED · DRIVER LEVEL ${requiredLevel} REQUIRED` : certCount > 0 ? `UNLOCKED · ${certCount} IN INVENTORY` : "NOT OWNED · PURCHASE IN SHOWROOM"}
+                        </div>
 
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
                           {isEquipped ? (
@@ -1543,7 +1553,8 @@ export default function GarageView() {
                                     const res = equipSpecializedPart(selectedCar.id, spec.id, "FREE");
                                     showToast(res.message);
                                   }}
-                                  className="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-[10px] font-mono font-black cursor-pointer"
+                                  disabled={levelLocked}
+                                  className="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:bg-white/10 disabled:text-slate-500 text-black text-[10px] font-mono font-black cursor-pointer"
                                 >
                                   CERT ({certCount})
                                 </button>
@@ -1552,17 +1563,11 @@ export default function GarageView() {
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  const res = equipSpecializedPart(selectedCar.id, spec.id, "CR");
-                                  showToast(res.message);
+                                  setActiveTab("workshop");
                                 }}
-                                disabled={playerProfile.credits < spec.costCredits}
-                                className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-mono font-bold flex items-center justify-center gap-1 tabular-nums ${
-                                  playerProfile.credits >= spec.costCredits
-                                    ? "bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 cursor-pointer"
-                                    : "bg-slate-800 text-slate-500 border border-white/5 cursor-not-allowed"
-                                }`}
+                                className="flex-1 py-1 px-2 rounded-lg text-[10px] font-mono font-bold flex items-center justify-center gap-1 tabular-nums bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 cursor-pointer"
                               >
-                                <Coins className="w-3 h-3" /> {spec.costCredits.toLocaleString()}
+                                <Coins className="w-3 h-3" /> BUY IN SHOWROOM · {spec.costCredits.toLocaleString()} CR
                               </button>
 
                             </>

@@ -295,7 +295,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
               <span className="text-cyan-300 font-bold">Race Dispatch</span> · <span className="text-emerald-300">{totalLiveRaces} active</span> · {schedule.length} scheduled today
             </div>
             <h1 className="text-2xl font-black italic text-white uppercase">
-              {viewTab === "schedule" ? "Race Schedule" : selectedTrackId ? TRACKS.find((track) => track.id === selectedTrackId)?.name : "Choose Your Circuit"}
+              {viewTab === "schedule" ? "Today's Events" : selectedTrackId ? "Circuit & Grid Details" : "Circuit Selection"}
             </h1>
             <p className="text-xs text-slate-400 mt-1">Career events move your story forward. Race clean, improve your setup, and earn rewards from performance.</p>
           </div>

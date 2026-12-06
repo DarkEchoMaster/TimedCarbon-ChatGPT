@@ -337,7 +337,6 @@ export function buildChallengeRaceEvent(params: {
       cpr: botCpr,
       topSpeed: botTopSpeed,
       accel: 1.15 + (idx % 4) * 0.03,
-      winChancePct: Math.max(6, 14 - idx),
     };
   });
 

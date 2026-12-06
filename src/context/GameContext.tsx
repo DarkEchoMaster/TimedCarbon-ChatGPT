@@ -219,6 +219,7 @@ export interface FuelMissionResult {
 }
 
 interface GameContextType {
+  claimCareerReward: (rewardId: string, credits: number, xp?: number) => boolean;
   vehicles: Vehicle[];
   playerProfile: PlayerProfile;
   updatePurchasedCurrencyBalances: (balances: { userId: string; credits: number; gems: number }) => void;
@@ -886,6 +887,28 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [activeTab, setActiveTabState] = useState<string>("home");
+  const [claimedCareerRewards, setClaimedCareerRewards] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("timedcarbon_career_claimed_rewards");
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("timedcarbon_career_claimed_rewards", JSON.stringify(claimedCareerRewards));
+    } catch {}
+  }, [claimedCareerRewards]);
+
+  const claimCareerReward = (rewardId: string, credits: number, xp = 0): boolean => {
+    const cleanCredits = Math.max(0, Math.floor(credits));
+    const cleanXp = Math.max(0, Math.floor(xp));
+    if (!rewardId || claimedCareerRewards.includes(rewardId) || (cleanCredits === 0 && cleanXp === 0)) return false;
+    setClaimedCareerRewards(prev => prev.includes(rewardId) ? prev : [...prev, rewardId]);
+    setPlayerProfile(prev => ({ ...prev, credits: prev.credits + cleanCredits, xp: (prev.xp || 0) + cleanXp }));
+    return true;
+  };
   const [previousTab, setPreviousTab] = useState<string>("home");
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [racingPreferences, setRacingPreferences] = useState<RacingPreferences | null>(null);
@@ -3546,6 +3569,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <GameContext.Provider value={{
+      claimCareerReward,
       vehicles,
       playerProfile,
       updatePurchasedCurrencyBalances,
@@ -3635,6 +3659,7 @@ export function useGame(): GameContextType {
   const context = useContext(GameContext);
   if (context === undefined) {
     return {
+      claimCareerReward: () => false,
       vehicles: [],
       playerProfile: INITIAL_PLAYER_PROFILE,
       updatePurchasedCurrencyBalances: () => {},

@@ -627,7 +627,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             });
             const rebalancedBaseCPR = fresh?.baseCPR ?? fallbackEconomy!.baseCPR;
             const rebalancedPerformance = calculateCPR(rebalancedBaseCPR, rebalancedParts);
-            const rebalancedClass = getVehicleClassForCPR(rebalancedPerformance.total);
+            const rebalancedClass = getVehicleClassForCPR(rebalancedBaseCPR);
 
             // Upgrade legacy #892 "Caliber S" coupe into the new "Caliber Striker SRT-10" truck
             if (fresh && v.id === "#892" && (v.model === "Caliber S" || v.model === "Volt S" || v.model === "Ironclad S")) {
@@ -3055,7 +3055,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       tokenId,
       manufacturer,
       model,
-      class: getVehicleClassForCPR(calculated.total),
+      class: getVehicleClassForCPR(baseCPR),
       baseCPR,
       totalCPR: calculated.total,
       stats: {

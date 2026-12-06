@@ -16,7 +16,6 @@ import AuthScreen from "./components/AuthScreen";
 // Code-split dynamic imports for massive speedup of initial page load
 const CollectionView = lazy(() => import("./components/views/CollectionView"));
 const VehicleDetailsView = lazy(() => import("./components/views/VehicleDetailsView"));
-const MarketplaceView = lazy(() => import("./components/views/MarketplaceView"));
 const GarageView = lazy(() => import("./components/views/GarageView"));
 const PartsWorkshopView = lazy(() => import("./components/views/PartsWorkshopView"));
 const StoryView = lazy(() => import("./components/views/StoryView"));
@@ -74,7 +73,7 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
         return <VehicleDetailsView />;
       case "marketplace":
       case "trading":
-        return <MarketplaceView />;
+        return <FactoryShowroomView initialSubTab="packs" />;
       case "garage":
         return <GarageView />;
       case "workshop":

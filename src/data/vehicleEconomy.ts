@@ -49,7 +49,18 @@ export function estimateVehicleTopSpeedMph(
 }
 
 export function getVehicleClassForCPR(cpr: number): VehicleEconomyClass {
-  return cpr >= 800 ? "S" : cpr >= 700 ? "A" : cpr >= 625 ? "B" : "C";
+  // Manufacturer class is assigned from BASE CPR, before installed upgrades.
+  return cpr >= 900 ? "S" : cpr >= 800 ? "A" : cpr >= 700 ? "B" : "C";
+}
+
+export function getVehicleClassRange(vehicleClass: VehicleEconomyClass): string {
+  const ranges: Record<VehicleEconomyClass, string> = {
+    C: "< 700",
+    B: "700–799",
+    A: "800–899",
+    S: "900+"
+  };
+  return ranges[vehicleClass];
 }
 
 export function calculateVehicleEconomyProfile(input: {

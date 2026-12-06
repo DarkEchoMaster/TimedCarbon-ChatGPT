@@ -219,6 +219,7 @@ export interface FuelMissionResult {
 }
 
 interface GameContextType {
+  careerRaceCount: number;
   claimCareerReward: (rewardId: string, credits: number, xp?: number) => boolean;
   vehicles: Vehicle[];
   playerProfile: PlayerProfile;
@@ -887,6 +888,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [activeTab, setActiveTabState] = useState<string>("home");
+  const [careerRaceCount, setCareerRaceCount] = useState<number>(() => {
+    try { return Math.max(0, Number(localStorage.getItem("timedcarbon_career_races")) || 0); } catch { return 0; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("timedcarbon_career_races", String(careerRaceCount)); } catch {}
+  }, [careerRaceCount]);
+
   const [claimedCareerRewards, setClaimedCareerRewards] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem("timedcarbon_career_claimed_rewards");
@@ -1477,6 +1485,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       : 0;
 
     if (!isSpectatorOnly) {
+      if (playerEntry) setCareerRaceCount(prev => prev + 1);
       setPlayerProfile((prev) => ({
         ...prev,
         credits: prev.credits + participantRewardCredits,
@@ -3569,6 +3578,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <GameContext.Provider value={{
+      careerRaceCount,
       claimCareerReward,
       vehicles,
       playerProfile,
@@ -3659,11 +3669,12 @@ export function useGame(): GameContextType {
   const context = useContext(GameContext);
   if (context === undefined) {
     return {
+      careerRaceCount: 0,
       claimCareerReward: () => false,
       vehicles: [],
       playerProfile: INITIAL_PLAYER_PROFILE,
       updatePurchasedCurrencyBalances: () => {},
-      crews: CREWS,
+      crews: [],
       myCrewId: null,
       friends: INITIAL_FRIENDS,
       crewInvites: INITIAL_INVITES,

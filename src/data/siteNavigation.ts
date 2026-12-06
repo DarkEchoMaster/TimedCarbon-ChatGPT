@@ -27,7 +27,8 @@ export const SITE_PAGES: SitePageMeta[] = [
   { id: "competitive", title: "Records & Rankings", shortLabel: "Rankings", description: "Compare lap records, personal bests, and crew standings.", category: "drive", parentTab: "race", relatedTabs: ["race", "crews", "story"] },
   { id: "story", title: "Missions", shortLabel: "Missions", description: "Complete driving and workshop objectives to earn in-game progression rewards.", category: "drive", parentTab: "home", relatedTabs: ["race", "garage", "competitive"] },
   { id: "garage", title: "Vehicle Garage", shortLabel: "Garage", description: "Select a vehicle and customize its performance, appearance, and setup.", category: "garage", parentTab: "home", relatedTabs: ["workshop", "race", "collection"] },
-  { id: "workshop", title: "Mechanic & Inventory", shortLabel: "Mechanic", description: "Manage your owned parts and vehicles separately from the Pack Store, then prepare upgrades.", category: "garage", parentTab: "garage", relatedTabs: ["garage", "collection", "marketplace"] },
+  { id: "workshop", title: "Mechanic Pack Store", shortLabel: "Mechanic", description: "Browse and purchase vehicle packs and performance part packs.", category: "garage", parentTab: "garage", relatedTabs: ["inventory", "garage", "marketplace"] },
+  { id: "inventory", title: "My Inventory", shortLabel: "Inventory", description: "Manage owned parts and vehicles, equip upgrades, and prepare your builds.", category: "garage", parentTab: "workshop", relatedTabs: ["workshop", "garage", "collection"] },
   { id: "collection", title: "Vehicle Collection", shortLabel: "Collection", description: "Browse the vehicle registry and inspect available models.", category: "garage", parentTab: "home", relatedTabs: ["garage", "marketplace", "contracts"] },
   { id: "details", title: "Vehicle Details", shortLabel: "Vehicle Specs", description: "Review vehicle specifications, performance, and ownership details.", category: "garage", parentTab: "collection", relatedTabs: ["garage", "collection", "race"] },
   { id: "contracts", title: "Vehicle Showroom", shortLabel: "Showroom", description: "Explore manufacturer vehicles and available in-game unlocks.", category: "market", parentTab: "home", relatedTabs: ["marketplace", "collection", "garage"] },
@@ -41,7 +42,7 @@ export const SITE_PAGES: SitePageMeta[] = [
 
 export function normalizeTabId(tabId: string): string {
   if (tabId === "track") return "race";
-  if (tabId === "parts" || tabId === "inventory") return "workshop";
+  if (tabId === "parts") return "inventory";
   if (tabId === "trading") return "marketplace";
   return tabId;
 }

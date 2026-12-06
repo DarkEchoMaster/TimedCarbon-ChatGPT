@@ -717,7 +717,6 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
           </div>
           </>
           )}
-}
 
         </div>
       </div>

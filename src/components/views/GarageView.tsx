@@ -1552,17 +1552,11 @@ export default function GarageView() {
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  const res = equipSpecializedPart(selectedCar.id, spec.id, "CR");
-                                  showToast(res.message);
+                                  setActiveTab("workshop");
                                 }}
-                                disabled={playerProfile.credits < spec.costCredits}
-                                className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-mono font-bold flex items-center justify-center gap-1 tabular-nums ${
-                                  playerProfile.credits >= spec.costCredits
-                                    ? "bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 cursor-pointer"
-                                    : "bg-slate-800 text-slate-500 border border-white/5 cursor-not-allowed"
-                                }`}
+                                className="flex-1 py-1 px-2 rounded-lg text-[10px] font-mono font-bold flex items-center justify-center gap-1 tabular-nums bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 cursor-pointer"
                               >
-                                <Coins className="w-3 h-3" /> {spec.costCredits.toLocaleString()}
+                                <Coins className="w-3 h-3" /> BUY IN SHOWROOM · {spec.costCredits.toLocaleString()} CR
                               </button>
 
                             </>

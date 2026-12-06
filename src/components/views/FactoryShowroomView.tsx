@@ -648,10 +648,10 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <h1 className="text-2xl font-black italic text-white uppercase tracking-wider">
-            Vehicle & Parts Showroom
+            {initialSubTab === "packs" ? "Pack Store" : "Vehicle & Parts Showroom"}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Choose your next vehicle, source performance parts, then visit the mechanic to build a race-ready setup.
+            {initialSubTab === "packs" ? "Purchase car packs and performance part packs. Your rewards are delivered to your inventory." : "Choose your next vehicle, source performance parts, then visit the mechanic to build a race-ready setup."}
           </p>
         </div>
 
@@ -660,6 +660,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
             <span className="text-amber-300 font-bold">{playerProfile.credits.toLocaleString()} CR AVAILABLE</span>
           </div>
 
+          {initialSubTab !== "packs" && (
           <div className="md:hidden">
             <MobileTabDropdown
               id="mobile-store-mode-select"
@@ -700,10 +701,12 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
               <Package className="w-4 h-4" />
               <span>All Packs</span>
             </button>
-          </div>
+          </div>          )}
+
         </div>
       </div>
 
+      {initialSubTab !== "packs" && (
       <section className="grid md:grid-cols-[1.25fr_1fr] gap-3">
         <div className="rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-950/35 to-slate-950 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -717,6 +720,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
           <button type="button" onClick={() => setActiveTab("marketplace")} className="shrink-0 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2.5 text-xs font-bold uppercase text-cyan-200 hover:bg-cyan-400/20">Browse Parts</button>
         </div>
       </section>
+      )}
 
       {/* Quick Packs Storefront Mode */}
       {storeMode === "packs" ? (

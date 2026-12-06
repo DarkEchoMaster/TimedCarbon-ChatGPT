@@ -658,6 +658,11 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
           <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
             <span className="text-amber-300 font-bold">{playerProfile.credits.toLocaleString()} CR AVAILABLE</span>
+            {initialSubTab === "packs" && (
+              <button type="button" onClick={() => setActiveTab("inventory")} className="rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-cyan-200 hover:bg-cyan-400/20">
+                My Inventory
+              </button>
+            )}
           </div>
 
           {initialSubTab !== "packs" && (

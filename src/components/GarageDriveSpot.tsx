@@ -271,10 +271,11 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
     // Lighting & IBL
     // Skip the expensive studio environment bake in test modes; direct lighting is enough
     // for readable vehicle silhouettes and dyno rollers while keeping GPU setup responsive.
+    let envRT: THREE.WebGLRenderTarget | null = null;
     if (!isPerformanceTest) {
       const pmremGenerator = new THREE.PMREMGenerator(renderer);
       const roomEnv = new RoomEnvironment();
-      const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+      envRT = pmremGenerator.fromScene(roomEnv, 0.04);
       scene.environment = envRT.texture;
       roomEnv.dispose();
       pmremGenerator.dispose();
@@ -965,7 +966,7 @@ export default function GarageDriveSpot({ car, initialMode }: GarageDriveSpotPro
           }
         }
       });
-      envRT.dispose();
+      envRT?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

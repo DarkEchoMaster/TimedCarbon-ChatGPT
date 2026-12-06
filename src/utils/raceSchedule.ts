@@ -202,30 +202,15 @@ const PRO_PILOTS: ProPilotTemplate[] = [
   }
 ];
 
-function computeRosterWithPerformance(
-  rawItems: Array<Omit<RaceRacerLineupItem, "winChancePct">>
-): RaceRacerLineupItem[] {
-  const weights = rawItems.map((item) => {
-    const score = (item.cpr - 650) * 0.018 + (item.accel - 1.15) * 4.5;
-    return Math.exp(Math.max(-1.6, Math.min(1.6, score * 0.12)));
-  });
-  const totalWeight = weights.reduce((acc, w) => acc + w, 0) || 1;
-
-  return rawItems.map((item, idx) => {
-    const rawShare = weights[idx] / totalWeight;
-    const pct = Math.max(6, Math.min(22, Math.round(rawShare * 100)));
-    return {
-      ...item,
-      winChancePct: pct,
-    };
-  });
+function computeRosterWithPerformance(rawItems: RaceRacerLineupItem[]): RaceRacerLineupItem[] {
+  return rawItems;
 }
 
 function mintedVehicleToLineupItem(
   v: Vehicle,
   seed: number,
   playerUsername: string
-): Omit<RaceRacerLineupItem, "winChancePct"> {
+): RaceRacerLineupItem {
   const isPlayerOwned = v.owner === "Player";
   const cpr = Math.max(500, Math.min(1000, v.totalCPR || v.baseCPR || 750));
   const topSpeed = v.topSpeed || Math.round(146 + ((cpr - 450) / 550) * 86);
@@ -624,7 +609,7 @@ export function buildBalancedRoster(
 
 /**
  * Ensures the player vehicle takes priority over a Bot slot on the race grid
- * without removing any racer that the player placed an active bet on.
+ * while preserving the full scheduled grid.
  */
 export function injectPlayerIntoRoster(
   roster: RaceRacerLineupItem[],
@@ -703,7 +688,6 @@ export function injectPlayerIntoRoster(
     cpr: pCpr,
     topSpeed: Math.round(136 + ((clampedP - 450) / 550) * 94),
     accel: 1.2,
-    winChancePct: 12,
   };
 
   updated[replaceIdx] = playerItem;
@@ -746,7 +730,6 @@ export function releasePlayerFromRoster(
     cpr,
     topSpeed: Math.round(146 + ((cpr - 450) / 550) * 84),
     accel: pilot.accel,
-    winChancePct: 10,
   };
   return computeRosterWithPerformance(updated);
 }

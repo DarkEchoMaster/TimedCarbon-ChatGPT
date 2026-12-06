@@ -1401,16 +1401,20 @@ export default function GrandPrix3DSimulator({
               {/* Top center scheduled start hold OR gantry light countdown banner */}
               <div className="flex flex-col items-center gap-2 pt-12 sm:pt-2">
                 {isScheduledWait ? (
-                  <div className="pointer-events-auto bg-slate-950/92 border border-amber-400/50 rounded-2xl px-6 py-4 text-center shadow-2xl max-w-md space-y-1.5">
-                    <div className="text-[10px] font-mono font-black uppercase tracking-widest text-amber-300">
-                      STARTING GRID PADDOCK · SCHEDULED START {liveRaceEvent?.scheduledTimeLabel || raceEvent?.scheduledTimeLabel || ""}
+                  <div className="pointer-events-auto relative overflow-hidden bg-[#080b13]/95 border border-cyan-400/35 rounded-2xl px-5 sm:px-7 py-5 text-center shadow-[0_18px_70px_rgba(0,0,0,.65)] max-w-lg w-full space-y-3 backdrop-blur-md">
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent" />
+                    <div className="flex items-center justify-center gap-2 text-[10px] font-mono font-black uppercase tracking-[.24em] text-cyan-300">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> GRID CONTROL · {liveRaceEvent?.scheduledTimeLabel || raceEvent?.scheduledTimeLabel || "NEXT HEAT"}
                     </div>
-                    <div className="text-3xl sm:text-4xl font-black italic font-mono tracking-wider text-white tabular-nums">
-                      T-MINUS {preRaceStage.countdownText}
+                    <div className="text-[9px] font-mono tracking-[.3em] text-slate-500 uppercase">Race start sequence</div>
+                    <div className="text-4xl sm:text-5xl font-black italic font-mono tracking-wider text-white tabular-nums">{preRaceStage.countdownText}</div>
+                    <div className="h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 animate-pulse" style={{ width: "68%" }} /></div>
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-lg bg-white/5 border border-white/10 px-2 py-2"><div className="text-sm font-black text-white">{rosterRef.current.length}</div><div className="text-[8px] font-mono tracking-wider text-slate-500">DRIVERS</div></div>
+                      <div className="rounded-lg bg-white/5 border border-white/10 px-2 py-2"><div className="text-sm font-black text-emerald-300">READY</div><div className="text-[8px] font-mono tracking-wider text-slate-500">GRID STATUS</div></div>
+                      <div className="rounded-lg bg-white/5 border border-white/10 px-2 py-2"><div className="text-sm font-black text-cyan-300">AUTO</div><div className="text-[8px] font-mono tracking-wider text-slate-500">START LIGHTS</div></div>
                     </div>
-                    <p className="text-xs font-mono text-slate-300">
-                      All 10 cars are staged on the starting grid. Lights trigger automatically at start time.
-                    </p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">Your grid is staged. The starting lights will trigger automatically when the scheduled heat begins.</p>
                     {onReturnToLobby && (
                       <div className="pt-1">
                         <button

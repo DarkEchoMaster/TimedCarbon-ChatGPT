@@ -704,7 +704,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return initialList;
   });
 
-  const [playerProfile, setPlayerProfile] = useState<PlayerProfile>(() => {
+  const [playerProfile, setPlayerProfileState] = useState<PlayerProfile>(() => {
     try {
       const saved = localStorage.getItem("genesis_player_profile");
       if (saved) {
@@ -745,6 +745,21 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
     return INITIAL_PLAYER_PROFILE;
   });
+
+  // XP is cumulative. Derive level and the next cumulative XP threshold on every profile update.
+  const setPlayerProfile: typeof setPlayerProfileState = (update) => {
+    setPlayerProfileState((previous) => {
+      const next = typeof update === "function" ? update(previous) : update;
+      const xp = Math.max(0, Math.floor(Number(next.xp) || 0));
+      let level = 1;
+      let threshold = 1000;
+      while (level < 100 && xp >= threshold) {
+        level += 1;
+        threshold += 1000 + (level - 1) * 500;
+      }
+      return { ...next, xp, level, nextLevelXp: threshold };
+    });
+  };
  
   const updatePurchasedCurrencyBalances = (balances: { userId: string; credits: number; gems: number }) => {
     if (!balances.userId) return;
@@ -1513,19 +1528,25 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       ? Math.max(120, 650 - (participantRank - 1) * 55)
       : 0;
 
-    if (!isSpectatorOnly) {
-      if (playerEntry) {
+    if (!isSpectatorOnly && playerEntry) {
+      const alreadyRecorded = playerProfile.processedRaceIds?.includes(raceId) || false;
+      if (!alreadyRecorded) {
         setCareerRaceCount(prev => prev + 1);
         setCareerBestFinish(prev => prev === null ? playerEntry.rank : Math.min(prev, playerEntry.rank));
+        setPlayerProfile((prev) => ({
+          ...prev,
+          racesCompleted: (prev.racesCompleted || 0) + 1,
+          raceWins: (prev.raceWins || 0) + (playerEntry.rank === 1 ? 1 : 0),
+          podiumFinishes: (prev.podiumFinishes || 0) + (playerEntry.rank <= 3 ? 1 : 0),
+          bestRaceFinish: prev.bestRaceFinish ? Math.min(prev.bestRaceFinish, playerEntry.rank) : playerEntry.rank,
+          processedRaceIds: [...(prev.processedRaceIds || []).slice(-499), raceId],
+          credits: prev.credits + participantRewardCredits,
+          fuel: (prev.fuel || 0) + participantRewardFuel,
+          xp: (prev.xp || 0) + participantRewardXp
+        }));
+        recordDailyMissionProgress("race_completed");
+        recordDailyMissionProgress("top_speed", playerEntry.speedMph);
       }
-      setPlayerProfile((prev) => ({
-        ...prev,
-        credits: prev.credits + participantRewardCredits,
-        fuel: (prev.fuel || 0) + participantRewardFuel,
-        xp: (prev.xp || 0) + participantRewardXp
-      }));
-      recordDailyMissionProgress("race_completed");
-      if (playerEntry) recordDailyMissionProgress("top_speed", playerEntry.speedMph);
     }
 
     let challengeTitle: string | undefined;

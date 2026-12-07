@@ -1495,7 +1495,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     challengeId?: string;
   }): RaceSettlementSummary => {
     const { raceId, trackName, standings, isSpectatorOnly, challengeId } = params;
-    const creditsByRank = [1500, 1100, 850, 650, 500, 400, 300, 250, 200, 150];
+    const creditsByRank = [9000, 7500, 6500, 5500, 4500, 3800, 3200, 2600, 2000, 1500];
     const fuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
     const standingsWithRewards = standings.map((entry) => ({
       ...entry,
@@ -1813,10 +1813,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     // Upgrades cost Credits (CR) depending on level
     const costMap: Record<string, number> = {
       "Stock": 0,
-      "Street": 1200,
-      "Sport": 2800,
-      "Race": 5500,
-      "Exotic": 12000
+      "Street": 18000,
+      "Sport": 55000,
+      "Race": 140000,
+      "Exotic": 320000
     };
     const cost = costMap[level] || 0;
 

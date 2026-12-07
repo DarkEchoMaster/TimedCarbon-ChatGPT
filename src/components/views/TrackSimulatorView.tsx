@@ -332,7 +332,7 @@ export default function TrackSimulatorView() {
         setRaceAttemptKey((k) => k + 1);
         setIsRaceActive(true);
         const trackId = racingPreferences.trackId || "neo-shinjuku";
-        const trackName = trackId.replace(/-/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()) + " Circuit";
+        const trackName = trackId.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) + " Circuit";
         fetch("/api/races", {
           method: "POST",
           credentials: "same-origin",
@@ -427,7 +427,7 @@ export default function TrackSimulatorView() {
     setRaceServerError(null);
     try {
       const trackId = config.trackId || "neo-shinjuku";
-      const trackName = trackId.replace(/-/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()) + " Circuit";
+      const trackName = trackId.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) + " Circuit";
       const response = await fetch("/api/races", {
         method: "POST",
         credentials: "same-origin",

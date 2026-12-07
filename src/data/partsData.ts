@@ -1433,7 +1433,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Rare",
     specializedDropChancePct: 28,
     priceCrystals: 25,
-    priceCr: 2800,
+    priceCr: 140000,
     accentColor: "#38bdf8",
     odds: [
       { rarity: "Standard", chancePct: 45 },
@@ -1452,7 +1452,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Epic",
     specializedDropChancePct: 75,
     priceCrystals: 65,
-    priceCr: 6800,
+    priceCr: 340000,
     accentColor: "#a855f7",
     odds: [
       { rarity: "Rare", chancePct: 35 },
@@ -1471,7 +1471,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Legendary",
     specializedDropChancePct: 100,
     priceCrystals: 135,
-    priceCr: 13500,
+    priceCr: 675000,
     accentColor: "#f59e0b",
     odds: [
       { rarity: "Epic", chancePct: 40 },
@@ -1489,7 +1489,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Legendary",
     specializedDropChancePct: 100,
     priceCrystals: 185,
-    priceCr: 18500,
+    priceCr: 925000,
     accentColor: "#a855f7",
     odds: [
       { rarity: "Epic", chancePct: 35 },
@@ -1510,7 +1510,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 25,
     featuredManufacturers: ["Kaze", "Hoshino", "Kranz", "Tetsuo", "Caliber", "Hellion", "Kestrel"],
     priceCrystals: 115,
-    priceCr: 12000,
+    priceCr: 600000,
     accentColor: "#06b6d4",
     odds: [
       { rarity: "Standard", chancePct: 30 },
@@ -1529,7 +1529,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 65,
     featuredManufacturers: ["Verona", "Hoshino", "Kranz", "Vettori", "Kyber", "Echelon"],
     priceCrystals: 225,
-    priceCr: 22500,
+    priceCr: 1125000,
     accentColor: "#ec4899",
     odds: [
       { rarity: "Rare", chancePct: 15 },
@@ -1548,7 +1548,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 100,
     featuredManufacturers: ["Verona", "Hoshino", "Kranz", "Kestrel", "Kyber"],
     priceCrystals: 380,
-    priceCr: 36000,
+    priceCr: 1800000,
     accentColor: "#f59e0b",
     odds: [
       { rarity: "Epic", chancePct: 25 },
@@ -1566,7 +1566,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 100,
     featuredManufacturers: ["Kestrel", "Mercer", "Tetsuo", "Vettori", "Caliber", "Kyber", "Bruckner", "Echelon", "Acheron", "Hellion", "Bramwell", "Celeris", "Kaze", "Kranz", "Verona", "Hoshino"],
     priceCrystals: 450,
-    priceCr: 45000,
+    priceCr: 2250000,
     accentColor: "#06b6d4",
     odds: [
       { rarity: "Epic", chancePct: 35 },

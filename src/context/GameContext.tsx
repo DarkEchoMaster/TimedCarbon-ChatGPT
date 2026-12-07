@@ -366,6 +366,7 @@ interface GameContextType {
     standings: RaceResultEntry[];
     isSpectatorOnly: boolean;
     challengeId?: string;
+    careerMode?: boolean;
   }) => RaceSettlementSummary;
   unlockedSpecializedParts: Record<string, number>;
   purchaseSpecializedPart: (partId: string, currency: "CR" | "CRYSTALS") => { success: boolean; message: string };
@@ -1509,6 +1510,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     standings: RaceResultEntry[];
     isSpectatorOnly: boolean;
     challengeId?: string;
+    careerMode?: boolean;
   }): RaceSettlementSummary => {
     const { raceId, trackName, standings, isSpectatorOnly, challengeId, careerMode = false } = params;
     const creditsByRank = [2400, 2100, 1900, 1700, 1500, 1300, 1100, 950, 800, 650];

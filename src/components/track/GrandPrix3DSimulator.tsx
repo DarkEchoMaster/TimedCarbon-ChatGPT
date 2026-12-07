@@ -64,6 +64,7 @@ export interface GrandPrix3DSimulatorProps {
   raceEvent?: TrackRaceEvent;
   spectateMode?: boolean;
   challengeId?: string;
+  resumeElapsedSeconds?: number;
   onTelemetryUpdate?: (snapshot: TelemetrySnapshot) => void;
 }
 
@@ -77,6 +78,7 @@ export default function GrandPrix3DSimulator({
   raceEvent,
   spectateMode = false,
   challengeId,
+  resumeElapsedSeconds = 0,
   onTelemetryUpdate
 }: GrandPrix3DSimulatorProps) {
   const { vehicles, selectedVehicleId, settleRaceResults, playerProfile, dailyRaceSchedule } = useGame();
@@ -559,7 +561,7 @@ export default function GrandPrix3DSimulator({
     setSettlementSummary(null);
     setIsPaused(false);
     simStateRef.current.isPaused = false;
-    simStateRef.current.elapsedTime = raceEvent?.status === "live" ? (raceEvent.elapsedSeconds || 24) : 0;
+    simStateRef.current.elapsedTime = resumeElapsedSeconds > 0 ? 0 : raceEvent?.status === "live" ? (raceEvent.elapsedSeconds || 24) : 0;
 
     // Pre-build shared P1..P10 3D Place Marker SpriteMaterials (zero per-frame allocations)
     const spriteDisposables: Array<THREE.Texture | THREE.Material | THREE.BufferGeometry> = [];
@@ -681,7 +683,7 @@ export default function GrandPrix3DSimulator({
       const baseMph = 148 + ((clampedCpr - 450) / 550) * 68;
       const raceForm = 0.935 + Math.random() * 0.135;
       const initialPace = 0.97 + Math.random() * 0.06;
-      const initialSpeedMph = isJoiningLive ? baseMph * raceForm * initialPace : scheduledWaitActive ? 0 : 28;
+      const initialSpeedMph = (isJoiningLive || resumeElapsedSeconds > 0) ? baseMph * raceForm * initialPace : scheduledWaitActive ? 0 : 28;
 
       // Normalized progress & world placement on starting grid
       const mod = startDist % trackLength;
@@ -739,6 +741,32 @@ export default function GrandPrix3DSimulator({
 
     simStateRef.current.cars = carsList;
 
+    // Rebuild the field from the start line to the server-saved elapsed time when a player returns.
+    if (resumeElapsedSeconds > 0 && !isReplayMode) {
+      const resumeStep = 0.25;
+      let elapsed = 0;
+      while (elapsed < Math.min(64, resumeElapsedSeconds)) {
+        const dt = Math.min(resumeStep, Math.min(64, resumeElapsedSeconds) - elapsed);
+        elapsed += dt;
+        simStateRef.current.elapsedTime = elapsed;
+        stepRaceFieldPhysics3D(
+          carsList,
+          { curve, trackLengthMeters: trackLength, trackWidth: activeTrackConfig.width, barrierOffset, totalLaps, carHalfWidth: 1.28 },
+          dt,
+          elapsed,
+          () => {},
+          (car, _idx, worldPos) => {
+            car.group.position.copy(worldPos);
+            car.group.rotation.set(0, car.headingYaw, car.rollAngle);
+            if (car.group.frontLeftWheel) car.group.frontLeftWheel.rotation.x = car.wheelRotation;
+            if (car.group.frontRightWheel) car.group.frontRightWheel.rotation.x = car.wheelRotation;
+            if (car.group.rearLeftWheel) car.group.rearLeftWheel.rotation.x = car.wheelRotation;
+            if (car.group.rearRightWheel) car.group.rearRightWheel.rotation.x = car.wheelRotation;
+          }
+        );
+      }
+    }
+
     // Focus camera on the player's car, or a player-owned car when spectating.
     const playerIdx = roster.findIndex((r) => r.isPlayer);
     const ownedIdx = roster.findIndex((r) => r.isPlayerOwned);
@@ -750,7 +778,7 @@ export default function GrandPrix3DSimulator({
     simStateRef.current.focusedIndex = defaultFocus;
 
     // Build Pre-Race Grid Showcase Order (cycle between cars on grid -> finish on defaultFocus)
-    const runPreRaceIntro = !simStateRef.current.isReplay && !isJoiningLive;
+    const runPreRaceIntro = !simStateRef.current.isReplay && !isJoiningLive && resumeElapsedSeconds <= 0;
     const tourOrderRaw = [0, 1, 2, 3, defaultFocus];
     const tourIndices = Array.from(new Set(tourOrderRaw.filter((i) => i >= 0 && i < carsList.length)));
     if (tourIndices.length === 0) tourIndices.push(0);
@@ -1370,7 +1398,7 @@ export default function GrandPrix3DSimulator({
       race3DAudio.stop();
     };
 
-  }, [selectedTrackId, playerCar, raceEvent?.id, spectateMode, raceRunNonce]);
+  }, [selectedTrackId, playerCar, raceEvent?.id, spectateMode, raceRunNonce, resumeElapsedSeconds]);
 
   // Telemetry values for Cockpit HUD (Main Player if racing, otherwise Focused Driver)
   const focusedRosterId = rosterRef.current[focusedCarIndex]?.id;

@@ -67,7 +67,7 @@ const CAMPAIGN = [
 ] as const;
 
 export default function RaceSelectionLobby({ currentVehicle, onStartRace, initialTrackId }: RaceSelectionLobbyProps) {
-  const { playerProfile, setActiveTab, careerRaceCount, careerBestFinish } = useGame();
+  const { playerProfile, careerRaceCount, careerBestFinish } = useGame();
   const [viewTab, setViewTab] = useState<"campaign" | "multiplayer">("campaign");
   const [weather, setWeather] = useState<"night" | "rain" | "fog">("night");
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(initialTrackId || null);

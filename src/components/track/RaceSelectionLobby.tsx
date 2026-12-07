@@ -169,18 +169,11 @@ const CAMPAIGN = [
   }
 ] as const;
 
-const formatCountdown = (totalSeconds: number): string => {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-};
-
 export default function RaceSelectionLobby({ currentVehicle, onStartRace }: RaceSelectionLobbyProps) {
   const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab, careerRaceCount } = useGame();
   const [viewTab, setViewTab] = useState<"campaign" | "multiplayer">("campaign");
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | "live" | "upcoming" | "claimed">("all");
+  const [filter, setFilter] = useState<"all" | "live" | "open" | "claimed">("all");
   const [expandedRaceId, setExpandedRaceId] = useState<string | null>(null);
   const [slotNotice, setSlotNotice] = useState<string | null>(null);
   const [weather, setWeather] = useState<"night" | "rain" | "fog">("night");
@@ -201,7 +194,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
     .filter((race) => race.trackId === selectedTrackId)
     .filter((race) => {
       if (filter === "live") return race.status === "live";
-      if (filter === "upcoming") return race.status === "upcoming";
+      if (filter === "open") return race.status === "upcoming";
       if (filter === "claimed") return race.roster.some((racer) => racer.isPlayer);
       return true;
     })
@@ -264,9 +257,9 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-16 h-16 rounded-xl bg-slate-950 border border-white/10 flex flex-col items-center justify-center shrink-0">
               <Clock className={`w-5 h-5 ${isLive ? "text-emerald-400" : "text-amber-300"}`} />
-              <span className="text-[10px] font-mono font-bold text-white mt-1">{race.scheduledTimeLabel || "Now"}</span>
+              <span className="text-[10px] font-mono font-bold text-white mt-1">{isLive ? "LIVE" : "OPEN"}</span>
               <span className={`text-[9px] font-mono ${isLive ? "text-emerald-300" : "text-slate-400"}`}>
-                {isLive ? `LAP ${race.currentLap}/${race.totalLaps}` : formatCountdown(race.startsInSeconds)}
+                {isLive ? `LAP ${race.currentLap}/${race.totalLaps}` : "GRID READY"}
               </span>
             </div>
             <div className="min-w-0">
@@ -300,7 +293,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
               </button>
             ) : (
               <button type="button" onClick={() => startRace(race, false)} className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-black uppercase">
-                <Play className="w-3.5 h-3.5 inline mr-1" />{race.startsInSeconds > 5 ? "Stage & Race" : "Race Now"}
+                <Play className="w-3.5 h-3.5 inline mr-1" />Race Now
               </button>
             )}
           </div>
@@ -449,7 +442,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
               </div>
               <div className="p-4 grid grid-cols-3 gap-2 text-center">
                 <div><div className="text-lg font-black text-emerald-300">{liveCount}</div><div className="text-[10px] text-slate-500 uppercase">Live</div></div>
-                <div><div className="text-lg font-black text-amber-300">{upcomingCount}</div><div className="text-[10px] text-slate-500 uppercase">Upcoming</div></div>
+                <div><div className="text-lg font-black text-amber-300">{upcomingCount}</div><div className="text-[10px] text-slate-500 uppercase">Open</div></div>
                 <div><div className="text-lg font-black text-cyan-300">{playerClaimedCount}</div><div className="text-[10px] text-slate-500 uppercase">Your grids</div></div>
               </div>
             </button>
@@ -462,7 +455,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
           <button type="button" onClick={() => setSelectedTrackId(null)} className="text-xs font-bold text-cyan-300 hover:text-white"><ChevronLeft className="w-4 h-4 inline" /> All tracks</button>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-1.5">
-              {(["all", "live", "upcoming", "claimed"] as const).map((value) => <button key={value} type="button" onClick={() => setFilter(value)} className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase ${filter === value ? "bg-cyan-500 text-black" : "bg-white/5 text-slate-400"}`}>{value === "claimed" ? "My grids" : value}</button>)}
+              {(["all", "live", "open", "claimed"] as const).map((value) => <button key={value} type="button" onClick={() => setFilter(value)} className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase ${filter === value ? "bg-cyan-500 text-black" : "bg-white/5 text-slate-400"}`}>{value === "claimed" ? "My grids" : value === "open" ? "Open grids" : value}</button>)}
             </div>
             <span className="text-xs text-slate-500">{visibleRaces.length} heats</span>
           </div>

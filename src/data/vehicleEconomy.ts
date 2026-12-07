@@ -100,7 +100,7 @@ export function calculateVehicleEconomyProfile(input: {
   const rarity = input.rarity || "Rare";
   // Long-form career economy: entry builds remain attainable, while elite flagships
   // sit in the multi-million-credit range and represent months of earned progression.
-  const economyIndex = Math.pow(performanceScore, 6);
+  const economyIndex = Math.pow(clamp((performanceScore - 0.25) / 0.35, 0, 1), 2.5);
   const priceCr = roundTo((25000 + economyIndex * 11000000) * rarityMultiplier[rarity], 5000);
   const priceCrystals = roundTo(priceCr / 100, 5);
 

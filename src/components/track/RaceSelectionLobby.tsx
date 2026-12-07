@@ -114,7 +114,7 @@ const TRACKS: TrackOption[] = [
     record: "17.92s (01 Nova)",
     difficulty: "Expert",
     imageUrl: aetherisCityImg
-  }
+  },
   {
     id: "harborline", mode: "3d-grandprix", name: "Harborline Sprint", location: "Coastal Port · Container District",
     length: "3,900 m", widthLanes: "24m · 4 Lanes", laps: "3 Laps", targetSpeed: "218 MPH", record: "1:19.420 (01 Nova)",
@@ -154,7 +154,7 @@ const CAMPAIGN = [
   { id:"borealis", title:"Borealis Invitational", trackId:"borealis", rival:"Aetheris Syndicate", subtitle:"Alpine elite invitational", story:"The Borealis Ridge Invitational is reserved for proven drivers. The Syndicate begins recruiting your rivals and tries to shut down independent entries.", objective:"Complete 95 career races and finish on the podium.", unlockAt:95, requiredPosition:3, image:"/tracks/borealis.svg", reward:"220,000 CR + career XP" },
   { id:"aetheris", title:"Aetheris Grand Prix", trackId:"aetheris-gp", rival:"Adrian Cross", subtitle:"International championship", story:"Adrian Cross enters the Aetheris Grand Prix with a factory-backed team. Your results have earned a place on the grid, but only a top-two finish keeps the championship alive.", objective:"Complete 125 career races and finish 2nd or better.", unlockAt:125, requiredPosition:2, image:"/tracks/aetheris.svg", reward:"325,000 CR + career XP" },
   { id:"last-grid", title:"The Last Grid", trackId:"foundry-night", rival:"Adrian Cross", subtitle:"Legacy championship finale", story:"The final chapter returns to the industrial heart of the city. Cross puts his best car on the line. Win the final race and decide who defines the next era of Timed Carbon.", objective:"Complete 160 career races and win 1st place.", unlockAt:160, requiredPosition:1, image:"/tracks/foundry.svg", reward:"500,000 CR + career XP" }
-] as const;;
+] as const;
 
 export default function RaceSelectionLobby({ currentVehicle, onStartRace }: RaceSelectionLobbyProps) {
   const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab, careerRaceCount, careerBestFinish } = useGame();

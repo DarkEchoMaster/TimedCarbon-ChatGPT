@@ -192,26 +192,14 @@ function AuthGate() {
 
   const activateUser = (user: AuthUser) => {
     const activeUserId = localStorage.getItem("timedcarbon_active_user_id");
-    if (activeUserId !== user.id) {
-      Object.keys(localStorage).filter(key => key.startsWith("genesis_")).forEach(key => localStorage.removeItem(key));
-      localStorage.setItem("genesis_player_profile", JSON.stringify({
-        username: user.username,
-        email: user.email,
-        level: 1,
-        xp: 0,
-        nextLevelXp: 1000,
-        avatarUrl: "/avatars/01_nova.jpg",
-        credits: 0,
-        fuel: 0,
-        crystalBalance: 0,
-        reputation: "ROOKIE",
-        achievementsCount: 0,
-        marketplaceReputation: 0,
-        walletConnected: false,
-        walletType: "None"
-      }));
-      localStorage.setItem("timedcarbon_active_user_id", user.id);
+    if (activeUserId && activeUserId !== user.id) {
+      // A previous account's browser cache must never be loaded into this account.
+      // Its progress is stored remotely under that account's authenticated user ID.
+      Object.keys(localStorage)
+        .filter(key => key.startsWith("genesis_") || key.startsWith("timedcarbon_career_"))
+        .forEach(key => localStorage.removeItem(key));
     }
+    localStorage.setItem("timedcarbon_active_user_id", user.id);
     setAuthUser(user);
   };
 

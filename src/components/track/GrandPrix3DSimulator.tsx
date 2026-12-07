@@ -1398,7 +1398,7 @@ export default function GrandPrix3DSimulator({
       race3DAudio.stop();
     };
 
-  }, [selectedTrackId, playerCar, raceEvent?.id, spectateMode, raceRunNonce, resumeElapsedSeconds]);
+  }, [selectedTrackId, playerCar, raceEvent?.id, spectateMode, raceRunNonce]);
 
   // Telemetry values for Cockpit HUD (Main Player if racing, otherwise Focused Driver)
   const focusedRosterId = rosterRef.current[focusedCarIndex]?.id;

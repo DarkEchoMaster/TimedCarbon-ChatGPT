@@ -102,7 +102,7 @@ export function calculateVehicleEconomyProfile(input: {
   // The curved scale makes entry cars attainable while reserving multi-million
   // prices for the very highest-performance factory flagships.
   const economyIndex = Math.pow(clamp((performanceScore - 0.25) / 0.5, 0, 1), 2);
-  const priceCr = roundTo((7500 + economyIndex * 2580000) * rarityMultiplier[rarity], 5000);
+  const priceCr = roundTo((7500 + economyIndex * 2575000) * rarityMultiplier[rarity], 5000);
   const priceCrystals = roundTo(priceCr / 100, 5);
 
   return { baseCPR, vehicleClass, priceCr, priceCrystals, performanceScore };

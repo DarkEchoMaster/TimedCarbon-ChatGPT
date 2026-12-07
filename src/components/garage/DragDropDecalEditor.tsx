@@ -695,6 +695,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
             <div>
               <span className="font-bold text-slate-200">{zoneMeta.label}</span>
               <span className="ml-1.5 text-slate-400">({zoneMeta.hint})</span>
+              {(activeZone === "left_side" || activeZone === "right_side") && <span className="block mt-1 text-[9px] font-mono uppercase tracking-wider text-cyan-300">Front / hood ← · → Rear / quarter</span>}
             </div>
             <div className="flex items-center gap-2">
               {draggingId && (

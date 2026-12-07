@@ -1371,7 +1371,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     costCrystals: 52,
     hardwareTag: "MERCER 9K FLAT-SIX",
     description: "Individual billet throttle trumpets with equal-length Inconel headers for instant analog throttle response."
-  }
+  },
   // Expanded manufacturer Works hardware for the additional factory models.
   {
     id: "spec-exp-kestrel-kestrel-vortex-ceramic-hybrid-turbo-kit",

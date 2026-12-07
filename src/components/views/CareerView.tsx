@@ -1,123 +1,39 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useGame } from "../../context/GameContext";
-import { CalendarDays, Trophy, Flag, Coins, Lock, CheckCircle2, ChevronRight, Gauge, Wrench, CarFront, Crown, Gift } from "lucide-react";
+import { Trophy, Flag, Lock, CheckCircle2, ChevronRight, Wrench, CarFront, Gift, MapPin } from "lucide-react";
 
 const CHAPTERS = [
-  { title: "First Gear", days: "01–07", unlockDay: 1, level: 1, reward: 1200, races: 1, rival: "Mara Voss", story: "You arrive in Neo-Shinjuku with an empty garage and no reputation. Mechanic Mara Voss offers a small welcome contract and points you toward the local driving circuit.", objective: "Complete your first race and establish your driver profile." },
-  { title: "Street Reputation", days: "08–14", unlockDay: 8, level: 2, reward: 1600, races: 3, rival: "Kai Mercer", story: "Your first results get noticed. Kai Mercer, a local street-racing regular, challenges your place in the scene. Prove you can finish what you start.", objective: "Reach driver level 2 and complete three races." },
-  { title: "New Territory", days: "15–21", unlockDay: 15, level: 3, reward: 2000, races: 5, rival: "The Eastline Crew", story: "The Eastline Crew controls the industrial district circuits. New routes open, but earning access means putting together a consistent run of results.", objective: "Reach driver level 3 and complete five races." },
-  { title: "Rookie Championship", days: "22–28", unlockDay: 22, level: 4, reward: 3000, races: 8, rival: "Kai Mercer", story: "The rookie championship brings the city's rising drivers together. Kai returns with a faster build and something to prove.", objective: "Reach driver level 4 and complete eight races." },
-  { title: "The Workshop", days: "29–35", unlockDay: 29, level: 5, reward: 3500, races: 11, rival: "Mara Voss", story: "Mara introduces the deeper side of the craft: balancing grip, power, and reliability. Your next step is building a car that suits your driving style.", objective: "Reach driver level 5 and complete eleven races." },
-  { title: "Crew Wars", days: "36–42", unlockDay: 36, level: 6, reward: 4000, races: 14, rival: "Eastline Crew", story: "Rival crews begin competing for city influence. Your results can shift the balance, and every event becomes a chance to build your name.", objective: "Reach driver level 6 and complete fourteen races." },
-  { title: "The Underground", days: "43–49", unlockDay: 43, level: 7, reward: 4500, races: 17, rival: "The Night Circuit", story: "The underground scene opens its invitation-only events. Competition is tighter, payouts improve, and small mistakes cost positions.", objective: "Reach driver level 7 and complete seventeen races." },
-  { title: "The Syndicate", days: "50–56", unlockDay: 50, level: 8, reward: 5000, races: 20, rival: "Adrian Cross", story: "Adrian Cross and the Syndicate begin buying influence across the city. Mara asks you to help keep independent racing alive.", objective: "Reach driver level 8 and complete twenty races." },
-  { title: "High Stakes", days: "57–63", unlockDay: 57, level: 9, reward: 6000, races: 23, rival: "Syndicate Works", story: "The Syndicate raises the stakes with longer events and tougher fields. Your garage and race craft are tested over multiple rounds.", objective: "Reach driver level 9 and complete twenty-three races." },
-  { title: "The Takeover", days: "64–70", unlockDay: 64, level: 10, reward: 7000, races: 26, rival: "Adrian Cross", story: "The city championship becomes a battle for the future of the scene. Cross puts his strongest drivers on the grid to stop your run.", objective: "Reach driver level 10 and complete twenty-six races." },
-  { title: "Last Chance", days: "71–77", unlockDay: 71, level: 11, reward: 8500, races: 30, rival: "Kai Mercer", story: "Old rivals return for one final qualifier. Kai has changed his approach, and the two of you settle the rivalry on the track.", objective: "Reach driver level 11 and complete thirty races." },
-  { title: "World Championship", days: "78–90", unlockDay: 78, level: 12, reward: 12000, races: 35, rival: "Adrian Cross", story: "The season finale brings the underground's best drivers together. Your journey from an unknown newcomer reaches its defining race against Adrian Cross.", objective: "Reach driver level 12 and complete thirty-five races." }
+ {title:"First Gear",part:"PART I · THE CITY",races:0,position:null as number|null,reward:10000,rival:"Mara Voss",map:"Neo-Shinjuku",story:"You arrive in Neo-Shinjuku with an empty garage. Mechanic Mara Voss offers a first contract and introduces you to the independent night-racing scene.",objective:"Build your first car and establish a career record."},
+ {title:"Street Reputation",part:"PART I · THE CITY",races:5,position:8,reward:18000,rival:"Kai Mercer",map:"Cyber-Ring",story:"Kai Mercer believes the city belongs to established crews. A string of races across the downtown grid gives you a chance to prove you belong.",objective:"Complete five career races and finish 8th or better."},
+ {title:"Eastline Territory",part:"PART I · THE CITY",races:12,position:7,reward:30000,rival:"Eastline Crew",map:"Metro Drag Strip",story:"The Eastline Crew controls the industrial docks. Their captain offers a challenge: take their territory through consistent results, not reputation.",objective:"Complete twelve career races and finish 7th or better."},
+ {title:"Mountain Lines",part:"PART II · THE FRONTIER",races:22,position:6,reward:48000,rival:"Rin Takahashi",map:"Akina Touge",story:"Rin Takahashi brings you into the mountain circuit. Tight corners and changing weather expose weaknesses in your build. Mara pushes you to tune for control, not just power.",objective:"Complete twenty-two career races and finish 6th or better."},
+ {title:"Coastal Breakout",part:"PART II · THE FRONTIER",races:35,position:5,reward:70000,rival:"Breakwater Club",map:"Outlaw Highway",story:"The Breakwater Club runs the coastal expressway. A new route opens along the water, and the crew's endurance specialists become your next test.",objective:"Complete thirty-five career races and finish 5th or better."},
+ {title:"Factory Lines",part:"PART III · WORKS ACCESS",races:50,position:4,reward:105000,rival:"Kestrel Works",map:"Harborline Sprint",story:"Your results attract factory attention. Kestrel Works offers a private invitation, but their drivers want proof an independent build can compete with factory engineering.",objective:"Complete fifty career races and finish 4th or better."},
+ {title:"Desert Run",part:"PART III · WORKS ACCESS",races:70,position:3,reward:150000,rival:"Hellion Desert Team",map:"Solstice Desert Circuit",story:"The campaign leaves the city for the Solstice desert route. Hellion's specialists challenge your versatility across a new environment.",objective:"Complete seventy career races and finish on the podium."},
+ {title:"Borealis Invitational",part:"PART IV · THE ELITE",races:95,position:3,reward:220000,rival:"Aetheris Syndicate",map:"Borealis Ridge",story:"The Borealis Ridge Invitational is reserved for proven drivers. The Syndicate begins recruiting your rivals and tries to shut down independent entries.",objective:"Complete ninety-five career races and finish on the podium."},
+ {title:"Aetheris Grand Prix",part:"PART IV · THE ELITE",races:125,position:2,reward:325000,rival:"Adrian Cross",map:"Aetheris Grand Prix",story:"Adrian Cross enters the Aetheris Grand Prix with a factory-backed team. Your previous results have earned a place on the grid, but only a top-two finish keeps the championship alive.",objective:"Complete 125 career races and finish 2nd or better."},
+ {title:"The Last Grid",part:"PART V · LEGACY",races:160,position:1,reward:500000,rival:"Adrian Cross",map:"Foundry Night Run",story:"The final chapter returns to the industrial heart of the city. Cross puts his best car on the line. Win the final race and decide who defines the next era of Timed Carbon.",objective:"Complete 160 career races and win 1st place."}
 ];
 
 export default function CareerView() {
-  const { playerProfile, vehicles, claimCareerReward, setActiveTab, careerRaceCount } = useGame();
-  const [startDate, setStartDate] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem("timedcarbon_campaign_start_v1");
-      if (saved && Number.isFinite(Number(saved))) return Number(saved);
-      const now = Date.now();
-      localStorage.setItem("timedcarbon_campaign_start_v1", String(now));
-      return now;
-    } catch { return Date.now(); }
-  });
-  const [claimed, setClaimed] = useState(0);
-  const day = Math.min(90, Math.max(1, Math.floor((Date.now() - startDate) / 86400000) + 1));
-  const week = Math.min(12, Math.ceil(day / 7));
-  const current = CHAPTERS[week - 1];
-  const ownedCount = vehicles.filter(v => v.owner === "Player").length;
-  const progress = Math.min(100, Math.round(((playerProfile.level || 1) / 12) * 100));
-  const starterClaimed = useMemo(() => {
-    try { return localStorage.getItem("timedcarbon_career_starter_claimed") === "true"; } catch { return false; }
-  }, [claimed]);
-  const chapterReady = (chapter: typeof CHAPTERS[number]) =>
-    day >= chapter.unlockDay && (playerProfile.level || 1) >= chapter.level && careerRaceCount >= chapter.races;
-  const claimStarter = () => {
-    if (starterClaimed) return;
-    if (claimCareerReward("career-starter-contract", 8000, 100)) {
-      try { localStorage.setItem("timedcarbon_career_starter_claimed", "true"); } catch {}
-      setClaimed(v => v + 1);
-    }
-  };
-  const claimChapter = (index: number) => {
-    const chapter = CHAPTERS[index];
-    if (!chapterReady(chapter)) return;
-    if (claimCareerReward(`career-chapter-${index + 1}`, chapter.reward, 250)) setClaimed(v => v + 1);
-  };
-
-  return (
-    <main className="max-w-6xl mx-auto py-5 sm:py-8 space-y-6" id="career-campaign">
-      <section className="rounded-3xl overflow-hidden border border-cyan-400/20 bg-gradient-to-br from-[#101a2a] via-[#090e1b] to-[#090611] p-5 sm:p-7">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.28em] uppercase text-cyan-300"><CalendarDays className="w-4 h-4" /> 90-Day Career Season</div>
-            <h1 className="mt-3 text-3xl sm:text-5xl font-black tracking-tight text-white">THE UNDERGROUND</h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">Start with an empty garage, earn your first credits, build a car, and climb through twelve chapters of rivalries and championships. Chapters unlock over the season, and earlier chapters remain available to catch up.</p>
-          </div>
-          <div className="grid grid-cols-2 gap-3 min-w-[220px]">
-            <div className="rounded-2xl border border-white/10 bg-black/30 p-3"><p className="text-[10px] uppercase text-slate-500">Season day</p><p className="text-2xl font-black text-white tabular-nums">{day}<span className="text-sm text-slate-500"> / 90</span></p></div>
-            <div className="rounded-2xl border border-white/10 bg-black/30 p-3"><p className="text-[10px] uppercase text-slate-500">Chapter</p><p className="text-2xl font-black text-cyan-300 tabular-nums">{week}<span className="text-sm text-slate-500"> / 12</span></p></div>
-          </div>
-        </div>
-        <div className="mt-6">
-          <div className="flex justify-between text-[11px] text-slate-400 mb-2"><span>Driver progression</span><span>Level {playerProfile.level || 1} · {progress}%</span></div>
-          <div className="h-2 rounded-full bg-black/60 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style={{ width: `${progress}%` }} /></div>
-        </div>
-      </section>
-
-      <section className="grid md:grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-4 md:col-span-2">
-          <div className="flex items-start justify-between gap-3">
-            <div><p className="text-[10px] font-bold tracking-[.2em] uppercase text-amber-300">Mara's welcome contract</p><h2 className="mt-1 text-lg font-black text-white">Get your first car on the road</h2><p className="mt-1 text-xs leading-relaxed text-slate-400">Your garage starts empty by design. Claim this one-time contract reward, then use your credits to choose a vehicle. No car is automatically assigned to you.</p></div>
-            <Gift className="w-7 h-7 text-amber-300 shrink-0" />
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span className="font-mono text-sm font-bold text-amber-200">+8,000 CR · +100 XP</span>
-            <button type="button" onClick={claimStarter} disabled={starterClaimed} className="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 disabled:bg-white/10 disabled:text-slate-500 text-black text-xs font-black transition-colors">{starterClaimed ? "CONTRACT CLAIMED" : "CLAIM STARTER CONTRACT"}</button>
-          </div>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-4">
-          <p className="text-[10px] uppercase tracking-[.2em] text-slate-500">Your career</p>
-          <div className="mt-3 flex justify-between"><span className="text-xs text-slate-400">Owned vehicles</span><b className="text-white">{ownedCount}</b></div>
-          <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Credits</span><b className="text-amber-200">{(playerProfile.credits || 0).toLocaleString()} CR</b></div>
-          <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Races completed</span><b className="text-white">{careerRaceCount}</b></div>
-          <button type="button" onClick={() => setActiveTab(ownedCount === 0 ? "contracts" : "garage")} className="mt-4 w-full rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20">{ownedCount === 0 ? "Browse first cars" : "Open garage"} <ChevronRight className="inline w-3.5 h-3.5" /></button>
-        </div>
-      </section>
-
-      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <button onClick={() => setActiveTab("race")} className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[.05] p-4 text-left hover:bg-cyan-400/10"><Flag className="w-5 h-5 text-cyan-300"/><h3 className="mt-2 text-sm font-black text-white">Race payouts</h3><p className="mt-1 text-xs text-slate-400">Earn credits from race finishes and improve your driver level.</p></button>
-        <button onClick={() => setActiveTab("competitive")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left hover:bg-white/[.06]"><Trophy className="w-5 h-5 text-amber-300"/><h3 className="mt-2 text-sm font-black text-white">Championships</h3><p className="mt-1 text-xs text-slate-400">Compete for larger payouts and seasonal standings.</p></button>
-        <button onClick={() => setActiveTab("workshop")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left hover:bg-white/[.06]"><Wrench className="w-5 h-5 text-purple-300"/><h3 className="mt-2 text-sm font-black text-white">Sell spare parts</h3><p className="mt-1 text-xs text-slate-400">Trade unwanted parts for additional credits.</p></button>
-      </section>
-
-      <section className="space-y-3">
-        <div className="flex items-end justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[.2em] text-cyan-300">Season storyline</p><h2 className="text-xl font-black text-white">12 chapters · 90 days</h2></div><span className="text-[10px] text-slate-500">Current: Week {week}</span></div>
-        <div className="grid md:grid-cols-2 gap-3">
-          {CHAPTERS.map((chapter, index) => {
-            const unlocked = day >= chapter.unlockDay;
-            const ready = chapterReady(chapter);
-            const wasClaimed = (() => { try { return localStorage.getItem("timedcarbon_career_claimed_rewards")?.includes(`career-chapter-${index + 1}`) ?? false; } catch { return false; } })();
-            return <article key={chapter.title} className={`rounded-2xl border p-4 ${unlocked ? "border-white/10 bg-white/[.025]" : "border-white/5 bg-black/20 opacity-60"}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div><p className="text-[10px] uppercase tracking-[.18em] text-slate-500">Chapter {String(index + 1).padStart(2,"0")} · Days {chapter.days}</p><h3 className="mt-1 text-base font-black text-white">{chapter.title}</h3></div>
-                {wasClaimed ? <CheckCircle2 className="w-5 h-5 text-emerald-300"/> : unlocked ? <Flag className="w-5 h-5 text-cyan-300"/> : <Lock className="w-5 h-5 text-slate-600"/>}
-              </div>
-              <p className="mt-3 text-xs leading-relaxed text-slate-400">{chapter.story}</p>
-              <div className="mt-3 rounded-xl bg-black/30 p-3"><p className="text-[10px] uppercase tracking-wider text-slate-500">Chapter objective</p><p className="mt-1 text-xs text-slate-200">{chapter.objective}</p><p className="mt-2 text-[10px] text-slate-500">Featured rival / contact: <span className="text-slate-300">{chapter.rival}</span></p></div>
-              <div className="mt-3 flex items-center justify-between gap-2"><span className="text-xs font-mono font-bold text-amber-200">+{chapter.reward.toLocaleString()} CR</span><button type="button" disabled={!ready || wasClaimed} onClick={() => claimChapter(index)} className="rounded-lg px-3 py-2 text-[10px] font-black bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:bg-white/5 disabled:text-slate-500">{wasClaimed ? "REWARD CLAIMED" : !unlocked ? "COMING SOON" : !ready ? (playerProfile.level || 1) < chapter.level ? `REACH LEVEL ${chapter.level}` : `COMPLETE ${chapter.races} RACES` : "CLAIM CHAPTER REWARD"}</button></div>
-            </article>;
-          })}
-        </div>
-      </section>
-      <p className="text-[10px] leading-relaxed text-slate-500">Season timing and reward claims are currently saved in this browser. A production multiplayer economy needs server-side player records and reward validation so progress and credits sync safely across devices.</p>
-    </main>
-  );
+ const {playerProfile,vehicles,claimCareerReward,setActiveTab,careerRaceCount,careerBestFinish}=useGame();
+ const [claimed,setClaimed]=useState(0);
+ const ownedCount=vehicles.filter(v=>v.owner==="Player").length;
+ const progress=Math.min(100,Math.round(careerRaceCount/160*100));
+ const starterClaimed=useMemo(()=>{try{return localStorage.getItem("timedcarbon_career_starter_claimed")==="true";}catch{return false;}},[claimed]);
+ const ready=(ch:typeof CHAPTERS[number])=>careerRaceCount>=ch.races&&(ch.position===null||(careerBestFinish!==null&&careerBestFinish<=ch.position));
+ const claimStarter=()=>{if(starterClaimed)return;if(claimCareerReward("career-starter-contract",8000,100)){try{localStorage.setItem("timedcarbon_career_starter_claimed","true");}catch{}setClaimed(v=>v+1);}};
+ const claimChapter=(i:number)=>{const ch=CHAPTERS[i];if(ready(ch)&&claimCareerReward("career-chapter-"+(i+1),ch.reward,750+i*250))setClaimed(v=>v+1);};
+ return <main className="max-w-6xl mx-auto py-5 sm:py-8 space-y-6" id="career-campaign">
+  <section className="rounded-3xl overflow-hidden border border-cyan-400/20 bg-gradient-to-br from-[#101a2a] via-[#090e1b] to-[#090611] p-5 sm:p-7">
+   <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5"><div className="max-w-2xl"><div className="text-[10px] font-bold tracking-[.28em] uppercase text-cyan-300"><Trophy className="inline w-4 h-4 mr-2"/>Five-part career saga</div><h1 className="mt-3 text-3xl sm:text-5xl font-black text-white">THE UNDERGROUND</h1><p className="mt-3 text-sm leading-relaxed text-slate-300">A long-form racing career spanning ten chapters, five story arcs, rival crews, factory invitations, and new circuits. Progress is earned through race results, not a calendar timer.</p></div>
+   <div className="grid grid-cols-2 gap-3 min-w-[220px]"><div className="rounded-2xl border border-white/10 bg-black/30 p-3"><p className="text-[10px] uppercase text-slate-500">Career races</p><p className="text-2xl font-black text-white">{careerRaceCount}<span className="text-sm text-slate-500"> / 160</span></p></div><div className="rounded-2xl border border-white/10 bg-black/30 p-3"><p className="text-[10px] uppercase text-slate-500">Best finish</p><p className="text-2xl font-black text-cyan-300">{careerBestFinish?"P"+careerBestFinish:"—"}</p></div></div></div>
+   <div className="mt-6"><div className="flex justify-between text-[11px] text-slate-400 mb-2"><span>Career completion</span><span>{progress}% · 10 chapters</span></div><div className="h-2 rounded-full bg-black/60 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500" style={{width:progress+"%"}}/></div></div>
+  </section>
+  <section className="grid md:grid-cols-3 gap-3"><div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-4 md:col-span-2"><div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold tracking-[.2em] uppercase text-amber-300">Mara's welcome contract</p><h2 className="mt-1 text-lg font-black text-white">Get your first car on the road</h2><p className="mt-1 text-xs text-slate-400">Your garage starts empty. Claim this one-time contract reward and choose your own first vehicle with earned credits.</p></div><Gift className="w-7 h-7 text-amber-300"/></div><div className="mt-4 flex justify-between items-center gap-3"><span className="font-mono text-sm font-bold text-amber-200">+8,000 CR · +100 XP</span><button onClick={claimStarter} disabled={starterClaimed} className="px-4 py-2.5 rounded-xl bg-amber-300 text-black text-xs font-black disabled:bg-white/10 disabled:text-slate-500">{starterClaimed?"CONTRACT CLAIMED":"CLAIM STARTER CONTRACT"}</button></div></div>
+  <div className="rounded-2xl border border-white/10 bg-white/[.025] p-4"><p className="text-[10px] uppercase tracking-[.2em] text-slate-500">Your career</p><div className="mt-3 flex justify-between"><span className="text-xs text-slate-400">Owned vehicles</span><b className="text-white">{ownedCount}</b></div><div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Credits</span><b className="text-amber-200">{(playerProfile.credits||0).toLocaleString()} CR</b></div><div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Races completed</span><b className="text-white">{careerRaceCount}</b></div><button onClick={()=>setActiveTab(ownedCount===0?"contracts":"garage")} className="mt-4 w-full rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200">{ownedCount===0?"Browse first cars":"Open garage"} <ChevronRight className="inline w-3.5 h-3.5"/></button></div></section>
+  <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"><button onClick={()=>setActiveTab("race")} className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[.05] p-4 text-left"><Flag className="w-5 h-5 text-cyan-300"/><h3 className="mt-2 text-sm font-black text-white">Career races</h3><p className="mt-1 text-xs text-slate-400">Finish higher to qualify for later chapters and better payouts.</p></button><button onClick={()=>setActiveTab("competitive")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left"><Trophy className="w-5 h-5 text-amber-300"/><h3 className="mt-2 text-sm font-black text-white">Championships</h3><p className="mt-1 text-xs text-slate-400">Compete for larger payouts and seasonal standings.</p></button><button onClick={()=>setActiveTab("workshop")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left"><Wrench className="w-5 h-5 text-purple-300"/><h3 className="mt-2 text-sm font-black text-white">Workshop</h3><p className="mt-1 text-xs text-slate-400">Invest credits in specialist parts and upgrades.</p></button><button onClick={()=>setActiveTab("collection")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left"><CarFront className="w-5 h-5 text-emerald-300"/><h3 className="mt-2 text-sm font-black text-white">Showroom</h3><p className="mt-1 text-xs text-slate-400">Build toward higher classes and factory flagships.</p></button></section>
+  <section className="space-y-3"><div><p className="text-[10px] uppercase tracking-[.2em] text-cyan-300">Story campaign</p><h2 className="text-xl font-black text-white">10 chapters · 5 story arcs</h2></div><div className="grid md:grid-cols-2 gap-3">{CHAPTERS.map((ch,i)=>{const can=ready(ch);const open=careerRaceCount>=ch.races;const done=(()=>{try{return localStorage.getItem("timedcarbon_career_claimed_rewards")?.includes("career-chapter-"+(i+1))??false;}catch{return false;}})();return <article key={ch.title} className={"rounded-2xl border p-4 "+(open?"border-white/10 bg-white/[.025]":"border-white/5 bg-black/20 opacity-65")}><div className="flex justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[.18em] text-cyan-300">{ch.part} · CHAPTER {String(i+1).padStart(2,"0")}</p><h3 className="mt-1 text-base font-black text-white">{ch.title}</h3></div>{done?<CheckCircle2 className="w-5 h-5 text-emerald-300"/>:can?<Flag className="w-5 h-5 text-cyan-300"/>:<Lock className="w-5 h-5 text-slate-600"/>}</div><p className="mt-3 text-xs leading-relaxed text-slate-400">{ch.story}</p><div className="mt-3 rounded-xl bg-black/30 p-3"><div className="flex items-center gap-2 text-[10px] uppercase text-slate-500"><MapPin className="w-3 h-3"/>Featured map · {ch.map}</div><p className="mt-2 text-xs text-slate-200">{ch.objective}</p><p className="mt-2 text-[10px] text-slate-500">Rival / contact: <span className="text-slate-300">{ch.rival}</span></p></div><div className="mt-3 flex justify-between items-center gap-2"><span className="text-xs font-mono font-bold text-amber-200">+{ch.reward.toLocaleString()} CR</span><button disabled={!can||done} onClick={()=>claimChapter(i)} className="rounded-lg px-3 py-2 text-[10px] font-black bg-cyan-400 text-slate-950 disabled:bg-white/5 disabled:text-slate-500">{done?"REWARD CLAIMED":!open?"COMPLETE "+ch.races+" RACES":ch.position&&(careerBestFinish===null||careerBestFinish>ch.position)?"NEED TOP "+ch.position:"CLAIM REWARD"}</button></div></article>;})}</div></section>
+  <p className="text-[10px] leading-relaxed text-slate-500">Career results and best finish are synced with your account progress. Race payouts, chapter rewards, and upgrades use earned in-game credits.</p>
+ </main>;
 }

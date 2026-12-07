@@ -318,8 +318,7 @@ type TopCategoryId =
   | "paint_lights"
   | "decals_livery"
   | "exhaust"
-  | "saved_designs"
-  | "drive";
+  | "saved_designs";
 
 function HorizontalScrollRow({
   children,
@@ -507,7 +506,6 @@ export default function GarageView() {
 
   // Top-level Horizontal Category & Sub-Category State
   const [topCategory, setTopCategory] = useState<TopCategoryId>("performance");
-  const [driveInitialMode, setDriveInitialMode] = useState<DriveMode>("drag_test");
   const [subCategoryByTop, setSubCategoryByTop] = useState<Record<TopCategoryId, string>>({
     performance: "engine",
     body_aero: "body_kits",
@@ -516,8 +514,7 @@ export default function GarageView() {
     paint_lights: "paint_color",
     decals_livery: "wrap_studio",
     exhaust: "exhaust_systems",
-    saved_designs: "saved",
-    drive: "drive"
+    saved_designs: "saved"
   });
 
   const activeSubCategory = subCategoryByTop[topCategory] || "";
@@ -525,26 +522,14 @@ export default function GarageView() {
     setSubCategoryByTop((prev) => ({ ...prev, [topCategory]: subId }));
   };
 
-  const handleEnterGarageWithCar = (carId: string, startInDragTest = false) => {
+  const handleEnterGarageWithCar = (carId: string) => {
     setActiveCarId(carId);
     setSelectedVehicleId(carId);
-    if (startInDragTest) {
-      setDriveInitialMode("drag_test");
-      setTopCategory("drive");
-    } else if (topCategory === "drive") {
-      setTopCategory("performance");
-    }
     setGarageMode("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleLaunchGarageDragTest = () => {
-    setDriveInitialMode("drag_test");
-    setTopCategory("drive");
-    setTimeout(() => {
-      document.getElementById("garage-horizontal-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 40);
-  };
+
 
   // 3D Stage Lighting & Camera Focus
   const [previewLighting, setPreviewLighting] = useState<"studio" | "cyber" | "sunset" | "stealth">("cyber");
@@ -762,7 +747,6 @@ export default function GarageView() {
     { id: "decals_livery", label: "Decals & Livery", icon: Layers },
     { id: "exhaust", label: "Exhaust", icon: Flame },
     { id: "saved_designs", label: `Saved Builds (${savedDesigns.length})`, icon: Database },
-    { id: "drive", label: "Drag Strip & Dyno", icon: Gauge }
   ];
 
   const SUB_CATEGORIES: Record<TopCategoryId, Array<{ id: string; label: string }>> = {
@@ -831,8 +815,7 @@ export default function GarageView() {
       { id: "window_stickers", label: "Window Tint & Decals" }
     ],
     exhaust: [{ id: "exhaust_systems", label: "Exhaust Systems" }],
-    saved_designs: [],
-    drive: []
+    saved_designs: []
   };
 
   // Focus camera helper when choosing categories
@@ -1139,14 +1122,6 @@ export default function GarageView() {
                       <span>Edit in Garage</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleEnterGarageWithCar(car.id, true)}
-                      className="min-h-[40px] px-3.5 py-2 bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/50 text-slate-200 hover:text-white font-semibold text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <Gauge className="w-3.5 h-3.5 text-rose-400" />
-                      <span>Drag Test</span>
-                    </button>
                   </div>
                 </div>
               );
@@ -1205,14 +1180,6 @@ export default function GarageView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleLaunchGarageDragTest}
-            className="px-3.5 py-2 bg-rose-500 hover:bg-rose-400 text-white font-black text-xs uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shadow-md"
-          >
-            <Gauge className="w-3.5 h-3.5" />
-            <span>Drag Strip Test</span>
-          </button>
 
           <button
             type="button"
@@ -2611,10 +2578,6 @@ export default function GarageView() {
               </div>
             )}
 
-            {/* ---------- TEST DRIVE & 1-MILE DRAG STRIP SPOT ---------- */}
-            {topCategory === "drive" && (
-              <GarageDriveSpot car={selectedCar} initialMode={driveInitialMode} />
-            )}
           </div>
         </div>
       )}

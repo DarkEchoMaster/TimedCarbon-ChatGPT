@@ -640,7 +640,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
       {/* Main 3-Column Interactive Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
         {/* Column 1: Shape & Sticker Palette */}
-        <div className="lg:col-span-4 rounded-xl border border-white/10 bg-[#10141f] p-2.5 space-y-2">
+        <div className="order-2 lg:order-1 lg:col-span-3 rounded-xl border border-white/10 bg-[#10141f] p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               {(
@@ -690,7 +690,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
         </div>
 
         {/* Column 2: Interactive Drop Canvas */}
-        <div className="lg:col-span-5 flex flex-col items-center space-y-2">
+        <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center space-y-2 rounded-xl border border-cyan-400/20 bg-[#080d18] p-3">
           <div className="w-full flex items-center justify-between text-[11px] text-slate-400 px-1">
             <div>
               <span className="font-bold text-slate-200">{zoneMeta.label}</span>
@@ -727,7 +727,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
                   ? "linear-gradient(175deg, #070e1c 0%, #16243d 48%, #0a1222 100%)"
                   : `radial-gradient(circle at 35% 30%, ${paintHex}, #0b0f19 145%)`
             }}
-            className={`relative w-full max-h-[250px] rounded-xl border-2 overflow-hidden select-none transition-colors shadow-inner ${
+            className={`relative w-full min-h-[210px] max-h-[360px] rounded-xl border-2 overflow-hidden select-none transition-colors shadow-inner ${
               isDragOverCanvas
                 ? "border-cyan-400 ring-2 ring-cyan-400/40"
                 : "border-white/15"
@@ -810,7 +810,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
                     left: `${stk.x * 100}%`,
                     top: `${stk.y * 100}%`,
                     width: `${boxPct}%`,
-                    height: `${boxPct * zoneMeta.aspectRatio}%`,
+                    height: `${Math.max(8, Math.min(48, boxPct / zoneMeta.aspectRatio))}%`,
                     transform: `translate(-50%, -50%) rotate(${stk.rotation}deg)`
                   }}
                   className={`absolute cursor-move touch-none rounded-md transition-shadow ${
@@ -875,7 +875,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
         </div>
 
         {/* Column 3: Selected Sticker Inspector */}
-        <div className="lg:col-span-3 rounded-xl border border-white/10 bg-[#10141f] p-3 space-y-2.5">
+        <div className="order-3 lg:col-span-3 rounded-xl border border-white/10 bg-[#10141f] p-3 space-y-2.5">
           {!selectedSticker ? (
             <div className="py-6 text-center space-y-2">
               <Eye className="w-6 h-6 text-slate-500 mx-auto" />

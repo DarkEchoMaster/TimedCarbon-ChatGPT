@@ -802,10 +802,10 @@ export function calculateCPR(
 ): { total: number; engine: number; drivetrain: number; handling: number } {
   const levelModifier = (level?: UpgradeLevel): number => {
     switch (level) {
-      case "Street": return 4;
-      case "Sport": return 8;
-      case "Race": return 13;
-      case "Exotic": return 20;
+      case "Street": return 2;
+      case "Sport": return 5;
+      case "Race": return 9;
+      case "Exotic": return 14;
       case "Stock":
       default: return 0;
     }

@@ -215,7 +215,7 @@ export const TRACK_3D_CONFIGS: Track3DConfig[] = [
     kerbColor1: 0xec4899,
     kerbColor2: 0x22d3ee,
     buildingsCount: 66
-  }
+  },
   {
     id: "harborline", name: "Harborline Sprint", tagline: "Coastal Port // Container District Sprint",
     theme: "city", totalDistanceMeters: 3900, curve: harborlineCurve, width: 24,

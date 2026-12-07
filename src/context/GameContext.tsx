@@ -1834,10 +1834,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     // Upgrades cost Credits (CR) depending on level
     const costMap: Record<string, number> = {
       "Stock": 0,
-      "Street": 18000,
-      "Sport": 55000,
-      "Race": 140000,
-      "Exotic": 320000
+      "Street": 30000,
+      "Sport": 90000,
+      "Race": 270000,
+      "Exotic": 800000
     };
     const cost = costMap[level] || 0;
 

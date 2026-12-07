@@ -1384,12 +1384,12 @@ export default function GarageView() {
           className="bg-[#0a0a14]/95 rounded-2xl border border-purple-500/20 p-4 space-y-3"
         >
           {/* TIER 1: TOP CATEGORIES HORIZONTAL SCROLL BAR */}
-          <div className="space-y-1">
+          <div className="space-y-2">
             <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase px-1">
-              <span>1. Top Category</span>
-              <span className="text-slate-500">Scroll horizontally →</span>
+              <span>1. Choose a garage department</span>
+              <span className="text-slate-500">Tap a category</span>
             </div>
-            <HorizontalScrollRow ariaLabel="Top garage categories">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
               {TOP_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 const isActive = topCategory === cat.id;
@@ -1398,7 +1398,7 @@ export default function GarageView() {
                     key={cat.id}
                     type="button"
                     onClick={() => handleSelectTopCategory(cat.id)}
-                    className={`px-3.5 py-2.5 rounded-xl border text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap shrink-0 snap-start transition-all cursor-pointer ${
+                    className={`w-full min-h-[48px] px-2.5 py-2 rounded-xl border text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wide flex items-center justify-center gap-2 text-center transition-all cursor-pointer ${
                       isActive
                         ? "bg-gradient-to-r from-purple-600 to-cyan-500 border-cyan-300 text-white font-black shadow-lg"
                         : "bg-black/50 border-white/10 text-slate-300 hover:border-white/30 hover:text-white"
@@ -1409,19 +1409,19 @@ export default function GarageView() {
                   </button>
                 );
               })}
-            </HorizontalScrollRow>
+            </div>
           </div>
 
           {/* TIER 2: SUB-CATEGORIES HORIZONTAL SCROLL BAR */}
           {SUB_CATEGORIES[topCategory].length > 0 && (
-            <div className="space-y-1 pt-1 border-t border-white/10">
+            <div className="space-y-2 pt-3 border-t border-white/10">
               <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase px-1">
-                <span>2. Sub-Category</span>
+                <span>2. Choose a component group</span>
                 <span className="text-cyan-400 font-bold">
                   {SUB_CATEGORIES[topCategory].find((s) => s.id === activeSubCategory)?.label}
                 </span>
               </div>
-              <HorizontalScrollRow ariaLabel="Garage sub-categories">
+              <div className="flex flex-wrap gap-2">
                 {SUB_CATEGORIES[topCategory].map((sub) => {
                   const isActive = activeSubCategory === sub.id;
                   return (
@@ -1440,7 +1440,7 @@ export default function GarageView() {
                           setCameraFocus("all");
                         }
                       }}
-                      className={`px-3 py-2 rounded-lg border text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0 snap-start transition-all cursor-pointer ${
+                      className={`px-3 py-2 rounded-lg border text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wide transition-all cursor-pointer ${
                         isActive
                           ? "bg-cyan-500/20 border-cyan-400 text-cyan-200 font-black"
                           : "bg-black/40 border-white/10 text-slate-400 hover:border-slate-500 hover:text-white"
@@ -1450,15 +1450,15 @@ export default function GarageView() {
                     </button>
                   );
                 })}
-              </HorizontalScrollRow>
+              </div>
             </div>
           )}
 
           {/* TIER 3: HORIZONTAL PART SELECTION SHELF */}
           <div className="space-y-2 pt-2 border-t border-white/10">
             <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase px-1">
-              <span>3. Part Selection</span>
-              <span className="text-slate-500">Click any part to mount live in 3D</span>
+              <span>3. Available parts</span>
+              <span className="text-slate-500">Choose a part to preview it on your car</span>
             </div>
 
             {/* ---------- PERFORMANCE TOP CATEGORY ---------- */}

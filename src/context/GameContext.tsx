@@ -1513,17 +1513,22 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     careerMode?: boolean;
   }): RaceSettlementSummary => {
     const { raceId, trackName, standings, isSpectatorOnly, challengeId, careerMode = false } = params;
-    const creditsByRank = [2400, 2100, 1900, 1700, 1500, 1300, 1100, 950, 800, 650];
+    // Base payouts reward every finisher, with a clear premium for podium results.
+    // Career races scale gradually with campaign progress, topping out at +50%.
+    const creditsByRank = [2500, 1700, 1200, 900, 800, 700, 650, 600, 550, 500];
     const fuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
+    const careerPayoutMultiplier = careerMode
+      ? 1 + Math.min(0.5, Math.max(0, careerRaceCount) / 6000)
+      : 1;
+    const payoutForRank = (rank: number) =>
+      Math.round((creditsByRank[Math.max(0, Math.min(9, rank - 1))] || 500) * careerPayoutMultiplier);
     const standingsWithRewards = standings.map((entry) => ({
       ...entry,
-      participantPayoutCr: creditsByRank[Math.max(0, Math.min(9, entry.rank - 1))] || 150
+      participantPayoutCr: payoutForRank(entry.rank)
     }));
     const playerEntry = standingsWithRewards.find((entry) => entry.isPlayer);
     const participantRank = !isSpectatorOnly && playerEntry ? playerEntry.rank : undefined;
-    const participantRewardCredits = participantRank
-      ? creditsByRank[Math.max(0, Math.min(9, participantRank - 1))] || 150
-      : 0;
+    const participantRewardCredits = participantRank ? payoutForRank(participantRank) : 0;
     const participantRewardFuel = participantRank
       ? fuelByRank[Math.max(0, Math.min(9, participantRank - 1))] || 8
       : 0;

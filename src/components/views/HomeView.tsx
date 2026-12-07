@@ -32,9 +32,8 @@ export default function HomeView() {
     setActiveTab,
     setSelectedVehicleId,
     startRacing,
-    dailyMissions,
-    dailyStreak,
-    botChallenges
+    careerRaceCount,
+    careerBestFinish
   } = useGame();
   const [copied, setCopied] = useState(false);
   const [heroCarIndex, setHeroCarIndex] = useState(0);
@@ -249,11 +248,11 @@ export default function HomeView() {
                   Every driver starts <span className="text-cyan-300">somewhere.</span>
                 </h1>
                 <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">
-                  Build your reputation, complete career missions, earn credits, and grow a garage that reflects your progress.
+                  Build your reputation, progress through career chapters, earn credits, and grow a garage that reflects your progress.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button type="button" onClick={() => setActiveTab("story")} className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition-colors hover:bg-cyan-300">
+                <button type="button" onClick={() => setActiveTab("career")} className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-5 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition-colors hover:bg-cyan-300">
                   Start your career <ChevronRight className="h-4 w-4" />
                 </button>
                 <button type="button" onClick={() => setActiveTab("contracts")} className="rounded-lg border border-white/15 bg-white/5 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-white/10">
@@ -284,16 +283,16 @@ export default function HomeView() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="text-[10px] font-mono uppercase tracking-[.2em] text-cyan-300">Your first milestones</p>
-              <h2 className="mt-1 text-xl font-black uppercase text-white">Build your career on the grid</h2>
+              <h2 className="mt-1 text-xl font-black uppercase text-white">Build your career through the campaign</h2>
             </div>
             <span className="text-[10px] font-mono text-slate-500">CAREER START</span>
           </div>
           <div className="grid gap-3 md:grid-cols-3">
-            <button type="button" onClick={() => setActiveTab("story")} className="group rounded-xl border border-white/10 bg-white/[.03] p-5 text-left transition-colors hover:border-cyan-400/40 hover:bg-white/[.05]">
+            <button type="button" onClick={() => setActiveTab("career")} className="group rounded-xl border border-white/10 bg-white/[.03] p-5 text-left transition-colors hover:border-cyan-400/40 hover:bg-white/[.05]">
               <span className="font-mono text-xs text-cyan-300">01 / PROGRESS</span>
-              <h3 className="mt-3 text-base font-bold text-white">Complete career missions</h3>
-              <p className="mt-2 text-xs leading-5 text-slate-400">Take on the opening objectives and build your driver reputation.</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-cyan-300">View missions <ChevronRight className="h-3.5 w-3.5" /></span>
+              <h3 className="mt-3 text-base font-bold text-white">Unlock career chapters</h3>
+              <p className="mt-2 text-xs leading-5 text-slate-400">Meet chapter race targets, earn qualifying finishes, and unlock new maps.</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-cyan-300">View campaign <ChevronRight className="h-3.5 w-3.5" /></span>
             </button>
             <button type="button" onClick={() => setActiveTab("marketplace")} className="group rounded-xl border border-white/10 bg-white/[.03] p-5 text-left transition-colors hover:border-cyan-400/40 hover:bg-white/[.05]">
               <span className="font-mono text-xs text-cyan-300">02 / EARN</span>
@@ -328,7 +327,7 @@ export default function HomeView() {
           <div>
             <p className="text-[10px] font-bold tracking-[.22em] uppercase text-amber-300">Career start · Empty garage</p>
             <h2 className="mt-1 text-lg font-black text-white">Your first car is yours to earn.</h2>
-            <p className="mt-1 text-xs text-slate-400 max-w-2xl">No vehicle has been assigned to your account. Start the 90-day campaign, earn your welcome credits, and choose your own first car.</p>
+            <p className="mt-1 text-xs text-slate-400 max-w-2xl">No vehicle has been assigned to your account. Start the long-form campaign, earn your welcome credits, and choose your own first car.</p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <button type="button" onClick={() => setActiveTab("career")} className="px-4 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-black text-xs font-black">Start Career</button>
@@ -341,7 +340,7 @@ export default function HomeView() {
         <span className="text-xs font-mono text-slate-400">Timed Carbon Showroom · 45 Genesis Fleet</span>
         <div className="flex items-center gap-2 flex-wrap text-xs font-mono">
           {[
-            { href: "#home-daily-missions", label: "Missions" },
+            { href: "#home-career-campaign", label: "Campaign" },
             { href: "#home-manufacturers", label: "Makers" },
             { href: "#home-genesis-showcase", label: "Showcase" },
             { href: "#home-market-overview", label: "Trading" }
@@ -541,50 +540,39 @@ export default function HomeView() {
         </div>
       </div>
 
-      {/* 2. Operations & Story Progression Summary (Single Source of Truth in Missions Tab) */}
-      <div
-        id="home-daily-missions"
-        className="bg-glass rounded-2xl p-5 border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      {/* 2. Career campaign progression */}
+      <section
+        id="home-career-campaign"
+        className="rounded-2xl border border-purple-400/20 bg-gradient-to-r from-[#171126] via-[#0b1020] to-black p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
       >
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-cyan-300 uppercase tracking-wider">
-            <Flag className="w-4 h-4 text-cyan-400 shrink-0" />
-            <span>Operations &amp; Mission Progression</span>
+        <div className="min-w-0 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-purple-300">
+            <Flag className="h-4 w-4 text-cyan-300 shrink-0" />
+            <span>The Underground · Five story arcs</span>
           </div>
-          <p className="text-xs text-slate-400">
-            Track daily directives, map sector unlocks, and weekly championships inside the unified Missions hub.
+          <h2 className="text-xl font-black uppercase text-white">Your career campaign</h2>
+          <p className="max-w-2xl text-xs leading-relaxed text-slate-400">
+            Ten chapters, new circuits, and rival crews. Earn each map unlock by completing career races and meeting the required finishing position.
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-5 font-mono text-xs tabular-nums">
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase block">Daily Directives</span>
-            <span className="text-sm font-black text-white">
-              {dailyMissions.filter((m) => m.isCompleted).length} / {dailyMissions.length} Complete
-            </span>
+        <div className="flex flex-wrap items-center gap-4 lg:justify-end">
+          <div className="min-w-[120px]">
+            <span className="block text-[10px] font-mono uppercase text-slate-500">Career races</span>
+            <strong className="mt-1 block text-lg font-black tabular-nums text-white">{careerRaceCount.toLocaleString()} / 3,000</strong>
           </div>
-          <div className="h-6 w-px bg-white/10" />
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase block">Map Sectors</span>
-            <span className="text-sm font-black text-purple-300">
-              {botChallenges.filter((c) => c.isCompleted).length} / {botChallenges.length} Cleared
-            </span>
-          </div>
-          <div className="h-6 w-px bg-white/10" />
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase block">Streak</span>
-            <span className="text-sm font-black text-amber-300">{dailyStreak}d</span>
+          <div className="min-w-[90px]">
+            <span className="block text-[10px] font-mono uppercase text-slate-500">Best finish</span>
+            <strong className="mt-1 block text-lg font-black tabular-nums text-cyan-300">{careerBestFinish ? `P${careerBestFinish}` : "—"}</strong>
           </div>
           <button
             type="button"
-            onClick={() => setActiveTab("story")}
-            className="px-4 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs rounded-xl flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => setActiveTab("race")}
+            className="rounded-xl bg-cyan-400 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 transition-colors hover:bg-cyan-300"
           >
-            <span>Open Missions Hub</span>
-            <ChevronRight className="w-4 h-4" />
+            Continue campaign <ChevronRight className="ml-1 inline h-4 w-4" />
           </button>
         </div>
-      </div>
+      </section>
 
       {/* 3. Manufacturers Strip */}
       <CollapsibleSection

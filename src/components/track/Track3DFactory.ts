@@ -108,6 +108,33 @@ const highwayPoints = [
 ];
 const highwayCurve = new THREE.CatmullRomCurve3(highwayPoints, true, "centripetal");
 
+// 6–10. New career chapter circuits.
+const harborlineCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-260,0,-40),new THREE.Vector3(-180,0,260),new THREE.Vector3(10,0,380),
+  new THREE.Vector3(260,0,250),new THREE.Vector3(300,0,-40),new THREE.Vector3(160,0,-280),
+  new THREE.Vector3(-80,0,-330)
+], true, "centripetal");
+const solsticeCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-300,0,0),new THREE.Vector3(-230,0,360),new THREE.Vector3(0,0,520),
+  new THREE.Vector3(280,0,340),new THREE.Vector3(340,0,20),new THREE.Vector3(180,0,-300),
+  new THREE.Vector3(-100,0,-390)
+], true, "centripetal");
+const borealisCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-240,0,-180),new THREE.Vector3(-320,0,100),new THREE.Vector3(-120,0,330),
+  new THREE.Vector3(120,0,260),new THREE.Vector3(300,0,440),new THREE.Vector3(360,0,120),
+  new THREE.Vector3(180,0,-180),new THREE.Vector3(-40,0,-320)
+], true, "centripetal");
+const aetherisGPCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-330,0,-180),new THREE.Vector3(-280,0,240),new THREE.Vector3(-60,0,360),
+  new THREE.Vector3(120,0,180),new THREE.Vector3(300,0,340),new THREE.Vector3(350,0,-100),
+  new THREE.Vector3(140,0,-320),new THREE.Vector3(-100,0,-240)
+], true, "centripetal");
+const foundryCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-240,0,-100),new THREE.Vector3(-80,0,280),new THREE.Vector3(180,0,340),
+  new THREE.Vector3(340,0,100),new THREE.Vector3(180,0,-160),new THREE.Vector3(40,0,160),
+  new THREE.Vector3(-160,0,100)
+], true, "centripetal");
+
 export const TRACK_3D_CONFIGS: Track3DConfig[] = [
   {
     id: "neo-shinjuku",
@@ -188,6 +215,36 @@ export const TRACK_3D_CONFIGS: Track3DConfig[] = [
     kerbColor1: 0xec4899,
     kerbColor2: 0x22d3ee,
     buildingsCount: 66
+  }
+  {
+    id: "harborline", name: "Harborline Sprint", tagline: "Coastal Port // Container District Sprint",
+    theme: "city", totalDistanceMeters: 3900, curve: harborlineCurve, width: 24,
+    skyColor: 0x071b28, fogColor: 0x0b2433, ambientLightColor: 0x164e63, trackColor: 0x202936,
+    kerbColor1: 0x22d3ee, kerbColor2: 0xf8fafc, buildingsCount: 48
+  },
+  {
+    id: "solstice", name: "Solstice Desert Circuit", tagline: "Solstice Basin // Red Dune High-Speed Loop",
+    theme: "highway", totalDistanceMeters: 5200, curve: solsticeCurve, width: 30,
+    skyColor: 0x2a160c, fogColor: 0x3b1d10, ambientLightColor: 0x92400e, trackColor: 0x29221d,
+    kerbColor1: 0xf59e0b, kerbColor2: 0xfef3c7, buildingsCount: 22
+  },
+  {
+    id: "borealis", name: "Borealis Ridge", tagline: "Northern Range // Alpine Pass Circuit",
+    theme: "mountain", totalDistanceMeters: 4600, curve: borealisCurve, width: 20,
+    skyColor: 0x07152c, fogColor: 0x10233e, ambientLightColor: 0x1d4ed8, trackColor: 0x202a39,
+    kerbColor1: 0x60a5fa, kerbColor2: 0xe0f2fe, buildingsCount: 32
+  },
+  {
+    id: "aetheris-gp", name: "Aetheris Grand Prix", tagline: "Aetheris // Financial District Grand Prix",
+    theme: "city", totalDistanceMeters: 4850, curve: aetherisGPCurve, width: 32,
+    skyColor: 0x170d2b, fogColor: 0x21143b, ambientLightColor: 0x6d28d9, trackColor: 0x252136,
+    kerbColor1: 0xa78bfa, kerbColor2: 0x22d3ee, buildingsCount: 84
+  },
+  {
+    id: "foundry-night", name: "Foundry Night Run", tagline: "Old Foundry // Industrial Legacy Loop",
+    theme: "drag", totalDistanceMeters: 3700, curve: foundryCurve, width: 26,
+    skyColor: 0x190d20, fogColor: 0x24112b, ambientLightColor: 0x9d174d, trackColor: 0x27202c,
+    kerbColor1: 0xec4899, kerbColor2: 0xfacc15, buildingsCount: 56
   }
 ];
 

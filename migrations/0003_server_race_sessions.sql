@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS race_sessions (
   started_at TEXT NOT NULL,
   finishes_at TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'settled')),
+  career_mode INTEGER NOT NULL DEFAULT 0,
   result_json TEXT,
   settled_at TEXT
 );

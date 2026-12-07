@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Gauge, Wrench, Trophy, Users, ShieldCheck, CarFront, Flag } from "lucide-react";
+import { ArrowRight, Wrench, Trophy, CarFront, Flag } from "lucide-react";
 import neoShinjukuImg from "../assets/images/neo_shinjuku_circuit_1794752359714.jpg";
 import cyberRingImg from "../assets/images/cyber_ring_speedway_1794752360885.jpg";
 import akinaTougeImg from "../assets/images/akina_touge_pass_1794752361713.jpg";

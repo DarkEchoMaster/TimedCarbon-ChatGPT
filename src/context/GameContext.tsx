@@ -221,6 +221,7 @@ export interface FuelMissionResult {
 
 interface GameContextType {
   careerRaceCount: number;
+  careerBestFinish: number | null;
   claimCareerReward: (rewardId: string, credits: number, xp?: number) => boolean;
   vehicles: Vehicle[];
   playerProfile: PlayerProfile;
@@ -915,6 +916,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [careerRaceCount, setCareerRaceCount] = useState<number>(() => {
     try { return Math.max(0, Number(localStorage.getItem("timedcarbon_career_races")) || 0); } catch { return 0; }
   });
+  const [careerBestFinish, setCareerBestFinish] = useState<number | null>(() => {
+    try { const value = Number(localStorage.getItem("timedcarbon_career_best_finish")); return Number.isFinite(value) && value > 0 ? value : null; } catch { return null; }
+  });
+  useEffect(() => { try { if (careerBestFinish) localStorage.setItem("timedcarbon_career_best_finish", String(careerBestFinish)); } catch {} }, [careerBestFinish]);
   useEffect(() => {
     try { localStorage.setItem("timedcarbon_career_races", String(careerRaceCount)); } catch {}
   }, [careerRaceCount]);
@@ -1509,7 +1514,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       : 0;
 
     if (!isSpectatorOnly) {
-      if (playerEntry) setCareerRaceCount(prev => prev + 1);
+      if (playerEntry) {
+        setCareerRaceCount(prev => prev + 1);
+        setCareerBestFinish(prev => prev === null ? playerEntry.rank : Math.min(prev, playerEntry.rank));
+      }
       setPlayerProfile((prev) => ({
         ...prev,
         credits: prev.credits + participantRewardCredits,
@@ -3638,6 +3646,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     marketplacePartListings,
     vehicleProjects,
     careerRaceCount,
+    careerBestFinish,
     claimedCareerRewards,
     unlockedSpecializedParts,
     dailyMissions,
@@ -3647,7 +3656,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     claimedChallengeIds
   }), [
     vehicles, playerProfile, crews, myCrewId, friends, crewInvites, partsInventory,
-    marketplacePartListings, vehicleProjects, careerRaceCount, claimedCareerRewards,
+    marketplacePartListings, vehicleProjects, careerRaceCount, careerBestFinish, claimedCareerRewards,
     unlockedSpecializedParts, dailyMissions, dailyStreak, isGrandBonusClaimed,
     challengeProgressById, claimedChallengeIds
   ]);
@@ -3673,6 +3682,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           if (Array.isArray(saved.marketplacePartListings)) setMarketplacePartListings(saved.marketplacePartListings);
           if (Array.isArray(saved.vehicleProjects)) setVehicleProjects(saved.vehicleProjects);
           if (Number.isFinite(saved.careerRaceCount)) setCareerRaceCount(saved.careerRaceCount);
+          if (Number.isFinite(saved.careerBestFinish) && saved.careerBestFinish > 0) setCareerBestFinish(saved.careerBestFinish);
           if (Array.isArray(saved.claimedCareerRewards)) setClaimedCareerRewards(saved.claimedCareerRewards);
           if (saved.unlockedSpecializedParts && typeof saved.unlockedSpecializedParts === "object") setUnlockedSpecializedParts(saved.unlockedSpecializedParts);
           if (Array.isArray(saved.dailyMissions)) setDailyMissions(saved.dailyMissions);
@@ -3715,6 +3725,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   return (
     <GameContext.Provider value={{
       careerRaceCount,
+      careerBestFinish,
       claimCareerReward,
       vehicles,
       playerProfile,
@@ -3807,6 +3818,7 @@ export function useGame(): GameContextType {
   if (context === undefined) {
     return {
       careerRaceCount: 0,
+      careerBestFinish: null,
       claimCareerReward: () => false,
       vehicles: [],
       playerProfile: INITIAL_PLAYER_PROFILE,

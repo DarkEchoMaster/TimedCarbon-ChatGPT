@@ -341,7 +341,7 @@ export default function TrackSimulatorView() {
           method: "POST",
           credentials: "same-origin",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id, careerMode: Boolean(config.careerMode) })
+          body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id, careerMode: Boolean(racingPreferences?.careerMode) })
         }).then(async (response) => {
           const payload = await response.json();
           if (!response.ok) throw new Error(payload?.error || "Unable to start the server race.");
@@ -438,7 +438,7 @@ export default function TrackSimulatorView() {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id })
+        body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id, careerMode: Boolean(config.careerMode) })
       });
       const payload = await response.json();
       if (!response.ok) {

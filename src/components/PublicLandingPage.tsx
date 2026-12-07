@@ -6,8 +6,8 @@ import {
 import neoShinjukuImg from "../assets/images/neo_shinjuku_circuit_1794752359714.jpg";
 import cyberRingImg from "../assets/images/cyber_ring_speedway_1794752360885.jpg";
 import akinaTougeImg from "../assets/images/akina_touge_pass_1794752361713.jpg";
-import apexCarImg from "../assets/images/apex_gt3_blue_1787842270911.jpg";
-import kuroganeCarImg from "../assets/images/kurogane_jdm_green_1787842299844.jpg";
+import PublicRacePreview3D from "./track/PublicRacePreview3D";
+import Vehicle3DViewer from "./track/Vehicle3DViewer";
 
 type Props = { onGetStarted: () => void; onLogin: () => void };
 
@@ -156,7 +156,7 @@ export default function PublicLandingPage({ onGetStarted, onLogin }: Props) {
                 <span className="flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-400/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-rose-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" /> Race preview</span>
               </div>
               <div className="relative">
-                <img src={neoShinjukuImg} alt="Night racing circuit preview in Neo-Shinjuku" className="h-56 w-full object-cover sm:h-72" />
+                <PublicRacePreview3D />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#050811] via-transparent to-black/10" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
                   <div><p className="text-[9px] font-mono uppercase tracking-[.2em] text-cyan-300">Featured event</p><h2 className="mt-1 text-xl font-black uppercase sm:text-2xl">Midnight Circuit GP</h2><p className="mt-1 text-[10px] text-slate-300">Street circuit · Night conditions</p></div>
@@ -188,7 +188,15 @@ export default function PublicLandingPage({ onGetStarted, onLogin }: Props) {
           <Panel className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div><p className="text-[9px] font-mono uppercase tracking-[.22em] text-cyan-300">02 / Garage workshop</p><h3 className="mt-1 text-sm font-black uppercase">Build your dream garage</h3></div><Wrench className="h-5 w-5 text-cyan-300" /></div>
             <div className="relative">
-              <img src={apexCarImg} alt="Blue Apex GT3 performance car" className="h-48 w-full object-cover sm:h-52" />
+              <Vehicle3DViewer
+              vehicle={{ manufacturer: "Kestrel", model: "667 GT2", cosmetics: { paintColor: "#00d9ff", underglow: "#00d9ff", paintFinish: "metallic", spoiler: "GT Wing", bodyDecals: "Timed Carbon Livery" } }}
+              height={208}
+              autoRotate
+              interactive={false}
+              showControls={false}
+              lightingPreset="cyber"
+              className="rounded-none border-0"
+            />
               <div className="absolute inset-0 bg-gradient-to-t from-[#080d14] via-transparent to-transparent" />
               <div className="absolute bottom-3 left-4"><p className="text-[9px] font-mono uppercase tracking-[.2em] text-cyan-300">Featured build</p><h4 className="text-lg font-black uppercase">Apex GT3</h4></div>
               <span className="absolute right-4 top-4 rounded-md border border-cyan-300/30 bg-black/60 px-2.5 py-1.5 text-[9px] font-black uppercase text-cyan-200 backdrop-blur">Class A</span>
@@ -201,7 +209,15 @@ export default function PublicLandingPage({ onGetStarted, onLogin }: Props) {
           </Panel>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><img src={kuroganeCarImg} alt="Green Kurogane JDM tuner" className="h-20 w-28 rounded-lg object-cover" /><div><p className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Collection preview</p><h3 className="mt-1 text-sm font-black uppercase">Expand your lineup</h3><p className="mt-1 text-xs text-slate-400">Collect different builds and find your favorite setup.</p></div></div>
+          <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><div className="h-24 w-32 shrink-0 overflow-hidden rounded-lg"><Vehicle3DViewer
+              vehicle={{ manufacturer: "Tetsuo", model: "Type-R 4-Rotor", cosmetics: { paintColor: "#10b981", underglow: "#10b981", paintFinish: "metallic", spoiler: "GT Wing" } }}
+              height={96}
+              autoRotate
+              interactive={false}
+              showControls={false}
+              lightingPreset="cyber"
+              className="h-full rounded-lg"
+            /></div><div><p className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Collection preview</p><h3 className="mt-1 text-sm font-black uppercase">Expand your lineup</h3><p className="mt-1 text-xs text-slate-400">Collect different builds and find your favorite setup.</p></div></div>
           <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-lg border border-cyan-400/20 bg-cyan-400/5"><Sparkles className="h-8 w-8 text-cyan-300" /></div><div><p className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Personal styling</p><h3 className="mt-1 text-sm font-black uppercase">Make every detail count</h3><p className="mt-1 text-xs text-slate-400">Fine-tune the look with visual customization and decals.</p></div></div>
         </div>
       </section>

@@ -94,6 +94,21 @@ function resolvePaintHex(color: string | undefined): string {
   return PAINT_NAME_TO_HEX[color] || "#1e293b";
 }
 
+function getStickerBounds(shape: DecalStickerShape, scale: number, aspectRatio: number) {
+  const base = 30 * Math.max(0.2, scale);
+  let widthFactor = 1.8;
+  let heightFactor = 1.8;
+  if (shape === "stripe_band") { widthFactor = 1.65; heightFactor = 0.34; }
+  else if (shape === "double_stripe") { widthFactor = 1.65; heightFactor = 0.41; }
+  return { width: Math.min(88, base * widthFactor / Math.max(1, aspectRatio) + 2), height: Math.min(88, base * heightFactor + 2) };
+}
+function clampStickerPosition(shape: DecalStickerShape, scale: number, rotation: number, x: number, y: number, aspectRatio: number) {
+  const bounds = getStickerBounds(shape, scale, aspectRatio);
+  const radians = rotation * Math.PI / 180;
+  const halfW = (Math.abs(bounds.width * Math.cos(radians)) + Math.abs(bounds.height * Math.sin(radians))) / 200;
+  const halfH = (Math.abs(bounds.height * Math.cos(radians)) + Math.abs(bounds.width * Math.sin(radians))) / 200;
+  return { x: Math.max(halfW, Math.min(1 - halfW, x)), y: Math.max(halfH, Math.min(1 - halfH, y)) };
+}
 function makeStickerId(): string {
   return `stk_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }

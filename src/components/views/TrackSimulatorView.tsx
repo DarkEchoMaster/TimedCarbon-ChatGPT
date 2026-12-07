@@ -1658,10 +1658,6 @@ export default function TrackSimulatorView() {
             setIsRaceActive(true);
           }}
           onReturnToLobby={() => setCompletedRaceResult(null)}
-          onGoToMissions={() => {
-            setCompletedRaceResult(null);
-            setActiveTab("story");
-          }}
         />
       );
     }

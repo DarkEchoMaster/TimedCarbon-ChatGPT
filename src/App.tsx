@@ -190,7 +190,7 @@ type AuthUser = { id: string; username: string; email: string };
 function AuthGate() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<"signup" | "login" | null>(null);
 
   const activateUser = (user: AuthUser) => {
     const activeUserId = localStorage.getItem("timedcarbon_active_user_id");
@@ -226,9 +226,9 @@ function AuthGate() {
   if (checkingSession) {
     return <div className="min-h-screen bg-[#030308] flex items-center justify-center text-cyan-300 font-mono text-xs tracking-widest">CONNECTING TO DRIVER VAULT…</div>;
   }
-  if (!authUser) return showAuth
-    ? <AuthScreen onAuthenticated={activateUser} onBack={() => setShowAuth(false)} />
-    : <PublicLandingPage onGetStarted={() => setShowAuth(true)} onLogin={() => setShowAuth(true)} />;
+  if (!authUser) return authMode
+    ? <AuthScreen initialMode={authMode} onAuthenticated={activateUser} onBack={() => setAuthMode(null)} />
+    : <PublicLandingPage onGetStarted={() => setAuthMode("signup")} onLogin={() => setAuthMode("login")} />;
   return <GameProvider><MainLayout onSignOut={signOut} /></GameProvider>;
 }
 

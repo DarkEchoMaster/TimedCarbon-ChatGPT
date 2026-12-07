@@ -51,10 +51,9 @@ const getStoryVehiclePrice = (model: ManufacturerModelBlueprint) => {
     rarity: model.rarity,
     discipline: model.discipline === "all" ? "gt" : model.discipline
   }).priceCr;
-  // Credit prices are tuned around a long-form career: rare cars are attainable early,
-  // while legendary factory flagships represent months of earned progression.
-  const rarityMultiplier = model.rarity === "Rare" ? 40 : model.rarity === "Epic" ? 300 : 600;
-  return Math.round(economyPrice * rarityMultiplier);
+  // The economy profile is the source of truth. Do not multiply prices again here:
+  // doing so pushed factory vehicles into the billions and broke career progression.
+  return economyPrice;
 };
 
 const getStoryUnlockLevel = (rarity: FactoryVehicleOffer["rarity"]) => rarity === "Rare" ? 1 : rarity === "Epic" ? 3 : 6;
@@ -480,6 +479,30 @@ const MANUFACTURER_CATALOG_MODELS: Record<string, ManufacturerModelBlueprint[]> 
     }
   ]
 };
+
+
+// Additional factory models: one new progression target for every manufacturer.
+const EXPANSION_CATALOG_MODELS: Record<string, ManufacturerModelBlueprint[]> = {
+  Kestrel: [{ model: "Kestrel Vortex GT-R", tagline: "Twin-turbo endurance coupe with active aero and carbon monocoque", rarity: "Legendary", baseCPR: 860, horsepower: 1080, topSpeedMph: 252, priceCrystals: 0, priceCr: 0, discipline: "gt" }],
+  Mercer: [{ model: "Mercer Sovereign 6.2", tagline: "Hand-built grand touring V8 with lightweight heritage chassis", rarity: "Epic", baseCPR: 790, horsepower: 720, topSpeedMph: 216, priceCrystals: 0, priceCr: 0, discipline: "classic" }],
+  Tetsuo: [{ model: "Tetsuo Kaijin R", tagline: "High-revving AWD street prototype with sequential twin turbocharging", rarity: "Legendary", baseCPR: 855, horsepower: 1020, topSpeedMph: 246, priceCrystals: 0, priceCr: 0, discipline: "jdm" }],
+  Vettori: [{ model: "Vettori Tempesta", tagline: "Mid-engine V12 track special with active underbody aero", rarity: "Legendary", baseCPR: 870, horsepower: 1120, topSpeedMph: 258, priceCrystals: 0, priceCr: 0, discipline: "hyper" }],
+  Caliber: [{ model: "Caliber Rampage 900", tagline: "Supercharged street truck with reinforced drag chassis", rarity: "Legendary", baseCPR: 845, horsepower: 1200, topSpeedMph: 232, priceCrystals: 0, priceCr: 0, discipline: "muscle" }],
+  Kyber: [{ model: "Kyber Singularity X", tagline: "Quad-motor electric hypercar with adaptive torque vectoring", rarity: "Legendary", baseCPR: 875, horsepower: 1450, topSpeedMph: 265, priceCrystals: 0, priceCr: 0, discipline: "hyper" }],
+  Bruckner: [{ model: "Bruckner 911 RSR-X", tagline: "Rear-engine flat-six endurance racer with lightweight aero package", rarity: "Legendary", baseCPR: 850, horsepower: 900, topSpeedMph: 244, priceCrystals: 0, priceCr: 0, discipline: "gt" }],
+  Echelon: [{ model: "Echelon Valkyrie LM", tagline: "Le Mans-derived ground-effect prototype with hybrid boost", rarity: "Legendary", baseCPR: 880, horsepower: 1180, topSpeedMph: 270, priceCrystals: 0, priceCr: 0, discipline: "hyper" }],
+  Acheron: [{ model: "Acheron Nightfall V12", tagline: "Carbon-titanium V12 flagship built for high-speed circuit dominance", rarity: "Legendary", baseCPR: 875, horsepower: 1250, topSpeedMph: 268, priceCrystals: 0, priceCr: 0, discipline: "hyper" }],
+  Hellion: [{ model: "Hellion Baja-X Raptor", tagline: "Long-travel trophy truck with twin-turbo desert endurance package", rarity: "Legendary", baseCPR: 835, horsepower: 1320, topSpeedMph: 225, priceCrystals: 0, priceCr: 0, discipline: "muscle" }],
+  Bramwell: [{ model: "Bramwell Sovereign GT", tagline: "Coachbuilt V12 grand tourer with active suspension and carbon aero", rarity: "Legendary", baseCPR: 850, horsepower: 940, topSpeedMph: 248, priceCrystals: 0, priceCr: 0, discipline: "classic" }],
+  Celeris: [{ model: "Celeris V10 R-Spec", tagline: "Naturally aspirated high-revving V10 lightweight track special", rarity: "Legendary", baseCPR: 865, horsepower: 1040, topSpeedMph: 255, priceCrystals: 0, priceCr: 0, discipline: "hyper" }],
+  Kaze: [{ model: "Kaze Shogun GT-R", tagline: "AWD time-attack coupe with forged internals and active aero", rarity: "Epic", baseCPR: 810, horsepower: 760, topSpeedMph: 226, priceCrystals: 0, priceCr: 0, discipline: "jdm" }],
+  Kranz: [{ model: "Kranz M8 CSL GT", tagline: "Twin-turbo V8 grand touring coupe with full carbon competition pack", rarity: "Legendary", baseCPR: 855, horsepower: 980, topSpeedMph: 250, priceCrystals: 0, priceCr: 0, discipline: "gt" }],
+  Verona: [{ model: "Verona FXX Corse", tagline: "Hybrid V12 track flagship with race-derived energy recovery", rarity: "Legendary", baseCPR: 885, horsepower: 1180, topSpeedMph: 272, priceCrystals: 0, priceCr: 0, discipline: "hyper" }],
+  Hoshino: [{ model: "Hoshino Skyline RZ-X", tagline: "Omori Works AWD flagship with reinforced VR powertrain", rarity: "Legendary", baseCPR: 850, horsepower: 1050, topSpeedMph: 248, priceCrystals: 0, priceCr: 0, discipline: "jdm" }]
+};
+Object.entries(EXPANSION_CATALOG_MODELS).forEach(([manufacturer, models]) => {
+  MANUFACTURER_CATALOG_MODELS[manufacturer]?.push(...models);
+});
 
 const DISCIPLINE_OPTIONS: { id: DisciplineFilter; label: string }[] = [
   { id: "all", label: "All Manufacturers (16)" },

@@ -44,13 +44,18 @@ interface FactoryShowroomViewProps {
   initialSubTab?: string;
 }
 
-const getStoryVehiclePrice = (model: ManufacturerModelBlueprint) =>
-  calculateVehicleEconomyProfile({
+const getStoryVehiclePrice = (model: ManufacturerModelBlueprint) => {
+  const economyPrice = calculateVehicleEconomyProfile({
     horsepower: model.horsepower,
     topSpeedMph: model.topSpeedMph,
     rarity: model.rarity,
     discipline: model.discipline === "all" ? "gt" : model.discipline
   }).priceCr;
+  // Credit prices are tuned around a long-form career: rare cars are attainable early,
+  // while legendary factory flagships represent months of earned progression.
+  const rarityMultiplier = model.rarity === "Rare" ? 40 : model.rarity === "Epic" ? 300 : 600;
+  return Math.round(economyPrice * rarityMultiplier);
+};
 
 const getStoryUnlockLevel = (rarity: FactoryVehicleOffer["rarity"]) => rarity === "Rare" ? 1 : rarity === "Epic" ? 3 : 6;
 
@@ -569,7 +574,7 @@ export default function FactoryShowroomView({ initialSubTab = "storefront" }: Fa
         horsepower: bp.horsepower,
         topSpeedMph: bp.topSpeedMph,
         priceCrystals: economy.priceCrystals,
-        priceCr: economy.priceCr,
+        priceCr: getStoryVehiclePrice(bp),
         paintColor: selectedCatalog.accentColor
       };
     }).sort((a, b) => a.priceCr - b.priceCr);

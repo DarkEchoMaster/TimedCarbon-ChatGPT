@@ -13,7 +13,7 @@ import { UserRound, CarFront, Trophy, Flag, ChevronRight, Target, Award } from "
 
 export default function ProfileView() {
   const {
-    playerProfile, vehicles, myCrewId, botChallenges,
+    playerProfile, vehicles, myCrewId,
     careerRaceCount, setActiveTab
   } = useGame();
   const [showPilotLocker, setShowPilotLocker] = useState(false);
@@ -26,7 +26,6 @@ export default function ProfileView() {
     () => CYBER_PORTRAITS.find((portrait) => portrait.avatar === playerProfile.avatarUrl) || CYBER_PORTRAITS[0],
     [playerProfile.avatarUrl]
   );
-  const completedSectors = botChallenges.filter((challenge) => challenge.isCompleted).length;
   const unlockedAchievements = ACHIEVEMENT_UNLOCKS.filter(
     (achievement) =>
       achievement.isSatisfied(playerProfile, vehicles, myCrewId) ||

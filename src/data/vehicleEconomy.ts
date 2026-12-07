@@ -98,10 +98,11 @@ export function calculateVehicleEconomyProfile(input: {
     Legendary: 1.16
   };
   const rarity = input.rarity || "Rare";
-  // Long-form career economy: entry builds remain attainable, while elite flagships
-  // sit in the multi-million-credit range and represent months of earned progression.
-  const economyIndex = Math.pow(clamp((performanceScore - 0.25) / 0.35, 0, 1), 2.5);
-  const priceCr = roundTo((25000 + economyIndex * 11000000) * rarityMultiplier[rarity], 5000);
+  // Keep the full vehicle ladder inside a readable 8,000–3,000,000 CR range.
+  // The curved scale makes entry cars attainable while reserving multi-million
+  // prices for the very highest-performance factory flagships.
+  const economyIndex = Math.pow(clamp((performanceScore - 0.25) / 0.5, 0, 1), 2);
+  const priceCr = roundTo((7500 + economyIndex * 2575000) * rarityMultiplier[rarity], 5000);
   const priceCrystals = roundTo(priceCr / 100, 5);
 
   return { baseCPR, vehicleClass, priceCr, priceCrystals, performanceScore };

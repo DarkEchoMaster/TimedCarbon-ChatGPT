@@ -233,7 +233,7 @@ export function buildDynamicBotChallenges(params: {
     aiBossName: "Elena Rostova (Bot)",
     aiBossCar: "Vettori Stradale MK7",
     rewards: {
-      credits: scaleCr(14000),
+      credits: scaleCr(5000),
       fuel: scaleFuel(350),
       xp: scaleXp(1800)
     }
@@ -257,7 +257,7 @@ export function buildDynamicBotChallenges(params: {
     aiBossName: "Drakon-01 (Bot)",
     aiBossCar: "Caliber Thor Supercharger",
     rewards: {
-      credits: scaleCr(18500),
+      credits: scaleCr(10000),
       fuel: scaleFuel(450),
       xp: scaleXp(2400),
       part: EXCLUSIVE_PARTS.CERAMIC_ROTOR
@@ -282,7 +282,7 @@ export function buildDynamicBotChallenges(params: {
     aiBossName: "Zero-X Prototype (Bot)",
     aiBossCar: "Acheron Blackout GT",
     rewards: {
-      credits: scaleCr(28000),
+      credits: scaleCr(15000),
       fuel: scaleFuel(700),
       xp: scaleXp(3600),
       part: EXCLUSIVE_PARTS.GRAND_TWIN_TURBO

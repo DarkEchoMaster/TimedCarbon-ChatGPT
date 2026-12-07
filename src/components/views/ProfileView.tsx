@@ -13,7 +13,7 @@ import { UserRound, CarFront, Trophy, Flag, ChevronRight, Target, Award } from "
 
 export default function ProfileView() {
   const {
-    playerProfile, vehicles, myCrewId, botChallenges, dailyMissions, dailyStreak,
+    playerProfile, vehicles, myCrewId, botChallenges,
     careerRaceCount, setActiveTab
   } = useGame();
   const [showPilotLocker, setShowPilotLocker] = useState(false);
@@ -26,7 +26,6 @@ export default function ProfileView() {
     () => CYBER_PORTRAITS.find((portrait) => portrait.avatar === playerProfile.avatarUrl) || CYBER_PORTRAITS[0],
     [playerProfile.avatarUrl]
   );
-  const completedMissions = dailyMissions.filter((mission) => mission.isCompleted).length;
   const completedSectors = botChallenges.filter((challenge) => challenge.isCompleted).length;
   const unlockedAchievements = ACHIEVEMENT_UNLOCKS.filter(
     (achievement) =>
@@ -103,11 +102,11 @@ export default function ProfileView() {
           <Award className="h-5 w-5 text-cyan-300" />
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <button type="button" onClick={() => setActiveTab("story")}
+          <button type="button" onClick={() => setActiveTab("race")}
             className="flex min-h-14 items-center justify-between rounded-lg border border-white/10 bg-white/[.03] px-4 text-left transition-colors hover:bg-white/[.07]">
             <span>
-              <span className="block text-xs font-bold text-white">Career missions</span>
-              <span className="mt-1 block text-[11px] text-slate-400">Continue your story and objectives</span>
+              <span className="block text-xs font-bold text-white">The Underground campaign</span>
+              <span className="mt-1 block text-[11px] text-slate-400">Open campaign chapters and unlock new circuits</span>
             </span>
             <ChevronRight className="h-4 w-4 text-cyan-300" />
           </button>
@@ -125,7 +124,7 @@ export default function ProfileView() {
       </section>
 
       <p className="px-1 text-center text-[10px] font-mono text-slate-500">
-        {dailyStreak > 0 ? `${dailyStreak}-day activity streak` : "Your racing career. Your progress."}
+        "Your campaign progress and driver statistics are saved to your profile."
       </p>
     </main>
   );

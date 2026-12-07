@@ -26,6 +26,7 @@ export interface RaceSelectionLobbyProps {
     weather: "night" | "rain" | "fog";
     aiGridSize: number;
     rivalName?: string;
+    careerMode?: boolean;
   }) => void;
   initialMode?: "3d-grandprix" | "topdown" | "drag";
   initialTrackId?: string;
@@ -72,8 +73,8 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace, initia
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(initialTrackId || null);
   const progress = Math.min(100, Math.round((careerRaceCount / 3000) * 100));
 
-  const startTrack = (trackId: string, rivalName?: string) => {
-    onStartRace({ mode: "3d-grandprix", trackId, weather, aiGridSize: 10, rivalName });
+  const startTrack = (trackId: string, rivalName?: string, careerMode = false) => {
+    onStartRace({ mode: "3d-grandprix", trackId, weather, aiGridSize: 10, rivalName, careerMode });
   };
 
   return (
@@ -139,7 +140,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace, initia
                     </div>
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="text-[10px] text-slate-400">{chapter.objective}<div className="mt-1 text-emerald-300">Chapter reward: {chapter.reward}</div></div>
-                      <button type="button" disabled={!unlocked} onClick={() => startTrack(chapter.trackId, chapter.rival)} className="shrink-0 rounded-xl bg-purple-500 px-4 py-2.5 text-xs font-black uppercase text-white hover:bg-purple-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-slate-500"><Play className="mr-1 inline h-3.5 w-3.5" />{unlocked ? "Enter chapter" : careerRaceCount < chapter.races ? `Unlock at ${chapter.races.toLocaleString()} races` : `Need top ${chapter.position}`}</button>
+                      <button type="button" disabled={!unlocked} onClick={() => startTrack(chapter.trackId, chapter.rival, true)} className="shrink-0 rounded-xl bg-purple-500 px-4 py-2.5 text-xs font-black uppercase text-white hover:bg-purple-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-slate-500"><Play className="mr-1 inline h-3.5 w-3.5" />{unlocked ? "Enter chapter" : careerRaceCount < chapter.races ? `Unlock at ${chapter.races.toLocaleString()} races` : `Need top ${chapter.position}`}</button>
                     </div>
                   </div>
                 </article>

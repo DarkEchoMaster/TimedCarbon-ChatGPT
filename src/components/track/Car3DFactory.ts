@@ -18,6 +18,34 @@ import { resolveCarArchetype, CarArchetype } from "../VehicleRender";
 import { createDefaultCosmetics } from "../../data/genesisData";
 import { drawZoneStickers, getStickersForZone } from "../../utils/decalStickerRenderer";
 
+const SIDE_DECAL_ARCHETYPE_DIMENSIONS: Record<CarArchetype, { wheelbase: number; carHeight: number; isTruck: boolean }> = {
+  gt3_prototype: { wheelbase: 2.66, carHeight: 1.08, isTruck: false },
+  british_gt: { wheelbase: 2.76, carHeight: 1.12, isTruck: false },
+  american_muscle: { wheelbase: 2.74, carHeight: 1.24, isTruck: false },
+  truck_sport: { wheelbase: 3.06, carHeight: 1.44, isTruck: true },
+  truck_trophy: { wheelbase: 3.16, carHeight: 1.62, isTruck: true },
+  italian_super: { wheelbase: 2.70, carHeight: 1.03, isTruck: false },
+  boxer_track: { wheelbase: 2.50, carHeight: 1.18, isTruck: false },
+  vintage_speedster: { wheelbase: 2.54, carHeight: 1.04, isTruck: false },
+  outlaw_dragster: { wheelbase: 2.78, carHeight: 1.18, isTruck: false },
+  luxury_hyper: { wheelbase: 2.90, carHeight: 1.04, isTruck: false },
+  cyber_hyper: { wheelbase: 2.92, carHeight: 1.02, isTruck: false },
+  jdm_tuner: { wheelbase: 2.62, carHeight: 1.12, isTruck: false },
+  scion_tuner: { wheelbase: 2.54, carHeight: 1.15, isTruck: false },
+  bmw_gt: { wheelbase: 2.74, carHeight: 1.22, isTruck: false },
+  ferrari_berlinetta: { wheelbase: 2.70, carHeight: 1.02, isTruck: false },
+  nissan_gtr: { wheelbase: 2.74, carHeight: 1.22, isTruck: false },
+  stealth_fighter: { wheelbase: 2.84, carHeight: 1.04, isTruck: false }
+};
+
+export function getVehicleSideDecalAspect(vehicle: Pick<Vehicle, "manufacturer" | "model">): number {
+  const archetype = resolveCarArchetype(vehicle.manufacturer, vehicle.model);
+  const dims = SIDE_DECAL_ARCHETYPE_DIMENSIONS[archetype] || SIDE_DECAL_ARCHETYPE_DIMENSIONS.gt3_prototype;
+  const doorWidth = dims.wheelbase * (dims.isTruck ? 0.42 : 0.58);
+  const doorHeight = dims.carHeight * (dims.isTruck ? 0.22 : 0.28);
+  return doorWidth / doorHeight;
+}
+
 export interface CarLiveMaterialRefs {
   paintMaterial: THREE.MeshPhysicalMaterial;
   glassMaterial: THREE.MeshPhysicalMaterial;
@@ -3063,7 +3091,10 @@ export function create3DVehicleMesh(
 
   const buildSideTexFor = (zone: "left_side" | "right_side") => {
     if (!hasSidePattern && !hasDoorText && !hasZoneStickers(zone)) return null;
-    return getCachedCanvasTex(`${zone}|${decalBaseSig}`, 512, 256, (ctx, w, h) => {
+    const sideAspect = doorW / doorH;
+    const textureWidth = 1024;
+    const textureHeight = Math.max(128, Math.round(textureWidth / sideAspect));
+    return getCachedCanvasTex(`${zone}|${decalBaseSig}|${sideAspect.toFixed(3)}`, textureWidth, textureHeight, (ctx, w, h) => {
       ctx.save();
       ctx.globalAlpha = decalOpacity;
       if (hasSidePattern) {

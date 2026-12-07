@@ -3000,7 +3000,15 @@ export function create3DVehicleMesh(
   const patternOnRear = !decalPatternLow.includes("none") && (decalPlacement === "full" || decalPlacement === "rear");
 
   if (patternOnTop || hasZoneStickers("hood")) {
-    const hoodTex = getCachedCanvasTex(`hood|${decalBaseSig}`, 512, 512, (ctx, w, h) => {
+    const hoodPts = silhouette.hoodSpanPoints;
+    const hoodStartZ = hoodPts[0][0];
+    const hoodEndZ = hoodPts[hoodPts.length - 1][0];
+    const hoodLen = Math.abs(hoodStartZ - hoodEndZ);
+    const decalHoodW = archetype === "boxer_track" ? fittedHoodW * 0.88 : fittedHoodW * 0.85;
+    const hoodAspect = decalHoodW / Math.max(0.1, hoodLen);
+    const hoodTextureWidth = 1024;
+    const hoodTextureHeight = Math.max(128, Math.round(hoodTextureWidth / hoodAspect));
+    const hoodTex = getCachedCanvasTex(`hood|${decalBaseSig}|${hoodAspect.toFixed(3)}`, hoodTextureWidth, hoodTextureHeight, (ctx, w, h) => {
       if (patternOnTop) drawTopPattern(ctx, w, h);
       drawZoneStickers(ctx, customStickers, "hood", w, h);
     });
@@ -3014,11 +3022,6 @@ export function create3DVehicleMesh(
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2
       });
-      const hoodPts = silhouette.hoodSpanPoints;
-      const hoodStartZ = hoodPts[0][0];
-      const hoodEndZ = hoodPts[hoodPts.length - 1][0];
-      const hoodLen = Math.abs(hoodStartZ - hoodEndZ);
-      const decalHoodW = archetype === "boxer_track" ? fittedHoodW * 0.88 : fittedHoodW * 0.85;
       const hoodPlane = new THREE.PlaneGeometry(decalHoodW, hoodLen, 4, 8);
       const pos = hoodPlane.attributes.position;
       for (let i = 0; i < pos.count; i++) {
@@ -3036,7 +3039,12 @@ export function create3DVehicleMesh(
   }
 
   if ((patternOnTop || hasZoneStickers("roof")) && archetype !== "vintage_speedster") {
-    const roofTex = getCachedCanvasTex(`roof|${decalBaseSig}`, 512, 512, (ctx, w, h) => {
+    const roofWidth = carWidth * silhouette.cabinWidthScale * 0.70;
+    const roofLength = carLength * (isTruck ? 0.15 : 0.22);
+    const roofAspect = roofWidth / Math.max(0.1, roofLength);
+    const roofTextureWidth = 1024;
+    const roofTextureHeight = Math.max(128, Math.round(roofTextureWidth / roofAspect));
+    const roofTex = getCachedCanvasTex(`roof|${decalBaseSig}|${roofAspect.toFixed(3)}`, roofTextureWidth, roofTextureHeight, (ctx, w, h) => {
       if (patternOnTop) drawTopPattern(ctx, w, h);
       drawZoneStickers(ctx, customStickers, "roof", w, h);
     });
@@ -3051,7 +3059,7 @@ export function create3DVehicleMesh(
         polygonOffsetUnits: -2
       });
       const roofOverlay = new THREE.Mesh(
-        new THREE.PlaneGeometry(carWidth * silhouette.cabinWidthScale * 0.70, carLength * (isTruck ? 0.15 : 0.22)),
+        new THREE.PlaneGeometry(roofWidth, roofLength),
         roofDecalMat
       );
       roofOverlay.rotation.x = -Math.PI / 2;
@@ -3063,7 +3071,13 @@ export function create3DVehicleMesh(
   const truckTrunkStr = (cosmetics.trunk || "").toLowerCase();
   const truckHasCoveredBed = truckTrunkStr.includes("tonneau") || truckTrunkStr.includes("trifold") || truckTrunkStr.includes("fastback");
   if ((patternOnRear || hasZoneStickers("rear")) && (!isTruck || truckHasCoveredBed)) {
-    const rearTex = getCachedCanvasTex(`rear|${decalBaseSig}`, 512, 320, (ctx, w, h) => {
+    const deckS = sampleProfileSurface(silhouette.upperSurfacePoints, env.trunkMidZ);
+    const rearDeckW = deckWidthAtZ(env.trunkMidZ) * 0.60;
+    const rearDeckLength = env.trunkLen * (isTruck ? 0.68 : 0.85);
+    const rearAspect = rearDeckW / Math.max(0.1, rearDeckLength);
+    const rearTextureWidth = 1024;
+    const rearTextureHeight = Math.max(128, Math.round(rearTextureWidth / rearAspect));
+    const rearTex = getCachedCanvasTex(`rear|${decalBaseSig}|${rearAspect.toFixed(3)}`, rearTextureWidth, rearTextureHeight, (ctx, w, h) => {
       if (patternOnRear) drawTopPattern(ctx, w, h);
       drawZoneStickers(ctx, customStickers, "rear", w, h);
     });
@@ -3077,9 +3091,7 @@ export function create3DVehicleMesh(
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2
       });
-      const deckS = sampleProfileSurface(silhouette.upperSurfacePoints, env.trunkMidZ);
-      const rearDeckW = deckWidthAtZ(env.trunkMidZ) * 0.60;
-      const rearOverlay = new THREE.Mesh(new THREE.PlaneGeometry(rearDeckW, env.trunkLen * (isTruck ? 0.68 : 0.85)), rearDecalMat);
+      const rearOverlay = new THREE.Mesh(new THREE.PlaneGeometry(rearDeckW, rearDeckLength), rearDecalMat);
       rearOverlay.rotation.x = -Math.PI / 2 + deckS.pitch;
       rearOverlay.position.set(0, bodyBaseY + deckS.y + (isTruck ? 0.052 : 0.028), env.trunkMidZ);
       group.add(rearOverlay);
@@ -3248,7 +3260,12 @@ export function create3DVehicleMesh(
     const wsMidZ = (wsTopPt[0] + wsBotPt[0]) / 2;
     const wsMidY = bodyBaseY + (wsTopPt[1] + wsBotPt[1]) / 2 + 0.026;
 
-    const wsWrapTex = getCachedCanvasTex(`ws|${wsBanner}|${decalBaseSig}`, 640, 280, (ctx, w, h) => {
+    const windshieldWidth = carWidth * silhouette.cabinWidthScale * 0.86;
+    const windshieldHeight = wsSlopeLen * 0.88;
+    const windshieldAspect = windshieldWidth / Math.max(0.1, windshieldHeight);
+    const windshieldTextureWidth = 1024;
+    const windshieldTextureHeight = Math.max(128, Math.round(windshieldTextureWidth / windshieldAspect));
+    const wsWrapTex = getCachedCanvasTex(`ws|${wsBanner}|${decalBaseSig}|${windshieldAspect.toFixed(3)}`, windshieldTextureWidth, windshieldTextureHeight, (ctx, w, h) => {
       if (hasWsBanner) {
         ctx.fillStyle = "rgba(9, 13, 22, 0.92)";
         ctx.fillRect(0, 0, w, h * 0.26);
@@ -3274,7 +3291,7 @@ export function create3DVehicleMesh(
         polygonOffsetUnits: -3
       });
       const wsWrapMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(carWidth * silhouette.cabinWidthScale * 0.86, wsSlopeLen * 0.88),
+        new THREE.PlaneGeometry(windshieldWidth, windshieldHeight),
         wsWrapMat
       );
       wsWrapMesh.position.set(0, wsMidY, wsMidZ + 0.014);

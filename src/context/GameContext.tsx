@@ -203,6 +203,7 @@ export interface RacingPreferences {
   weather?: "clear" | "rain" | "fog";
   raceEvent?: TrackRaceEvent;
   challengeId?: string;
+  careerMode?: boolean;
 }
 
 export interface FuelMissionResult {
@@ -1510,7 +1511,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     challengeId?: string;
   }): RaceSettlementSummary => {
     const { raceId, trackName, standings, isSpectatorOnly, challengeId, careerMode = false } = params;
-    const creditsByRank = [4500, 3800, 3300, 2800, 2400, 2100, 1800, 1550, 1300, 1100];
+    const creditsByRank = [2400, 2100, 1900, 1700, 1500, 1300, 1100, 950, 800, 650];
     const fuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
     const standingsWithRewards = standings.map((entry) => ({
       ...entry,

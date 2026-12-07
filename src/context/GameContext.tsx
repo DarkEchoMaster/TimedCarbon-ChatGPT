@@ -1840,12 +1840,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   // Upgrade part inside Garage (cost is deducted from CR credits!)
   const installPart = (vehicleId: string, partKey: keyof VehicleParts, level: any) => {
     // Upgrades cost Credits (CR) depending on level
+    // Keep purchase deductions aligned with the prices displayed in GarageView.
     const costMap: Record<string, number> = {
       "Stock": 0,
-      "Street": 30000,
-      "Sport": 90000,
-      "Race": 270000,
-      "Exotic": 800000
+      "Street": 1200,
+      "Sport": 2800,
+      "Race": 5500,
+      "Exotic": 12000
     };
     const cost = costMap[level] || 0;
 

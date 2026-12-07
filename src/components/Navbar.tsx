@@ -57,9 +57,6 @@ const prefetchViewChunk = (id: string) => {
     case "crews":
       import("./views/CrewsView");
       break;
-    case "story":
-      import("./views/StoryView");
-      break;
     case "career":
       import("./views/CareerView");
       break;

@@ -13,7 +13,7 @@ export interface RaceResultsPageProps {
   onWatchReplay: () => void;
   onRaceAgain: () => void;
   onReturnToLobby: () => void;
-  onGoToMissions?: () => void;
+  onGoToCampaign?: () => void;
 }
 
 export default function RaceResultsPage({
@@ -21,7 +21,7 @@ export default function RaceResultsPage({
   onWatchReplay,
   onRaceAgain,
   onReturnToLobby,
-  onGoToMissions
+  onGoToCampaign
 }: RaceResultsPageProps) {
   const podium = summary.standings.slice(0, 3);
   const playerEntry = summary.standings.find((entry) => entry.isPlayer);
@@ -152,7 +152,7 @@ export default function RaceResultsPage({
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={onWatchReplay} className="px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-xs font-bold uppercase">Watch Replay</button>
         <button type="button" onClick={onRaceAgain} className="px-4 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-black uppercase"><RotateCcw className="w-4 h-4 inline mr-1" />Race Again</button>
-        {onGoToMissions && <button type="button" onClick={onGoToMissions} className="px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold uppercase">View Missions</button>}
+        {onGoToCampaign && <button type="button" onClick={onGoToCampaign} className="px-4 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold uppercase">View Campaign</button>}
         <button type="button" onClick={onReturnToLobby} className="px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-bold uppercase"><LogOut className="w-4 h-4 inline mr-1" />Return to Lobby</button>
       </div>
     </div>

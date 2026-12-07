@@ -195,7 +195,6 @@ export default function TrackSimulatorView() {
     setSelectedVehicleId,
     playerProfile,
     racingPreferences,
-    recordDailyMissionProgress,
     setActiveTab
   } = useGame();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -1034,10 +1033,7 @@ export default function TrackSimulatorView() {
                 }
               }, 650);
 
-              recordDailyMissionProgress("race_completed");
-              recordDailyMissionProgress("top_speed", p.speedMph);
               if (p.reactionTime !== null) {
-                recordDailyMissionProgress("drag_reaction", p.reactionTime);
               }
 
               const playerTimeSec = p.elapsedTimeMs / 1000;
@@ -1658,10 +1654,6 @@ export default function TrackSimulatorView() {
             setIsRaceActive(true);
           }}
           onReturnToLobby={() => setCompletedRaceResult(null)}
-          onGoToMissions={() => {
-            setCompletedRaceResult(null);
-            setActiveTab("story");
-          }}
         />
       );
     }

@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 
 type AuthUser = { id: string; username: string; email: string };
-type Props = { onAuthenticated: (user: AuthUser) => void };
+type Props = { onAuthenticated: (user: AuthUser) => void; onBack?: () => void; initialMode?: "login" | "signup" };
 
-export default function AuthScreen({ onAuthenticated }: Props) {
-  const [mode, setMode] = useState<"login" | "signup">("signup");
+export default function AuthScreen({ onAuthenticated, onBack, initialMode = "signup" }: Props) {
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,6 +38,7 @@ export default function AuthScreen({ onAuthenticated }: Props) {
       <div className="absolute -top-40 -right-20 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-40 -left-20 w-96 h-96 rounded-full bg-fuchsia-500/10 blur-3xl pointer-events-none" />
       <section className="relative z-10 w-full max-w-md border border-white/10 bg-[#090b14]/95 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        {onBack && <button type="button" onClick={onBack} className="mb-5 text-xs font-bold uppercase tracking-wider text-cyan-300 hover:text-cyan-200">← Back to Timed Carbon</button>}
         <div className="text-center mb-8">
           <div className="mx-auto mb-4 w-12 h-12 rounded-xl border border-cyan-400/40 bg-cyan-400/10 flex items-center justify-center text-cyan-300 font-black text-xl">TC</div>
           <p className="text-xs tracking-[.35em] text-cyan-300 font-mono mb-2">TIMED CARBON</p>

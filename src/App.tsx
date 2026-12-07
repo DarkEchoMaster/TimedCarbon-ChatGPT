@@ -12,13 +12,13 @@ import HomeView from "./components/views/HomeView";
 import SiteDirectoryPanel from "./components/ui/SiteDirectoryPanel";
 import cyberDystopianBg from "./assets/images/cyber_dystopian_bg_1787670278347.jpg";
 import AuthScreen from "./components/AuthScreen";
+import PublicLandingPage from "./components/PublicLandingPage";
 
 // Code-split dynamic imports for massive speedup of initial page load
 const CollectionView = lazy(() => import("./components/views/CollectionView"));
 const VehicleDetailsView = lazy(() => import("./components/views/VehicleDetailsView"));
 const GarageView = lazy(() => import("./components/views/GarageView"));
 const PartsWorkshopView = lazy(() => import("./components/views/PartsWorkshopView"));
-const StoryView = lazy(() => import("./components/views/StoryView"));
 const CareerView = lazy(() => import("./components/views/CareerView"));
 const CompetitiveView = lazy(() => import("./components/views/CompetitiveView"));
 const TrackSimulatorView = lazy(() => import("./components/views/TrackSimulatorView"));
@@ -86,8 +86,6 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
       case "inventory":
       case "parts":
         return <PartsWorkshopView />;
-      case "story":
-        return <StoryView />;
       case "career":
         return <CareerView />;
       case "competitive":
@@ -189,6 +187,7 @@ type AuthUser = { id: string; username: string; email: string };
 function AuthGate() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [authMode, setAuthMode] = useState<"signup" | "login" | null>(null);
 
   const activateUser = (user: AuthUser) => {
     const activeUserId = localStorage.getItem("timedcarbon_active_user_id");
@@ -224,7 +223,9 @@ function AuthGate() {
   if (checkingSession) {
     return <div className="min-h-screen bg-[#030308] flex items-center justify-center text-cyan-300 font-mono text-xs tracking-widest">CONNECTING TO DRIVER VAULT…</div>;
   }
-  if (!authUser) return <AuthScreen onAuthenticated={activateUser} />;
+  if (!authUser) return authMode
+    ? <AuthScreen initialMode={authMode} onAuthenticated={activateUser} onBack={() => setAuthMode(null)} />
+    : <PublicLandingPage onGetStarted={() => setAuthMode("signup")} onLogin={() => setAuthMode("login")} />;
   return <GameProvider><MainLayout onSignOut={signOut} /></GameProvider>;
 }
 

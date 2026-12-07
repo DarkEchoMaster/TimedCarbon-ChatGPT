@@ -5,7 +5,6 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useGame } from "../../context/GameContext";
-import GarageDriveSpot, { DriveMode } from "../GarageDriveSpot";
 import Vehicle3DViewer from "../track/Vehicle3DViewer";
 import Part3DViewer from "../track/Part3DViewer";
 import Part3DThumbnail from "../track/Part3DThumbnail";
@@ -318,8 +317,7 @@ type TopCategoryId =
   | "paint_lights"
   | "decals_livery"
   | "exhaust"
-  | "saved_designs"
-  | "drive";
+  | "saved_designs";
 
 function HorizontalScrollRow({
   children,
@@ -507,7 +505,6 @@ export default function GarageView() {
 
   // Top-level Horizontal Category & Sub-Category State
   const [topCategory, setTopCategory] = useState<TopCategoryId>("performance");
-  const [driveInitialMode, setDriveInitialMode] = useState<DriveMode>("drag_test");
   const [subCategoryByTop, setSubCategoryByTop] = useState<Record<TopCategoryId, string>>({
     performance: "engine",
     body_aero: "body_kits",
@@ -516,8 +513,7 @@ export default function GarageView() {
     paint_lights: "paint_color",
     decals_livery: "wrap_studio",
     exhaust: "exhaust_systems",
-    saved_designs: "saved",
-    drive: "drive"
+    saved_designs: "saved"
   });
 
   const activeSubCategory = subCategoryByTop[topCategory] || "";
@@ -525,26 +521,14 @@ export default function GarageView() {
     setSubCategoryByTop((prev) => ({ ...prev, [topCategory]: subId }));
   };
 
-  const handleEnterGarageWithCar = (carId: string, startInDragTest = false) => {
+  const handleEnterGarageWithCar = (carId: string) => {
     setActiveCarId(carId);
     setSelectedVehicleId(carId);
-    if (startInDragTest) {
-      setDriveInitialMode("drag_test");
-      setTopCategory("drive");
-    } else if (topCategory === "drive") {
-      setTopCategory("performance");
-    }
     setGarageMode("editor");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleLaunchGarageDragTest = () => {
-    setDriveInitialMode("drag_test");
-    setTopCategory("drive");
-    setTimeout(() => {
-      document.getElementById("garage-horizontal-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 40);
-  };
+
 
   // 3D Stage Lighting & Camera Focus
   const [previewLighting, setPreviewLighting] = useState<"studio" | "cyber" | "sunset" | "stealth">("cyber");
@@ -762,7 +746,6 @@ export default function GarageView() {
     { id: "decals_livery", label: "Decals & Livery", icon: Layers },
     { id: "exhaust", label: "Exhaust", icon: Flame },
     { id: "saved_designs", label: `Saved Builds (${savedDesigns.length})`, icon: Database },
-    { id: "drive", label: "Drag Strip & Dyno", icon: Gauge }
   ];
 
   const SUB_CATEGORIES: Record<TopCategoryId, Array<{ id: string; label: string }>> = {
@@ -831,8 +814,7 @@ export default function GarageView() {
       { id: "window_stickers", label: "Window Tint & Decals" }
     ],
     exhaust: [{ id: "exhaust_systems", label: "Exhaust Systems" }],
-    saved_designs: [],
-    drive: []
+    saved_designs: []
   };
 
   // Focus camera helper when choosing categories
@@ -1139,14 +1121,6 @@ export default function GarageView() {
                       <span>Edit in Garage</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleEnterGarageWithCar(car.id, true)}
-                      className="min-h-[40px] px-3.5 py-2 bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/50 text-slate-200 hover:text-white font-semibold text-xs rounded-lg flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <Gauge className="w-3.5 h-3.5 text-rose-400" />
-                      <span>Drag Test</span>
-                    </button>
                   </div>
                 </div>
               );
@@ -1205,14 +1179,6 @@ export default function GarageView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleLaunchGarageDragTest}
-            className="px-3.5 py-2 bg-rose-500 hover:bg-rose-400 text-white font-black text-xs uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shadow-md"
-          >
-            <Gauge className="w-3.5 h-3.5" />
-            <span>Drag Strip Test</span>
-          </button>
 
           <button
             type="button"
@@ -1383,77 +1349,39 @@ export default function GarageView() {
           id="garage-horizontal-editor"
           className="bg-[#0a0a14]/95 rounded-2xl border border-purple-500/20 p-4 space-y-3"
         >
-          {/* TIER 1: TOP CATEGORIES HORIZONTAL SCROLL BAR */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase px-1">
-              <span>1. Top Category</span>
-              <span className="text-slate-500">Scroll horizontally →</span>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3 px-1">
+              <div><p className="text-[10px] font-mono uppercase tracking-[.2em] text-slate-500">Garage systems</p><h2 className="text-sm font-black uppercase text-white">Choose a category</h2></div>
+              <span className="text-[10px] text-slate-500">Live 3D updates</span>
             </div>
-            <HorizontalScrollRow ariaLabel="Top garage categories">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
               {TOP_CATEGORIES.map((cat) => {
                 const Icon = cat.icon;
                 const isActive = topCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => handleSelectTopCategory(cat.id)}
-                    className={`px-3.5 py-2.5 rounded-xl border text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap shrink-0 snap-start transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-gradient-to-r from-purple-600 to-cyan-500 border-cyan-300 text-white font-black shadow-lg"
-                        : "bg-black/50 border-white/10 text-slate-300 hover:border-white/30 hover:text-white"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{cat.label}</span>
-                  </button>
-                );
+                return <button key={cat.id} type="button" onClick={() => handleSelectTopCategory(cat.id)} aria-pressed={isActive} className={`min-h-[76px] rounded-xl border p-3 flex flex-col items-start justify-between gap-2 text-left transition-all ${isActive ? "border-cyan-300 bg-cyan-400/15 text-white shadow-[0_0_20px_rgba(34,211,238,.12)]" : "border-white/10 bg-black/40 text-slate-300 hover:border-white/25 hover:bg-white/[.04]"}`}>
+                  <Icon className={`w-5 h-5 ${isActive ? "text-cyan-300" : "text-slate-500"}`} />
+                  <span className="text-[10px] sm:text-xs font-black uppercase tracking-wide">{cat.label}</span>
+                </button>;
               })}
-            </HorizontalScrollRow>
+            </div>
           </div>
-
-          {/* TIER 2: SUB-CATEGORIES HORIZONTAL SCROLL BAR */}
           {SUB_CATEGORIES[topCategory].length > 0 && (
-            <div className="space-y-1 pt-1 border-t border-white/10">
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase px-1">
-                <span>2. Sub-Category</span>
-                <span className="text-cyan-400 font-bold">
-                  {SUB_CATEGORIES[topCategory].find((s) => s.id === activeSubCategory)?.label}
-                </span>
-              </div>
-              <HorizontalScrollRow ariaLabel="Garage sub-categories">
+            <div className="space-y-2 border-t border-white/10 pt-3">
+              <div className="flex items-center justify-between gap-2 px-1"><h3 className="text-[10px] font-mono uppercase tracking-[.2em] text-slate-400">Choose a component group</h3><span className="text-[10px] font-bold text-cyan-300">{SUB_CATEGORIES[topCategory].find((s) => s.id === activeSubCategory)?.label}</span></div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                 {SUB_CATEGORIES[topCategory].map((sub) => {
                   const isActive = activeSubCategory === sub.id;
-                  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveSubCategory(sub.id);
-                        if (sub.id === "mirrors" || sub.id === "hoods" || sub.id === "front_bumpers" || sub.id === "headlights") {
-                          setCameraFocus("front");
-                        } else if (sub.id === "rear_bumpers" || sub.id === "spoilers" || sub.id === "taillights" || sub.id === "exhaust_systems") {
-                          setCameraFocus("aero");
-                        } else if (topCategory === "wheels_tires") {
-                          setCameraFocus("tires");
-                        } else {
-                          setCameraFocus("all");
-                        }
-                      }}
-                      className={`px-3 py-2 rounded-lg border text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shrink-0 snap-start transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-cyan-500/20 border-cyan-400 text-cyan-200 font-black"
-                          : "bg-black/40 border-white/10 text-slate-400 hover:border-slate-500 hover:text-white"
-                      }`}
-                    >
-                      {sub.label}
-                    </button>
-                  );
+                  return <button key={sub.id} type="button" onClick={() => {
+                    setActiveSubCategory(sub.id);
+                    if (sub.id === "mirrors" || sub.id === "hoods" || sub.id === "front_bumpers" || sub.id === "headlights") setCameraFocus("front");
+                    else if (sub.id === "rear_bumpers" || sub.id === "spoilers" || sub.id === "taillights" || sub.id === "exhaust_systems") setCameraFocus("aero");
+                    else if (topCategory === "wheels_tires") setCameraFocus("tires");
+                    else setCameraFocus("all");
+                  }} aria-pressed={isActive} className={`min-h-[42px] rounded-lg border px-3 py-2 text-left text-[10px] sm:text-[11px] font-bold uppercase tracking-wide transition-colors ${isActive ? "border-cyan-400 bg-cyan-500/15 text-cyan-200" : "border-white/10 bg-black/35 text-slate-400 hover:border-white/25 hover:text-white"}`}>{sub.label}</button>;
                 })}
-              </HorizontalScrollRow>
+              </div>
             </div>
           )}
-
           {/* TIER 3: HORIZONTAL PART SELECTION SHELF */}
           <div className="space-y-2 pt-2 border-t border-white/10">
             <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase px-1">
@@ -2611,10 +2539,6 @@ export default function GarageView() {
               </div>
             )}
 
-            {/* ---------- TEST DRIVE & 1-MILE DRAG STRIP SPOT ---------- */}
-            {topCategory === "drive" && (
-              <GarageDriveSpot car={selectedCar} initialMode={driveInitialMode} />
-            )}
           </div>
         </div>
       )}

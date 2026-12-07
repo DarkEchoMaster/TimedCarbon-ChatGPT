@@ -18,7 +18,7 @@ const CHAPTERS = [
 ];
 
 export default function CareerView() {
-  const { playerProfile, vehicles, claimCareerReward, setActiveTab, dailyMissions, careerRaceCount } = useGame();
+  const { playerProfile, vehicles, claimCareerReward, setActiveTab, careerRaceCount } = useGame();
   const [startDate, setStartDate] = useState<number>(() => {
     try {
       const saved = localStorage.getItem("timedcarbon_campaign_start_v1");
@@ -33,7 +33,6 @@ export default function CareerView() {
   const week = Math.min(12, Math.ceil(day / 7));
   const current = CHAPTERS[week - 1];
   const ownedCount = vehicles.filter(v => v.owner === "Player").length;
-  const completedDaily = dailyMissions.filter(m => m.isCompleted).length;
   const progress = Math.min(100, Math.round(((playerProfile.level || 1) / 12) * 100));
   const starterClaimed = useMemo(() => {
     try { return localStorage.getItem("timedcarbon_career_starter_claimed") === "true"; } catch { return false; }
@@ -89,14 +88,12 @@ export default function CareerView() {
           <div className="mt-3 flex justify-between"><span className="text-xs text-slate-400">Owned vehicles</span><b className="text-white">{ownedCount}</b></div>
           <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Credits</span><b className="text-amber-200">{(playerProfile.credits || 0).toLocaleString()} CR</b></div>
           <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Races completed</span><b className="text-white">{careerRaceCount}</b></div>
-          <div className="mt-2 flex justify-between"><span className="text-xs text-slate-400">Daily missions complete</span><b className="text-white">{completedDaily}/{dailyMissions.length}</b></div>
           <button type="button" onClick={() => setActiveTab(ownedCount === 0 ? "contracts" : "garage")} className="mt-4 w-full rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20">{ownedCount === 0 ? "Browse first cars" : "Open garage"} <ChevronRight className="inline w-3.5 h-3.5" /></button>
         </div>
       </section>
 
       <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <button onClick={() => setActiveTab("race")} className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[.05] p-4 text-left hover:bg-cyan-400/10"><Flag className="w-5 h-5 text-cyan-300"/><h3 className="mt-2 text-sm font-black text-white">Race payouts</h3><p className="mt-1 text-xs text-slate-400">Earn credits from race finishes and improve your driver level.</p></button>
-        <button onClick={() => setActiveTab("story")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left hover:bg-white/[.06]"><CalendarDays className="w-5 h-5 text-emerald-300"/><h3 className="mt-2 text-sm font-black text-white">Daily missions</h3><p className="mt-1 text-xs text-slate-400">Complete and claim daily objectives for credits and supplies.</p></button>
         <button onClick={() => setActiveTab("competitive")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left hover:bg-white/[.06]"><Trophy className="w-5 h-5 text-amber-300"/><h3 className="mt-2 text-sm font-black text-white">Championships</h3><p className="mt-1 text-xs text-slate-400">Compete for larger payouts and seasonal standings.</p></button>
         <button onClick={() => setActiveTab("workshop")} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 text-left hover:bg-white/[.06]"><Wrench className="w-5 h-5 text-purple-300"/><h3 className="mt-2 text-sm font-black text-white">Sell spare parts</h3><p className="mt-1 text-xs text-slate-400">Trade unwanted parts for additional credits.</p></button>
       </section>

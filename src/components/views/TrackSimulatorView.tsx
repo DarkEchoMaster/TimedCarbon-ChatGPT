@@ -281,6 +281,7 @@ export default function TrackSimulatorView() {
     startedAt: string;
     finishesAt: string;
     remainingMs: number;
+    elapsedSeconds?: number;
     careerMode?: boolean;
     summary?: RaceSettlementSummary | null;
   } | null>(null);
@@ -346,7 +347,7 @@ export default function TrackSimulatorView() {
           const payload = await response.json();
           if (!response.ok) throw new Error(payload?.error || "Unable to start the server race.");
           launchedRaceThisMountRef.current = true;
-          setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000 });
+          setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000, elapsedSeconds: 0 });
         }).catch((error) => {
           setRaceServerError(error instanceof Error ? error.message : "Unable to start the server race.");
           setIsRaceActive(false);
@@ -399,8 +400,13 @@ export default function TrackSimulatorView() {
         if (race.status === "completed") {
           await settleServerRace(race);
         } else {
-          setServerRace(race);
-          if (!launchedRaceThisMountRef.current) setIsRaceActive(false);
+          const elapsedSeconds = Math.max(0, Math.floor((Date.now() - Date.parse(race.startedAt)) / 1000));
+          setServerRace({ ...race, elapsedSeconds, remainingMs: Math.max(0, Date.parse(race.finishesAt) - Date.now()) });
+          if (!launchedRaceThisMountRef.current) {
+            launchedRaceThisMountRef.current = true;
+            setRaceAttemptKey((key) => key + 1);
+            setIsRaceActive(true);
+          }
           setActiveRaceConfig((prev) => ({ ...prev, mode: race.mode, trackId: race.trackId, isReplay: false }));
           setTrackMode(race.mode);
         }
@@ -443,13 +449,13 @@ export default function TrackSimulatorView() {
       const payload = await response.json();
       if (!response.ok) {
         if (response.status === 409 && payload?.race) {
-          setServerRace({ ...payload.race, remainingMs: Math.max(0, Date.parse(payload.race.finishesAt) - Date.now()) });
+          setServerRace({ ...payload.race, remainingMs: Math.max(0, Date.parse(payload.race.finishesAt) - Date.now()), elapsedSeconds: Math.max(0, Math.floor((Date.now() - Date.parse(payload.race.startedAt)) / 1000)) });
           setIsRaceActive(false);
           return;
         }
         throw new Error(payload?.error || "The server could not start this race.");
       }
-      setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000 });
+      setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000, elapsedSeconds: 0 });
       settledServerRaceIdRef.current = null;
       launchedRaceThisMountRef.current = true;
     } catch (error) {
@@ -1827,7 +1833,7 @@ export default function TrackSimulatorView() {
             race3DAudio.stop();
             engineAudio.stopEngine();
             setEngineTelemetry(undefined);
-            setIsRaceActive(false);
+            if (serverRace?.status !== "active") setIsRaceActive(false);
           }}
           onRaceComplete={(summary) => {
             race3DAudio.stop();
@@ -1836,14 +1842,15 @@ export default function TrackSimulatorView() {
             if (activeRaceConfig.isReplay) {
               setCompletedRaceResult(summary);
             }
-            // A live race is settled only from the server's timestamped session result.
-            setIsRaceActive(false);
+            // The server session is authoritative; keep the race view mounted until it settles.
+            if (serverRace?.status !== "active") setIsRaceActive(false);
           }}
           initialTrackId={activeRaceConfig.trackId}
           selectedVehicle={currentVehicle}
           isReplayMode={Boolean(activeRaceConfig.isReplay)}
           raceId={activeRaceConfig.raceEvent?.id}
           raceEvent={activeRaceConfig.raceEvent}
+          resumeElapsedSeconds={serverRace?.status === "active" ? serverRace.elapsedSeconds || 0 : 0}
           spectateMode={Boolean(activeRaceConfig.spectateMode)}
           challengeId={activeRaceConfig.challengeId}
           onTelemetryUpdate={setEngineTelemetry}

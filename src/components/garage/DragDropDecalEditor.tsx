@@ -381,7 +381,12 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
 
   const patchSelected = (patch: Partial<PlacedDecalSticker>, commitNow = true) => {
     if (!selectedId) return;
-    const next = stickers.map((s) => (s.id === selectedId ? { ...s, ...patch } : s));
+    const next = stickers.map((s) => {
+      if (s.id !== selectedId) return s;
+      const merged = { ...s, ...patch };
+      const safe = clampStickerPosition(merged.shape, merged.scale, merged.rotation, merged.x, merged.y, zoneMeta.aspectRatio);
+      return { ...merged, x: safe.x, y: safe.y };
+    });
     if (commitNow) {
       commitStickers(next);
     } else {
@@ -569,7 +574,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_auto] gap-3 pb-3 border-b border-white/10">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <span className="col-span-2 sm:col-span-3 text-[10px] font-black uppercase tracking-wider text-slate-400">
-            Body:
+            Body panels · select where the decal belongs
           </span>
           {DECAL_ZONE_META.filter((z) => z.surface === "body").map((z) => {
             const active = activeZone === z.id;
@@ -599,7 +604,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
           })}
 
           <span className="col-span-2 sm:col-span-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-1">
-            Glass:
+            Glass surfaces
           </span>
           {DECAL_ZONE_META.filter((z) => z.surface === "glass").map((z) => {
             const active = activeZone === z.id;
@@ -803,6 +808,19 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
                 {(snapAxis.y || isDragOverCanvas) && (
                   <div className="absolute left-0 right-0 top-1/2 h-px bg-cyan-400/60" />
                 )}
+              </div>
+            )}
+
+            {/* Panel orientation labels */}
+            {(zoneMeta.id === "left_side" || zoneMeta.id === "right_side") && (
+              <div className="absolute inset-x-3 top-2 z-10 flex justify-between pointer-events-none text-[9px] font-mono font-black uppercase tracking-widest text-white/70 drop-shadow">
+                <span>Front · Nose</span>
+                <span>Rear · Tail</span>
+              </div>
+            )}
+            {zoneMeta.id === "hood" && (
+              <div className="absolute inset-x-3 top-2 z-10 flex justify-center pointer-events-none text-[9px] font-mono font-black uppercase tracking-widest text-white/70 drop-shadow">
+                Front of vehicle
               </div>
             )}
 

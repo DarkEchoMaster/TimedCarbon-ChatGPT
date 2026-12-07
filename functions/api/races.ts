@@ -50,6 +50,11 @@ async function ensureRaceTable(env: RaceEnv) {
       settled_at TEXT
     )
   `).run();
+  try {
+    await env.DB.prepare("ALTER TABLE race_sessions ADD COLUMN career_mode INTEGER NOT NULL DEFAULT 0").run();
+  } catch {
+    // The column already exists on databases created from the latest migration.
+  }
   await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_race_sessions_user_status ON race_sessions(user_id, status, started_at DESC)").run();
 }
 

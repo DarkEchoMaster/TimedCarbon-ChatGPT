@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 
 type AuthUser = { id: string; username: string; email: string };
-type Props = { onAuthenticated: (user: AuthUser) => void; onBack?: () => void };
+type Props = { onAuthenticated: (user: AuthUser) => void; onBack?: () => void; initialMode?: "login" | "signup" };
 
-export default function AuthScreen({ onAuthenticated, onBack }: Props) {
-  const [mode, setMode] = useState<"login" | "signup">("signup");
+export default function AuthScreen({ onAuthenticated, onBack, initialMode = "signup" }: Props) {
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

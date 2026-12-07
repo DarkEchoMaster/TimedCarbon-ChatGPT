@@ -2,14 +2,14 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TimedCarbon race lobby: track selection, scheduled grids, and race entry.
+ * TimedCarbon race lobby: campaign progression and multiplayer race entry.
  * Racing is skill-based. No wagers, entry stakes, odds, or prize pools.
  */
 
 import { useMemo, useState } from "react";
 import {
   Flag, Users, ChevronLeft, Play, CloudRain, Sun, CloudFog,
-  Eye, Clock, CalendarClock, Bot, UserCheck, X, Trophy, Lock, CheckCircle2, Crown
+  Eye, Clock, Bot, UserCheck, X, Trophy, Lock, CheckCircle2, Crown
 } from "lucide-react";
 import { TrackRaceEvent, Vehicle } from "../../types";
 import { useGame } from "../../context/GameContext";
@@ -178,10 +178,9 @@ const formatCountdown = (totalSeconds: number): string => {
 
 export default function RaceSelectionLobby({ currentVehicle, onStartRace }: RaceSelectionLobbyProps) {
   const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab, careerRaceCount } = useGame();
-  const [viewTab, setViewTab] = useState<"campaign" | "tracks" | "schedule">("campaign");
+  const [viewTab, setViewTab] = useState<"campaign" | "multiplayer">("campaign");
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "live" | "upcoming" | "claimed">("all");
-  const [scheduleTrackFilter, setScheduleTrackFilter] = useState("ALL");
   const [expandedRaceId, setExpandedRaceId] = useState<string | null>(null);
   const [slotNotice, setSlotNotice] = useState<string | null>(null);
   const [weather, setWeather] = useState<"night" | "rain" | "fog">("night");
@@ -199,7 +198,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
   }), [schedule]);
 
   const visibleRaces = useMemo(() => schedule
-    .filter((race) => viewTab === "schedule" ? scheduleTrackFilter === "ALL" || race.trackId === scheduleTrackFilter : race.trackId === selectedTrackId)
+    .filter((race) => race.trackId === selectedTrackId)
     .filter((race) => {
       if (filter === "live") return race.status === "live";
       if (filter === "upcoming") return race.status === "upcoming";
@@ -207,14 +206,14 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
       return true;
     })
     .sort((a, b) => a.status !== b.status ? (a.status === "live" ? -1 : 1) : a.startsInSeconds - b.startsInSeconds),
-  [schedule, viewTab, scheduleTrackFilter, selectedTrackId, filter]);
+  [schedule, selectedTrackId, filter]);
 
   const openTrack = (trackId: string) => {
     setSelectedTrackId(trackId);
     setFilter("all");
     setExpandedRaceId(null);
     setSlotNotice(null);
-    setViewTab("tracks");
+    setViewTab("multiplayer");
   };
 
   const startRace = (race: TrackRaceEvent, spectateMode: boolean) => {
@@ -330,12 +329,12 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         <div className="relative flex flex-col xl:flex-row xl:items-end xl:justify-between gap-5">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-[10px] font-mono font-black uppercase tracking-[.24em] text-purple-300"><Flag className="h-4 w-4" /> Neo-Shinjuku Motorsport · Race Control</div>
-            <h1 className="mt-3 text-3xl sm:text-4xl font-black italic uppercase tracking-tight text-white">{viewTab === "campaign" ? "The Underground Championship" : viewTab === "schedule" ? "Race Schedule" : selectedTrackId ? TRACKS.find((track) => track.id === selectedTrackId)?.name : "Choose Your Circuit"}</h1>
+            <h1 className="mt-3 text-3xl sm:text-4xl font-black italic uppercase tracking-tight text-white">{viewTab === "campaign" ? "The Underground Championship" : selectedTrackId ? TRACKS.find((track) => track.id === selectedTrackId)?.name : "Choose Your Circuit"}</h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">Select a circuit, stage your vehicle, and get on the grid. Every event moves your career forward.</p>
           </div>
           <div className="grid grid-cols-2 gap-2 min-w-[230px]">
             <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-3"><span className="block text-[9px] font-mono uppercase tracking-widest text-emerald-300">Live heats</span><strong className="mt-1 block text-2xl font-black text-white tabular-nums">{totalLiveRaces}</strong></div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><span className="block text-[9px] font-mono uppercase tracking-widest text-slate-400">Today's grid</span><strong className="mt-1 block text-2xl font-black text-white tabular-nums">{schedule.length}</strong></div>
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><span className="block text-[9px] font-mono uppercase tracking-widest text-slate-400">Open grids</span><strong className="mt-1 block text-2xl font-black text-white tabular-nums">{schedule.length}</strong></div>
           </div>
         </div>
       </section>
@@ -343,10 +342,10 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-mono text-slate-400 mb-1">
-              <span className="text-cyan-300 font-bold">Race Dispatch</span> · <span className="text-emerald-300">{totalLiveRaces} active</span> · {schedule.length} scheduled today
+              <span className="text-cyan-300 font-bold">Race Dispatch</span> · <span className="text-emerald-300">{totalLiveRaces} active</span> · {schedule.length} open grids
             </div>
             <h1 className="text-2xl font-black italic text-white uppercase">
-              {viewTab === "schedule" ? "Today's Events" : selectedTrackId ? "Circuit & Grid Details" : "Circuit Selection"}
+              {selectedTrackId ? "Multiplayer Grid" : "Choose a Multiplayer Circuit"}
             </h1>
             <p className="text-xs text-slate-400 mt-1">Career events move your story forward. Race clean, improve your setup, and earn rewards from performance.</p>
           </div>
@@ -356,12 +355,10 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
               <span className="mx-2 text-slate-600">·</span>
               <span>{(playerProfile?.fuel || 0).toLocaleString()} FUEL</span>
             </div>
-            <div className="flex items-center gap-1 bg-black/50 border border-white/10 p-1 rounded-xl">
-              <button type="button" onClick={() => { setViewTab("campaign"); setSelectedTrackId(null); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${viewTab === "campaign" ? "bg-purple-500 text-white" : "text-slate-400"}`}><Trophy className="w-3.5 h-3.5 inline mr-1" />Campaign</button>
-              <button type="button" onClick={() => setViewTab("tracks")} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${viewTab === "tracks" ? "bg-cyan-500 text-black" : "text-slate-400"}`}>Tracks</button>
-              <button type="button" onClick={() => { setViewTab("schedule"); setSelectedTrackId(null); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${viewTab === "schedule" ? "bg-cyan-500 text-black" : "text-slate-400"}`}>
-                <CalendarClock className="w-3.5 h-3.5 inline mr-1" />Schedule
-              </button>
+            <div className="grid grid-cols-2 gap-2 w-full lg:w-auto lg:min-w-[360px]">
+              <button type="button" onClick={() => { setViewTab("campaign"); setSelectedTrackId(null); }} className={`min-h-[54px] px-4 py-3 rounded-xl border text-sm font-black uppercase tracking-wide text-left ${viewTab === "campaign" ? "bg-purple-500/20 border-purple-300 text-white" : "border-white/10 bg-black/40 text-slate-300 hover:border-white/25"}`}><Trophy className="w-3.5 h-3.5 inline mr-1" />Campaign</button>
+              <button type="button" onClick={() => setViewTab("multiplayer")} className={`min-h-[54px] px-4 py-3 rounded-xl border text-sm font-black uppercase tracking-wide text-left ${viewTab === "multiplayer" ? "bg-cyan-400 text-slate-950 border-cyan-200" : "border-white/10 bg-black/40 text-slate-300 hover:border-white/25"}`}><Users className="w-4 h-4 inline mr-2" />Multiplayer Races</button>
+
             </div>
           </div>
         </div>
@@ -384,7 +381,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
           <button type="button" onClick={() => setActiveTab("career")} className="px-4 py-2.5 rounded-xl bg-cyan-500 text-black text-xs font-black uppercase hover:bg-cyan-400">Continue Career</button>
-          <button type="button" onClick={() => setActiveTab("story")} className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-white text-xs font-bold uppercase hover:bg-white/10">Daily Missions</button>
+          <button type="button" onClick={() => { setViewTab("multiplayer"); setSelectedTrackId(null); }} className="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 text-white text-xs font-bold uppercase hover:bg-white/10">Multiplayer Races</button>
         </div>
       </section>
 
@@ -438,7 +435,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         </section>
       )}
 
-      {viewTab === "tracks" && !selectedTrackId && (
+      {viewTab === "multiplayer" && !selectedTrackId && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {trackSummaries.map(({ track, liveCount, upcomingCount, playerClaimedCount }) => (
             <button key={track.id} type="button" onClick={() => openTrack(track.id)} className="group rounded-2xl border border-white/10 hover:border-cyan-400/70 bg-black/55 overflow-hidden text-left">
@@ -460,7 +457,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         </div>
       )}
 
-      {viewTab === "tracks" && selectedTrackId && (
+      {viewTab === "multiplayer" && selectedTrackId && (
         <div className="space-y-4">
           <button type="button" onClick={() => setSelectedTrackId(null)} className="text-xs font-bold text-cyan-300 hover:text-white"><ChevronLeft className="w-4 h-4 inline" /> All tracks</button>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -474,21 +471,7 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         </div>
       )}
 
-      {viewTab === "schedule" && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <select value={scheduleTrackFilter} onChange={(event) => setScheduleTrackFilter(event.target.value)} className="bg-black/60 border border-white/15 rounded-lg px-3 py-2 text-xs text-white">
-              <option value="ALL">All circuits</option>
-              {TRACKS.map((track) => <option key={track.id} value={track.id}>{track.name}</option>)}
-            </select>
-            <div className="flex gap-1.5">
-              {(["all", "live", "upcoming", "claimed"] as const).map((value) => <button key={value} type="button" onClick={() => setFilter(value)} className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase ${filter === value ? "bg-cyan-500 text-black" : "bg-white/5 text-slate-400"}`}>{value === "claimed" ? "My grids" : value}</button>)}
-            </div>
-          </div>
-          {visibleRaces.map((race) => renderRaceRow(race, true))}
-          {visibleRaces.length === 0 && <div className="p-8 text-center text-sm text-slate-400">No scheduled races match this filter.</div>}
-        </div>
-      )}
+}
     </div>
   );
 }

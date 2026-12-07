@@ -41,6 +41,7 @@ async function ensureRaceTable(env: RaceEnv) {
       track_id TEXT NOT NULL,
       track_name TEXT NOT NULL,
       vehicle_id TEXT NOT NULL,
+      player_snapshot_json TEXT NOT NULL,
       started_at TEXT NOT NULL,
       finishes_at TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'active',
@@ -104,11 +105,10 @@ function makeStandings(raceId: string, player: VehicleSnapshot, username: string
 
 async function materializeRace(row: any, env: RaceEnv) {
   if (row.status === "active" && Date.now() >= Date.parse(String(row.finishes_at))) {
-    const stateRow = await env.DB.prepare("SELECT state_json FROM player_game_progress WHERE user_id = ? LIMIT 1").bind(row.user_id).first();
-    let saved: any = {};
-    try { saved = stateRow?.state_json ? JSON.parse(String(stateRow.state_json)) : {}; } catch { saved = {}; }
-    const vehicle = Array.isArray(saved.vehicles) ? saved.vehicles.find((item: any) => item?.id === row.vehicle_id) : null;
-    const standings = vehicle ? makeStandings(String(row.id), vehicle, safeText(saved.playerProfile?.username, "Driver"), String(row.track_id)) : [];
+    let snapshot: any = {};
+    try { snapshot = row.player_snapshot_json ? JSON.parse(String(row.player_snapshot_json)) : {}; } catch { snapshot = {}; }
+    const vehicle = snapshot.vehicle && typeof snapshot.vehicle === "object" ? snapshot.vehicle : null;
+    const standings = vehicle ? makeStandings(String(row.id), vehicle, safeText(snapshot.username, "Driver"), String(row.track_id)) : [];
     const summary = {
       raceId: String(row.id),
       trackName: String(row.track_name),
@@ -151,9 +151,9 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: R
     const finishesAt = new Date(Date.now() + RACE_DURATION_MS).toISOString();
     const trackName = safeText(body.trackName, trackId.replace(/-/g, " ") + " Circuit");
     await env.DB.prepare(`
-      INSERT INTO race_sessions (id, user_id, mode, track_id, track_name, vehicle_id, started_at, finishes_at, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active')
-    `).bind(id, user.id, mode, trackId, trackName, vehicleId, startedAt, finishesAt).run();
+      INSERT INTO race_sessions (id, user_id, mode, track_id, track_name, vehicle_id, player_snapshot_json, started_at, finishes_at, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
+    `).bind(id, user.id, mode, trackId, trackName, vehicleId, JSON.stringify({ vehicle, username: safeText(saved.playerProfile?.username, "Driver") }), startedAt, finishesAt).run();
     return json({ race: { id, status: "active", mode, trackId, trackName, startedAt, finishesAt, durationMs: RACE_DURATION_MS } }, 201);
   } catch (error) {
     console.error("Race session start failed:", error);

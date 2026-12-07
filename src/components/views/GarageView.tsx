@@ -5,7 +5,6 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useGame } from "../../context/GameContext";
-import GarageDriveSpot, { DriveMode } from "../GarageDriveSpot";
 import Vehicle3DViewer from "../track/Vehicle3DViewer";
 import Part3DViewer from "../track/Part3DViewer";
 import Part3DThumbnail from "../track/Part3DThumbnail";

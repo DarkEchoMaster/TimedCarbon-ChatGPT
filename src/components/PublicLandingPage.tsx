@@ -24,7 +24,102 @@ export default function PublicLandingPage({ onGetStarted, onLogin }: Props) {
     <main className="min-h-screen overflow-hidden bg-[#03050a] text-white">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#03050a]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <a href="/" className="text-lg font-black italic tracking-[.18em] sm:text-xl">TIMED <span className="text-cyan-400">CARBON</span></a>
+          <a href="/" aria-label="Timed Carbon home" className="flex items-center gap-2 sm:gap-3 group shrink-0">
+            <svg
+              viewBox="0 0 48 48"
+              className="h-9 w-9 shrink-0 sm:h-10 sm:w-10 transition-transform duration-200 group-hover:scale-105 drop-shadow-[0_0_8px_rgba(6,182,212,0.28)]"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="tc-cyber-border" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="55%" stopColor="#a855f7" />
+                  <stop offset="100%" stopColor="#ef4444" />
+                </linearGradient>
+                <linearGradient id="tc-sky-glow" x1="24" y1="6" x2="24" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#050714" />
+                  <stop offset="65%" stopColor="#1e1b4b" stopOpacity="0.85" />
+                  <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.35" />
+                </linearGradient>
+                <linearGradient id="tc-highway-grad" x1="24" y1="30" x2="24" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#030611" />
+                </linearGradient>
+                <clipPath id="tc-crest-clip">
+                  <polygon points="12,3 36,3 45,12 45,36 36,45 12,45 3,36 3,12" />
+                </clipPath>
+              </defs>
+
+              {/* Clipped Cyber Sky & Cityscape Interior */}
+              <g clipPath="url(#tc-crest-clip)">
+                {/* Night Sky Base */}
+                <rect x="3" y="3" width="42" height="42" fill="url(#tc-sky-glow)" />
+
+                {/* Horizon Neon Ring / Cyber Sun Halo */}
+                <circle cx="24" cy="29" r="10.5" fill="#a855f7" fillOpacity="0.16" />
+                <path d="M12 30H36" stroke="#38bdf8" strokeWidth="1" strokeOpacity="0.7" />
+
+                {/* Left Arcology Megatower */}
+                <path d="M6 30V18H10V15H14V30H6Z" fill="#090d1f" stroke="#312e81" strokeWidth="0.7" />
+                <line x1="8.5" y1="20" x2="8.5" y2="27" stroke="#a855f7" strokeWidth="1.2" strokeLinecap="round" />
+                <line x1="11.5" y1="17.5" x2="11.5" y2="27" stroke="#38bdf8" strokeWidth="0.9" strokeOpacity="0.75" />
+
+                {/* Center Cyber Spire Tower */}
+                <line x1="24" y1="7" x2="24" y2="11" stroke="#38bdf8" strokeWidth="1.1" />
+                <circle cx="24" cy="7" r="1.2" fill="#ef4444" />
+                <path d="M17 30V13L20.5 10.5H27.5L31 13V30H17Z" fill="#070a18" stroke="#1e293b" strokeWidth="0.75" />
+                {/* Twin Vertical Neon Strips */}
+                <line x1="21.5" y1="13" x2="21.5" y2="28" stroke="#06b6d4" strokeWidth="1.3" strokeLinecap="round" />
+                <line x1="26.5" y1="13" x2="26.5" y2="28" stroke="#a855f7" strokeWidth="1.3" strokeLinecap="round" />
+                {/* Horizontal Cyber Floors */}
+                <line x1="19" y1="16.5" x2="29" y2="16.5" stroke="#38bdf8" strokeWidth="0.8" strokeOpacity="0.55" />
+                <line x1="19" y1="21" x2="29" y2="21" stroke="#a855f7" strokeWidth="0.8" strokeOpacity="0.45" />
+
+                {/* Right Stepped Cyber Tower */}
+                <path d="M34 30V16H38.5V19.5H42V30H34Z" fill="#090d1f" stroke="#312e81" strokeWidth="0.7" />
+                <line x1="36.5" y1="18.5" x2="36.5" y2="27" stroke="#06b6d4" strokeWidth="1.2" strokeLinecap="round" />
+                <line x1="39.8" y1="22" x2="39.8" y2="27" stroke="#ef4444" strokeWidth="0.9" strokeOpacity="0.85" />
+
+                {/* Expressway Perspective Deck */}
+                <polygon points="3,30 45,30 45,45 3,45" fill="url(#tc-highway-grad)" />
+                {/* Speed Guardrails converging toward skyline */}
+                <line x1="20" y1="30" x2="7" y2="44" stroke="#06b6d4" strokeWidth="1.6" strokeLinecap="round" />
+                <line x1="28" y1="30" x2="41" y2="44" stroke="#a855f7" strokeWidth="1.6" strokeLinecap="round" />
+                {/* Center Perspective Race Lane */}
+                <line x1="24" y1="31.5" x2="24" y2="34.5" stroke="#ef4444" strokeWidth="1.3" strokeLinecap="round" />
+                <line x1="24" y1="37" x2="24" y2="42.5" stroke="#38bdf8" strokeWidth="1.5" strokeLinecap="round" />
+              </g>
+
+              {/* Outer Chamfered Cyber Frame */}
+              <polygon
+                points="12,3 36,3 45,12 45,36 36,45 12,45 3,36 3,12"
+                stroke="url(#tc-cyber-border)"
+                strokeWidth="1.6"
+              />
+              {/* Precision Inner Corner Ticks */}
+              <path d="M13 6H35" stroke="#38bdf8" strokeOpacity="0.3" strokeWidth="0.8" />
+            </svg>
+
+            {/* Cyber City Display Wordmark Lockup */}
+            <div className="flex flex-col leading-none min-w-0">
+              <div className="flex items-baseline gap-1 sm:gap-1.5 font-display truncate">
+                <span className="text-[12px] min-[380px]:text-[13.5px] sm:text-[19px] font-black tracking-[0.04em] sm:tracking-[0.13em] bg-gradient-to-b from-white via-slate-100 to-cyan-200 bg-clip-text text-transparent uppercase">
+                  TIMED
+                </span>
+                <span className="text-[12px] min-[380px]:text-[13.5px] sm:text-[19px] font-extrabold tracking-[0.06em] sm:tracking-[0.16em] bg-gradient-to-r from-[#38bdf8] via-[#a855f7] to-[#ef4444] bg-clip-text text-transparent uppercase group-hover:brightness-110 transition-all">
+                  CARBON
+                </span>
+              </div>
+              <div className="hidden sm:flex items-center gap-1.5 mt-1">
+                <span className="w-3 h-[2px] rounded-full bg-gradient-to-r from-[#06b6d4] to-[#a855f7]" />
+                <span className="text-[8px] font-mono font-semibold tracking-[0.24em] text-slate-400 uppercase">
+                  NEO-SHINJUKU // SERIES
+                </span>
+                <span className="w-1.5 h-[2px] rounded-full bg-[#ef4444]/90" />
+              </div>
+            </div>
+          </a>
           <nav className="flex items-center gap-2 sm:gap-5">
             <a href="#customize" className="hidden text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white md:inline">Customize</a>
             <a href="#race" className="hidden text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white md:inline">Race</a>

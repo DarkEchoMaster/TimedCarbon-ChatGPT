@@ -327,7 +327,7 @@ export default function TrackSimulatorView() {
         spectateMode: Boolean(racingPreferences.spectateMode),
         isReplay: false
       }));
-      if (racingPreferences.directLaunch) {
+      if (racingPreferences.directLaunch && hasOwnedVehicle) {
         setCompletedRaceResult(null);
         setRaceAttemptKey((k) => k + 1);
         setIsRaceActive(true);
@@ -349,7 +349,7 @@ export default function TrackSimulatorView() {
         });
       }
     }
-  }, [racingPreferences]);
+  }, [racingPreferences, hasOwnedVehicle, currentVehicle.id]);
 
   const [engineTelemetry, setEngineTelemetry] = useState<TelemetrySnapshot | undefined>(undefined);
 

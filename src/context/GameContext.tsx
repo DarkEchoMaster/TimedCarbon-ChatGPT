@@ -3625,6 +3625,93 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     };
   };
 
+  // Account-linked progress: D1 is authoritative; localStorage is only a legacy migration/cache.
+  const [progressReady, setProgressReady] = useState(false);
+  const progressSnapshot = useMemo(() => ({
+    vehicles,
+    playerProfile,
+    crews,
+    myCrewId,
+    friends,
+    crewInvites,
+    partsInventory,
+    marketplacePartListings,
+    vehicleProjects,
+    careerRaceCount,
+    claimedCareerRewards,
+    unlockedSpecializedParts,
+    dailyMissions,
+    dailyStreak,
+    isGrandBonusClaimed,
+    challengeProgressById,
+    claimedChallengeIds
+  }), [
+    vehicles, playerProfile, crews, myCrewId, friends, crewInvites, partsInventory,
+    marketplacePartListings, vehicleProjects, careerRaceCount, claimedCareerRewards,
+    unlockedSpecializedParts, dailyMissions, dailyStreak, isGrandBonusClaimed,
+    challengeProgressById, claimedChallengeIds
+  ]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/game-state", { credentials: "same-origin", cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error(`Progress load failed (${response.status})`);
+        return response.json();
+      })
+      .then(payload => {
+        if (cancelled) return;
+        const saved = payload?.state;
+        if (saved && typeof saved === "object") {
+          if (Array.isArray(saved.vehicles)) setVehicles(saved.vehicles);
+          if (saved.playerProfile && typeof saved.playerProfile === "object") setPlayerProfile(saved.playerProfile);
+          if (Array.isArray(saved.crews)) setCrews(saved.crews);
+          if (saved.myCrewId === null || typeof saved.myCrewId === "string") setMyCrewId(saved.myCrewId);
+          if (Array.isArray(saved.friends)) setFriends(saved.friends);
+          if (Array.isArray(saved.crewInvites)) setCrewInvites(saved.crewInvites);
+          if (Array.isArray(saved.partsInventory)) setPartsInventory(saved.partsInventory);
+          if (Array.isArray(saved.marketplacePartListings)) setMarketplacePartListings(saved.marketplacePartListings);
+          if (Array.isArray(saved.vehicleProjects)) setVehicleProjects(saved.vehicleProjects);
+          if (Number.isFinite(saved.careerRaceCount)) setCareerRaceCount(saved.careerRaceCount);
+          if (Array.isArray(saved.claimedCareerRewards)) setClaimedCareerRewards(saved.claimedCareerRewards);
+          if (saved.unlockedSpecializedParts && typeof saved.unlockedSpecializedParts === "object") setUnlockedSpecializedParts(saved.unlockedSpecializedParts);
+          if (Array.isArray(saved.dailyMissions)) setDailyMissions(saved.dailyMissions);
+          if (Number.isFinite(saved.dailyStreak)) setDailyStreak(saved.dailyStreak);
+          if (typeof saved.isGrandBonusClaimed === "boolean") setIsGrandBonusClaimed(saved.isGrandBonusClaimed);
+          if (saved.challengeProgressById && typeof saved.challengeProgressById === "object") setChallengeProgressById(saved.challengeProgressById);
+          if (Array.isArray(saved.claimedChallengeIds)) setClaimedChallengeIds(saved.claimedChallengeIds);
+        }
+        // If no cloud save exists, the existing browser save is imported once for this account.
+        setProgressReady(true);
+      })
+      .catch(error => {
+        console.error("Unable to load account progress; cloud saving paused to protect existing data.", error);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!progressReady) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch("/api/game-state", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ state: progressSnapshot }),
+        signal: controller.signal
+      }).then(response => {
+        if (!response.ok) throw new Error(`Progress save failed (${response.status})`);
+      }).catch(error => {
+        if (error?.name !== "AbortError") console.error("Unable to save account progress:", error);
+      });
+    }, 600);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [progressReady, progressSnapshot]);
+
   return (
     <GameContext.Provider value={{
       careerRaceCount,

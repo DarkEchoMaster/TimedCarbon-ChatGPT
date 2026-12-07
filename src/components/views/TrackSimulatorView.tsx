@@ -352,12 +352,14 @@ export default function TrackSimulatorView() {
   }, [racingPreferences, hasOwnedVehicle, currentVehicle.id]);
 
   const [engineTelemetry, setEngineTelemetry] = useState<TelemetrySnapshot | undefined>(undefined);
+  const settleRaceResultsRef = useRef(settleRaceResults);
+  settleRaceResultsRef.current = settleRaceResults;
 
   const settleServerRace = useCallback(async (race: NonNullable<typeof serverRace>) => {
     if (race.status !== "completed" || !race.summary?.standings?.length) return;
     if (settledServerRaceIdRef.current === race.id) return;
     settledServerRaceIdRef.current = race.id;
-    const summary = settleRaceResults({
+    const summary = settleRaceResultsRef.current({
       raceId: race.id,
       trackName: race.trackName,
       standings: race.summary.standings,
@@ -377,7 +379,7 @@ export default function TrackSimulatorView() {
     } catch (error) {
       console.error("Race settlement acknowledgement failed:", error);
     }
-  }, [settleRaceResults]);
+  }, []);
 
   // The server clock owns race progression. This lookup also resumes an unfinished race after a reload.
   useEffect(() => {

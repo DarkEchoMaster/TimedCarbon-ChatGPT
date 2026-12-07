@@ -897,11 +897,11 @@ export default function GarageView() {
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => setActiveTab("workshop")}
+              onClick={() => setActiveTab("inventory")}
               className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Package className="w-3.5 h-3.5" />
-              <span>Inventory</span>
+              <span>Parts Inventory</span>
             </button>
 
             {selectedCar && (
@@ -1168,7 +1168,7 @@ export default function GarageView() {
             </h1>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Your workshop, vehicle setup, and factory hardware in one place. Select a vehicle, review its build, then tune or test it.
+            Your personal build studio. Inspect your vehicle, tune its performance, and customize every visual detail.
           </p>
           <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-wider">
             <span className="rounded-full border border-purple-400/25 bg-purple-400/10 px-3 py-1.5 text-purple-200">{myOwnedCars.length} vehicles</span>

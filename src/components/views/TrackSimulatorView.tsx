@@ -281,6 +281,7 @@ export default function TrackSimulatorView() {
     startedAt: string;
     finishesAt: string;
     remainingMs: number;
+    careerMode?: boolean;
     summary?: RaceSettlementSummary | null;
   } | null>(null);
   const [raceServerError, setRaceServerError] = useState<string | null>(null);
@@ -296,6 +297,7 @@ export default function TrackSimulatorView() {
     raceEvent?: TrackRaceEvent;
     spectateMode?: boolean;
     challengeId?: string;
+    careerMode?: boolean;
     isReplay?: boolean;
   }>({
     mode: racingPreferences?.mode === "topdown" ? "topdown" : "3d-grandprix",
@@ -306,6 +308,7 @@ export default function TrackSimulatorView() {
     aiGridSize: racingPreferences?.raceEvent?.roster?.length || 10,
     raceEvent: racingPreferences?.raceEvent,
     challengeId: racingPreferences?.challengeId,
+    careerMode: Boolean(racingPreferences?.careerMode),
     isReplay: false
   });
 
@@ -324,6 +327,7 @@ export default function TrackSimulatorView() {
         weather: (racingPreferences.weather as WeatherType) || prev.weather,
         raceEvent: racingPreferences.raceEvent,
         challengeId: racingPreferences.challengeId,
+        careerMode: Boolean(racingPreferences.careerMode),
         spectateMode: Boolean(racingPreferences.spectateMode),
         isReplay: false
       }));
@@ -337,7 +341,7 @@ export default function TrackSimulatorView() {
           method: "POST",
           credentials: "same-origin",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id })
+          body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id, careerMode: Boolean(config.careerMode) })
         }).then(async (response) => {
           const payload = await response.json();
           if (!response.ok) throw new Error(payload?.error || "Unable to start the server race.");
@@ -363,7 +367,8 @@ export default function TrackSimulatorView() {
       raceId: race.id,
       trackName: race.trackName,
       standings: race.summary.standings,
-      isSpectatorOnly: false
+      isSpectatorOnly: false,
+      careerMode: Boolean(race.careerMode)
     });
     setCompletedRaceResult(summary);
     setServerRace(null);
@@ -419,6 +424,7 @@ export default function TrackSimulatorView() {
     rivalName?: string;
     raceEvent?: TrackRaceEvent;
     spectateMode?: boolean;
+    careerMode?: boolean;
   }) => {
     clearCountdownTimers();
     engineAudio.stopEngine();
@@ -461,6 +467,7 @@ export default function TrackSimulatorView() {
       rivalName: config.rivalName,
       raceEvent: config.raceEvent,
       spectateMode: Boolean(config.spectateMode),
+      careerMode: Boolean(config.careerMode),
       isReplay: false
     });
     setTrackMode(normalizedMode);

@@ -403,8 +403,8 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
   {
     id: "trade-offer-twin-turbo",
     seller: "05 Razor",
-    price: 120,
-    currency: "CRYSTALS",
+    price: 2160,
+    currency: "CR",
     listedAt: "2026-11-18T14:20:00.000Z",
     part: {
       id: "mkt-part-twin-turbo",
@@ -416,15 +416,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 185,
       description: "Ball-bearing twin-turbo kit tuned for high-RPM cyber circuit boost.",
       iconName: "forced_induction",
-      valueCredits: 9500,
+      valueCredits: 114000,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-race-block",
     seller: "01 Nova",
-    price: 450,
-    currency: "FUEL",
+    price: 8100,
+    currency: "CR",
     listedAt: "2026-11-18T15:10:00.000Z",
     part: {
       id: "mkt-part-race-block",
@@ -436,14 +436,14 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 110,
       description: "CNC-machined high-compression block with methanol-ready fuel rails.",
       iconName: "engine",
-      valueCredits: 6200,
+      valueCredits: 74400,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-ceramic-brakes",
     seller: "04 Lume",
-    price: 2800,
+    price: 50400,
     currency: "CR",
     listedAt: "2026-11-19T09:30:00.000Z",
     part: {
@@ -456,15 +456,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Cross-drilled ceramic rotors with 6-piston billet calipers.",
       iconName: "brakes",
-      valueCredits: 2200,
+      valueCredits: 26400,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-baja-coilovers",
     seller: "19 Kage",
-    price: 145,
-    currency: "CRYSTALS",
+    price: 2610,
+    currency: "CR",
     listedAt: "2026-11-19T12:00:00.000Z",
     part: {
       id: "mkt-part-baja-coilovers",
@@ -476,15 +476,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Adaptive magnetorheological dampers calibrated for track and Baja rigs.",
       iconName: "suspension",
-      valueCredits: 11500,
+      valueCredits: 138000,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-drag-radials",
     seller: "03 Kai",
-    price: 260,
-    currency: "FUEL",
+    price: 4680,
+    currency: "CR",
     listedAt: "2026-11-19T16:40:00.000Z",
     part: {
       id: "mkt-part-drag-radials",
@@ -496,14 +496,14 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Forged monoblock wheels wrapped in soft-compound launch rubber.",
       iconName: "wheels",
-      valueCredits: 3800,
+      valueCredits: 45600,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-gt-wing",
     seller: "02 Axel",
-    price: 6500,
+    price: 117000,
     currency: "CR",
     listedAt: "2026-11-19T18:15:00.000Z",
     part: {
@@ -516,14 +516,14 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "High-downforce active carbon rear airfoil with titanium uprights.",
       iconName: "aero",
-      valueCredits: 5100,
+      valueCredits: 61200,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-street-gearbox",
     seller: "07 Mako",
-    price: 1400,
+    price: 25200,
     currency: "CR",
     listedAt: "2026-11-20T08:00:00.000Z",
     part: {
@@ -536,15 +536,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 20,
       description: "Crisp short-throw street gearbox with reinforced synchros.",
       iconName: "transmission",
-      valueCredits: 1100,
+      valueCredits: 13200,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-chassis-cage",
     seller: "11 Vega",
-    price: 75,
-    currency: "CRYSTALS",
+    price: 1350,
+    currency: "CR",
     listedAt: "2026-11-20T10:30:00.000Z",
     part: {
       id: "mkt-part-chassis-cage",
@@ -556,7 +556,7 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Laser-welded tubular subframe built for extreme torsional rigidity.",
       iconName: "chassis",
-      valueCredits: 5900,
+      valueCredits: 70800,
       obtainedFrom: "Player Trading Hub"
     }
   }

@@ -9,6 +9,17 @@ export type VehicleEconomyDiscipline = "gt" | "jdm" | "hyper" | "muscle" | "clas
 export type VehicleEconomyRarity = "Standard" | "Rare" | "Epic" | "Legendary";
 export type VehicleEconomyClass = "S" | "A" | "B" | "C";
 
+/** Shared garage upgrade economy. Prices are cumulative tier values; players pay only the difference. */
+export const UPGRADE_TIER_COSTS: Record<"Stock" | "Street" | "Sport" | "Race" | "Exotic", number> = {
+  Stock: 0, Street: 400, Sport: 1000, Race: 2200, Exotic: 4000
+};
+
+export function getUpgradeCost(nextLevel: string, currentLevel: string = "Stock"): number {
+  const next = UPGRADE_TIER_COSTS[nextLevel as keyof typeof UPGRADE_TIER_COSTS] ?? 0;
+  const current = UPGRADE_TIER_COSTS[currentLevel as keyof typeof UPGRADE_TIER_COSTS] ?? 0;
+  return Math.max(0, next - current);
+}
+
 export interface VehicleEconomyProfile {
   baseCPR: number;
   vehicleClass: VehicleEconomyClass;
@@ -98,11 +109,11 @@ export function calculateVehicleEconomyProfile(input: {
     Legendary: 1.16
   };
   const rarity = input.rarity || "Rare";
-  // Keep the full vehicle ladder inside a readable 8,000–3,000,000 CR range.
+  // Keep the full vehicle ladder inside a readable 10,000–1,200,000 CR range.
   // The curved scale makes entry cars attainable while reserving multi-million
   // prices for the very highest-performance factory flagships.
   const economyIndex = Math.pow(clamp((performanceScore - 0.25) / 0.5, 0, 1), 2);
-  const priceCr = roundTo((7500 + economyIndex * 2575000) * rarityMultiplier[rarity], 5000);
+  const priceCr = roundTo((10000 + economyIndex * 1190000) * rarityMultiplier[rarity], 5000);
   const priceCrystals = roundTo(priceCr / 100, 5);
 
   return { baseCPR, vehicleClass, priceCr, priceCrystals, performanceScore };

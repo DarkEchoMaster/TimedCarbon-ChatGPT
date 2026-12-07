@@ -1,0 +1,1 @@
+ALTER TABLE race_sessions ADD COLUMN career_mode INTEGER NOT NULL DEFAULT 0;

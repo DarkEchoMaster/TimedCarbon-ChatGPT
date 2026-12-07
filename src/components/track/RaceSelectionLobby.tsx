@@ -115,62 +115,49 @@ const TRACKS: TrackOption[] = [
     difficulty: "Expert",
     imageUrl: aetherisCityImg
   }
+  {
+    id: "harborline", mode: "3d-grandprix", name: "Harborline Sprint", location: "Coastal Port · Container District",
+    length: "3,900 m", widthLanes: "24m · 4 Lanes", laps: "3 Laps", targetSpeed: "218 MPH", record: "1:19.420 (01 Nova)",
+    difficulty: "Intermediate", imageUrl: "/tracks/harborline.svg"
+  },
+  {
+    id: "solstice", mode: "3d-grandprix", name: "Solstice Desert Circuit", location: "Solstice Basin · Red Dunes",
+    length: "5,200 m", widthLanes: "30m · 5 Lanes", laps: "3 Laps", targetSpeed: "242 MPH", record: "1:31.860 (02 Axel)",
+    difficulty: "Expert", imageUrl: "/tracks/solstice.svg"
+  },
+  {
+    id: "borealis", mode: "3d-grandprix", name: "Borealis Ridge", location: "Northern Range · Alpine Pass",
+    length: "4,600 m", widthLanes: "20m · 3 Lanes", laps: "3 Laps", targetSpeed: "205 MPH", record: "1:26.110 (05 Razor)",
+    difficulty: "Expert", imageUrl: "/tracks/borealis.svg"
+  },
+  {
+    id: "aetheris-gp", mode: "3d-grandprix", name: "Aetheris Grand Prix", location: "Aetheris · Financial District",
+    length: "4,850 m", widthLanes: "32m · 5 Lanes", laps: "4 Laps", targetSpeed: "250 MPH", record: "1:08.320 (03 Kai)",
+    difficulty: "Expert", imageUrl: "/tracks/aetheris.svg"
+  },
+  {
+    id: "foundry-night", mode: "3d-grandprix", name: "Foundry Night Run", location: "Old Foundry · Industrial Loop",
+    length: "3,700 m", widthLanes: "26m · 4 Lanes", laps: "4 Laps", targetSpeed: "228 MPH", record: "1:16.040 (01 Nova)",
+    difficulty: "Expert", imageUrl: "/tracks/foundry.svg"
+  }
 ];
 
 
 const CAMPAIGN = [
-  {
-    id: "rookie",
-    title: "A Name on the Grid",
-    trackId: "neo-shinjuku",
-    rival: "Kai Mercer",
-    subtitle: "Rookie qualifier",
-    story: "Mara Voss has secured you a place in the Neo-Shinjuku night qualifier. Local favorite Kai Mercer thinks the newcomer spot should have gone to him. Make your first result count.",
-    objective: "Finish your first professional circuit event.",
-    unlockAt: 0,
-    image: neoShinjukuImg,
-    reward: "1,500 CR + career XP"
-  },
-  {
-    id: "eastline",
-    title: "Eastline Challenge",
-    trackId: "cyber-ring",
-    rival: "The Eastline Crew",
-    subtitle: "Regional invitational",
-    story: "Your debut gets noticed. The Eastline Crew invites you to the Cyber-Ring Speedway, where their drivers control the regional standings. Their captain has no intention of making your rise easy.",
-    objective: "Complete two career races to earn an invitational grid.",
-    unlockAt: 2,
-    image: cyberRingImg,
-    reward: "Championship points + 1,500 CR"
-  },
-  {
-    id: "touge",
-    title: "The Mountain Test",
-    trackId: "akina-drift",
-    rival: "Rin Takahashi",
-    subtitle: "Technical circuit duel",
-    story: "A wet-weather specialist, Rin Takahashi, challenges you at Akina Touge. Power alone will not win this one. Mara tells you to trust your setup, stay smooth, and prove you can handle a technical course.",
-    objective: "Complete four career races to unlock the mountain event.",
-    unlockAt: 4,
-    image: akinaTougeImg,
-    reward: "Rival respect + 2,000 CR"
-  },
-  {
-    id: "finale",
-    title: "The Circuit Crown",
-    trackId: "outlaw-highway",
-    rival: "Adrian Cross",
-    subtitle: "Season championship finale",
-    story: "Adrian Cross and his factory-backed Syndicate team have dominated the Aetheris championship. Your results have earned one final invitation. Beat Cross's field and put your name at the top of the professional circuit.",
-    objective: "Complete six career races to qualify for the season finale.",
-    unlockAt: 6,
-    image: aetherisCityImg,
-    reward: "Champion's payout + 3,500 CR"
-  }
-] as const;
+  { id:"rookie", title:"A Name on the Grid", trackId:"neo-shinjuku", rival:"Kai Mercer", subtitle:"Rookie qualifier", story:"Mara Voss secures your place in the Neo-Shinjuku night qualifier. Local favorite Kai Mercer thinks the newcomer spot should have gone to him. Make your first result count.", objective:"Complete your opening race.", unlockAt:0, requiredPosition:null, image:neoShinjukuImg, reward:"10,000 CR + career XP" },
+  { id:"eastline", title:"Eastline Challenge", trackId:"cyber-ring", rival:"Eastline Crew", subtitle:"Regional invitational", story:"Your debut gets noticed. Eastline controls the regional standings and challenges you to a longer run across the Cyber-Ring.", objective:"Complete 5 career races and finish 8th or better.", unlockAt:5, requiredPosition:8, image:cyberRingImg, reward:"18,000 CR + career XP" },
+  { id:"docklands", title:"Docklands Takeover", trackId:"metro-drag", rival:"Eastline Crew", subtitle:"Industrial district series", story:"The crew moves its operation to the docks. Win respect over repeated heats and force its captain to offer you a place in the city series.", objective:"Complete 12 career races and finish 7th or better.", unlockAt:12, requiredPosition:7, image:metroDragImg, reward:"30,000 CR + career XP" },
+  { id:"touge", title:"The Mountain Test", trackId:"akina-drift", rival:"Rin Takahashi", subtitle:"Technical circuit duel", story:"Rin Takahashi brings you into the mountain circuit. Tight corners and changing weather expose weaknesses in your build. Mara pushes you to tune for control, not just power.", objective:"Complete 22 career races and finish 6th or better.", unlockAt:22, requiredPosition:6, image:akinaTougeImg, reward:"48,000 CR + career XP" },
+  { id:"breakwater", title:"Coastal Breakout", trackId:"outlaw-highway", rival:"Breakwater Club", subtitle:"Coastal endurance series", story:"The Breakwater Club runs the coastal expressway. Its endurance specialists test your consistency over longer races and a new stretch of road.", objective:"Complete 35 career races and finish 5th or better.", unlockAt:35, requiredPosition:5, image:aetherisCityImg, reward:"70,000 CR + career XP" },
+  { id:"works", title:"Factory Lines", trackId:"harborline", rival:"Kestrel Works", subtitle:"Factory invitation", story:"Your results attract factory attention. Kestrel Works offers a private invitation, but its drivers want proof an independent build can compete with factory engineering.", objective:"Complete 50 career races and finish 4th or better.", unlockAt:50, requiredPosition:4, image:"/tracks/harborline.svg", reward:"105,000 CR + career XP" },
+  { id:"solstice", title:"Desert Run", trackId:"solstice", rival:"Hellion Desert Team", subtitle:"Cross-country challenge", story:"The campaign leaves the city for the Solstice desert route. Hellion's specialists challenge your versatility across a new environment.", objective:"Complete 70 career races and finish on the podium.", unlockAt:70, requiredPosition:3, image:"/tracks/solstice.svg", reward:"150,000 CR + career XP" },
+  { id:"borealis", title:"Borealis Invitational", trackId:"borealis", rival:"Aetheris Syndicate", subtitle:"Alpine elite invitational", story:"The Borealis Ridge Invitational is reserved for proven drivers. The Syndicate begins recruiting your rivals and tries to shut down independent entries.", objective:"Complete 95 career races and finish on the podium.", unlockAt:95, requiredPosition:3, image:"/tracks/borealis.svg", reward:"220,000 CR + career XP" },
+  { id:"aetheris", title:"Aetheris Grand Prix", trackId:"aetheris-gp", rival:"Adrian Cross", subtitle:"International championship", story:"Adrian Cross enters the Aetheris Grand Prix with a factory-backed team. Your results have earned a place on the grid, but only a top-two finish keeps the championship alive.", objective:"Complete 125 career races and finish 2nd or better.", unlockAt:125, requiredPosition:2, image:"/tracks/aetheris.svg", reward:"325,000 CR + career XP" },
+  { id:"last-grid", title:"The Last Grid", trackId:"foundry-night", rival:"Adrian Cross", subtitle:"Legacy championship finale", story:"The final chapter returns to the industrial heart of the city. Cross puts his best car on the line. Win the final race and decide who defines the next era of Timed Carbon.", objective:"Complete 160 career races and win 1st place.", unlockAt:160, requiredPosition:1, image:"/tracks/foundry.svg", reward:"500,000 CR + career XP" }
+] as const;;
 
 export default function RaceSelectionLobby({ currentVehicle, onStartRace }: RaceSelectionLobbyProps) {
-  const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab, careerRaceCount } = useGame();
+  const { playerProfile, dailyRaceSchedule, claimRaceSlot, releaseRaceSlot, setActiveTab, careerRaceCount, careerBestFinish } = useGame();
   const [viewTab, setViewTab] = useState<"campaign" | "multiplayer">("campaign");
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "live" | "open" | "claimed">("all");
@@ -396,8 +383,8 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {CAMPAIGN.map((chapter, index) => {
-              const unlocked = careerRaceCount >= chapter.unlockAt;
-              const completed = index < CAMPAIGN.length - 1 && careerRaceCount >= CAMPAIGN[index + 1].unlockAt;
+              const unlocked = careerRaceCount >= chapter.unlockAt && (chapter.requiredPosition === null || (careerBestFinish !== null && careerBestFinish <= chapter.requiredPosition));
+              const completed = index < CAMPAIGN.length - 1 && careerRaceCount >= CAMPAIGN[index + 1].unlockAt && (CAMPAIGN[index + 1].requiredPosition === null || (careerBestFinish !== null && careerBestFinish <= CAMPAIGN[index + 1].requiredPosition));
               const track = TRACKS.find((item) => item.id === chapter.trackId)!;
               return (
                 <article key={chapter.id} className={`overflow-hidden rounded-2xl border ${unlocked ? "border-purple-400/30 bg-black/55" : "border-white/10 bg-black/35 opacity-75"}`}>
@@ -416,8 +403,8 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
                       <div className="rounded-lg bg-white/[.04] p-2"><span className="block text-slate-500 uppercase">Featured rival</span><span className="mt-1 block text-amber-200 font-bold">{chapter.rival}</span></div>
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="text-[10px] text-slate-400">{chapter.objective}<div className="mt-1 text-emerald-300">Race payout: {chapter.reward}</div></div>
-                      <button type="button" disabled={!unlocked} onClick={() => onStartRace({ mode: track.mode, trackId: track.id, weather, aiGridSize: 10, rivalName: chapter.rival })} className="shrink-0 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-white/10 disabled:text-slate-500 px-4 py-2.5 text-xs font-black uppercase text-white disabled:cursor-not-allowed"><Play className="inline w-3.5 h-3.5 mr-1" />{unlocked ? "Enter championship" : `Unlock at ${chapter.unlockAt} races`}</button>
+                      <div className="text-[10px] text-slate-400">{chapter.objective}<div className="mt-1 text-emerald-300">Chapter reward: {chapter.reward}</div></div>
+                      <button type="button" disabled={!unlocked} onClick={() => onStartRace({ mode: track.mode, trackId: track.id, weather, aiGridSize: 10, rivalName: chapter.rival })} className="shrink-0 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-white/10 disabled:text-slate-500 px-4 py-2.5 text-xs font-black uppercase text-white disabled:cursor-not-allowed"><Play className="inline w-3.5 h-3.5 mr-1" />{unlocked ? "Enter championship" : careerRaceCount < chapter.unlockAt ? `Unlock at ${chapter.unlockAt} races` : `Need top ${chapter.requiredPosition}`}</button>
                     </div>
                   </div>
                 </article>

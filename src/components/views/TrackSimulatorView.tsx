@@ -331,6 +331,22 @@ export default function TrackSimulatorView() {
         setCompletedRaceResult(null);
         setRaceAttemptKey((k) => k + 1);
         setIsRaceActive(true);
+        const trackId = racingPreferences.trackId || "neo-shinjuku";
+        const trackName = trackId.replace(/-/g, " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()) + " Circuit";
+        fetch("/api/races", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id })
+        }).then(async (response) => {
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload?.error || "Unable to start the server race.");
+          launchedRaceThisMountRef.current = true;
+          setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000 });
+        }).catch((error) => {
+          setRaceServerError(error instanceof Error ? error.message : "Unable to start the server race.");
+          setIsRaceActive(false);
+        });
       }
     }
   }, [racingPreferences]);

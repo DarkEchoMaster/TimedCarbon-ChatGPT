@@ -19,7 +19,6 @@ const CollectionView = lazy(() => import("./components/views/CollectionView"));
 const VehicleDetailsView = lazy(() => import("./components/views/VehicleDetailsView"));
 const GarageView = lazy(() => import("./components/views/GarageView"));
 const PartsWorkshopView = lazy(() => import("./components/views/PartsWorkshopView"));
-const StoryView = lazy(() => import("./components/views/StoryView"));
 const CareerView = lazy(() => import("./components/views/CareerView"));
 const CompetitiveView = lazy(() => import("./components/views/CompetitiveView"));
 const TrackSimulatorView = lazy(() => import("./components/views/TrackSimulatorView"));
@@ -87,8 +86,6 @@ function MainLayout({ onSignOut }: { onSignOut: () => void }) {
       case "inventory":
       case "parts":
         return <PartsWorkshopView />;
-      case "story":
-        return <StoryView />;
       case "career":
         return <CareerView />;
       case "competitive":

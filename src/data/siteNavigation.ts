@@ -24,7 +24,7 @@ export const NAV_CATEGORIES: Array<{
 export const SITE_PAGES: SitePageMeta[] = [
   { id: "home", title: "Command Center", shortLabel: "Home", description: "Your starting point for racing, campaign progress, garage access, and featured vehicles.", category: "drive", relatedTabs: ["race", "garage", "career"] },
   { id: "race", title: "Race & Track", shortLabel: "Race", description: "Choose a circuit, launch a driving session, and review your race telemetry.", category: "drive", parentTab: "home", relatedTabs: ["competitive", "garage", "career"] },
-  { id: "competitive", title: "Records & Rankings", shortLabel: "Rankings", description: "Compare lap records, personal bests, and crew standings.", category: "drive", parentTab: "race", relatedTabs: ["race", "crews", "story"] },
+  { id: "competitive", title: "Records & Rankings", shortLabel: "Rankings", description: "Compare lap records, personal bests, and crew standings.", category: "drive", parentTab: "race", relatedTabs: ["race", "crews", "career"] },
   { id: "garage", title: "Vehicle Garage", shortLabel: "Garage", description: "Select a vehicle and customize its performance, appearance, and setup.", category: "garage", parentTab: "home", relatedTabs: ["workshop", "race", "collection"] },
   { id: "workshop", title: "Mechanic Pack Store", shortLabel: "Mechanic", description: "Browse and purchase vehicle packs and performance part packs.", category: "garage", parentTab: "garage", relatedTabs: ["inventory", "garage", "marketplace"] },
   { id: "inventory", title: "My Inventory", shortLabel: "Inventory", description: "Manage owned parts and vehicles, equip upgrades, and prepare your builds.", category: "garage", parentTab: "workshop", relatedTabs: ["workshop", "garage", "collection"] },

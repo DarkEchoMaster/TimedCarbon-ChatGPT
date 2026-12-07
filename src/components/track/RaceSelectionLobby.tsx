@@ -471,7 +471,6 @@ export default function RaceSelectionLobby({ currentVehicle, onStartRace }: Race
         </div>
       )}
 
-}
     </div>
   );
 }

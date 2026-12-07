@@ -203,6 +203,7 @@ export interface RacingPreferences {
   weather?: "clear" | "rain" | "fog";
   raceEvent?: TrackRaceEvent;
   challengeId?: string;
+  careerMode?: boolean;
 }
 
 export interface FuelMissionResult {
@@ -221,6 +222,7 @@ export interface FuelMissionResult {
 
 interface GameContextType {
   careerRaceCount: number;
+  careerBestFinish: number | null;
   claimCareerReward: (rewardId: string, credits: number, xp?: number) => boolean;
   vehicles: Vehicle[];
   playerProfile: PlayerProfile;
@@ -364,6 +366,7 @@ interface GameContextType {
     standings: RaceResultEntry[];
     isSpectatorOnly: boolean;
     challengeId?: string;
+    careerMode?: boolean;
   }) => RaceSettlementSummary;
   unlockedSpecializedParts: Record<string, number>;
   purchaseSpecializedPart: (partId: string, currency: "CR" | "CRYSTALS") => { success: boolean; message: string };
@@ -402,8 +405,8 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
   {
     id: "trade-offer-twin-turbo",
     seller: "05 Razor",
-    price: 120,
-    currency: "CRYSTALS",
+    price: 2160,
+    currency: "CR",
     listedAt: "2026-11-18T14:20:00.000Z",
     part: {
       id: "mkt-part-twin-turbo",
@@ -415,15 +418,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 185,
       description: "Ball-bearing twin-turbo kit tuned for high-RPM cyber circuit boost.",
       iconName: "forced_induction",
-      valueCredits: 9500,
+      valueCredits: 114000,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-race-block",
     seller: "01 Nova",
-    price: 450,
-    currency: "FUEL",
+    price: 8100,
+    currency: "CR",
     listedAt: "2026-11-18T15:10:00.000Z",
     part: {
       id: "mkt-part-race-block",
@@ -435,14 +438,14 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 110,
       description: "CNC-machined high-compression block with methanol-ready fuel rails.",
       iconName: "engine",
-      valueCredits: 6200,
+      valueCredits: 74400,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-ceramic-brakes",
     seller: "04 Lume",
-    price: 2800,
+    price: 50400,
     currency: "CR",
     listedAt: "2026-11-19T09:30:00.000Z",
     part: {
@@ -455,15 +458,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Cross-drilled ceramic rotors with 6-piston billet calipers.",
       iconName: "brakes",
-      valueCredits: 2200,
+      valueCredits: 26400,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-baja-coilovers",
     seller: "19 Kage",
-    price: 145,
-    currency: "CRYSTALS",
+    price: 2610,
+    currency: "CR",
     listedAt: "2026-11-19T12:00:00.000Z",
     part: {
       id: "mkt-part-baja-coilovers",
@@ -475,15 +478,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Adaptive magnetorheological dampers calibrated for track and Baja rigs.",
       iconName: "suspension",
-      valueCredits: 11500,
+      valueCredits: 138000,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-drag-radials",
     seller: "03 Kai",
-    price: 260,
-    currency: "FUEL",
+    price: 4680,
+    currency: "CR",
     listedAt: "2026-11-19T16:40:00.000Z",
     part: {
       id: "mkt-part-drag-radials",
@@ -495,14 +498,14 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Forged monoblock wheels wrapped in soft-compound launch rubber.",
       iconName: "wheels",
-      valueCredits: 3800,
+      valueCredits: 45600,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-gt-wing",
     seller: "02 Axel",
-    price: 6500,
+    price: 117000,
     currency: "CR",
     listedAt: "2026-11-19T18:15:00.000Z",
     part: {
@@ -515,14 +518,14 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "High-downforce active carbon rear airfoil with titanium uprights.",
       iconName: "aero",
-      valueCredits: 5100,
+      valueCredits: 61200,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-street-gearbox",
     seller: "07 Mako",
-    price: 1400,
+    price: 25200,
     currency: "CR",
     listedAt: "2026-11-20T08:00:00.000Z",
     part: {
@@ -535,15 +538,15 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 20,
       description: "Crisp short-throw street gearbox with reinforced synchros.",
       iconName: "transmission",
-      valueCredits: 1100,
+      valueCredits: 13200,
       obtainedFrom: "Player Trading Hub"
     }
   },
   {
     id: "trade-offer-chassis-cage",
     seller: "11 Vega",
-    price: 75,
-    currency: "CRYSTALS",
+    price: 1350,
+    currency: "CR",
     listedAt: "2026-11-20T10:30:00.000Z",
     part: {
       id: "mkt-part-chassis-cage",
@@ -555,7 +558,7 @@ const INITIAL_MARKET_PART_LISTINGS: MarketplacePartListing[] = [
       horsepowerBoost: 0,
       description: "Laser-welded tubular subframe built for extreme torsional rigidity.",
       iconName: "chassis",
-      valueCredits: 5900,
+      valueCredits: 70800,
       obtainedFrom: "Player Trading Hub"
     }
   }
@@ -703,7 +706,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return initialList;
   });
 
-  const [playerProfile, setPlayerProfile] = useState<PlayerProfile>(() => {
+  const [playerProfile, setPlayerProfileState] = useState<PlayerProfile>(() => {
     try {
       const saved = localStorage.getItem("genesis_player_profile");
       if (saved) {
@@ -744,6 +747,21 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
     return INITIAL_PLAYER_PROFILE;
   });
+
+  // XP is cumulative. Derive level and the next cumulative XP threshold on every profile update.
+  const setPlayerProfile: typeof setPlayerProfileState = (update) => {
+    setPlayerProfileState((previous) => {
+      const next = typeof update === "function" ? update(previous) : update;
+      const xp = Math.max(0, Math.floor(Number(next.xp) || 0));
+      let level = 1;
+      let threshold = 1000;
+      while (level < 100 && xp >= threshold) {
+        level += 1;
+        threshold += 1000 + (level - 1) * 500;
+      }
+      return { ...next, xp, level, nextLevelXp: threshold };
+    });
+  };
  
   const updatePurchasedCurrencyBalances = (balances: { userId: string; credits: number; gems: number }) => {
     if (!balances.userId) return;
@@ -915,6 +933,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [careerRaceCount, setCareerRaceCount] = useState<number>(() => {
     try { return Math.max(0, Number(localStorage.getItem("timedcarbon_career_races")) || 0); } catch { return 0; }
   });
+  const [careerBestFinish, setCareerBestFinish] = useState<number | null>(() => {
+    try { const value = Number(localStorage.getItem("timedcarbon_career_best_finish")); return Number.isFinite(value) && value > 0 ? value : null; } catch { return null; }
+  });
+  useEffect(() => { try { if (careerBestFinish) localStorage.setItem("timedcarbon_career_best_finish", String(careerBestFinish)); } catch {} }, [careerBestFinish]);
   useEffect(() => {
     try { localStorage.setItem("timedcarbon_career_races", String(careerRaceCount)); } catch {}
   }, [careerRaceCount]);
@@ -1488,9 +1510,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     standings: RaceResultEntry[];
     isSpectatorOnly: boolean;
     challengeId?: string;
+    careerMode?: boolean;
   }): RaceSettlementSummary => {
-    const { raceId, trackName, standings, isSpectatorOnly, challengeId } = params;
-    const creditsByRank = [1500, 1100, 850, 650, 500, 400, 300, 250, 200, 150];
+    const { raceId, trackName, standings, isSpectatorOnly, challengeId, careerMode = false } = params;
+    const creditsByRank = [2400, 2100, 1900, 1700, 1500, 1300, 1100, 950, 800, 650];
     const fuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
     const standingsWithRewards = standings.map((entry) => ({
       ...entry,
@@ -1508,16 +1531,27 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       ? Math.max(120, 650 - (participantRank - 1) * 55)
       : 0;
 
-    if (!isSpectatorOnly) {
-      if (playerEntry) setCareerRaceCount(prev => prev + 1);
-      setPlayerProfile((prev) => ({
-        ...prev,
-        credits: prev.credits + participantRewardCredits,
-        fuel: (prev.fuel || 0) + participantRewardFuel,
-        xp: (prev.xp || 0) + participantRewardXp
-      }));
-      recordDailyMissionProgress("race_completed");
-      if (playerEntry) recordDailyMissionProgress("top_speed", playerEntry.speedMph);
+    if (!isSpectatorOnly && playerEntry) {
+      const alreadyRecorded = playerProfile.processedRaceIds?.includes(raceId) || false;
+      if (!alreadyRecorded) {
+        if (careerMode) {
+          setCareerRaceCount(prev => prev + 1);
+          setCareerBestFinish(prev => prev === null ? playerEntry.rank : Math.min(prev, playerEntry.rank));
+        }
+        setPlayerProfile((prev) => ({
+          ...prev,
+          racesCompleted: (prev.racesCompleted || 0) + 1,
+          raceWins: (prev.raceWins || 0) + (playerEntry.rank === 1 ? 1 : 0),
+          podiumFinishes: (prev.podiumFinishes || 0) + (playerEntry.rank <= 3 ? 1 : 0),
+          bestRaceFinish: prev.bestRaceFinish ? Math.min(prev.bestRaceFinish, playerEntry.rank) : playerEntry.rank,
+          processedRaceIds: [...(prev.processedRaceIds || []).slice(-499), raceId],
+          credits: prev.credits + participantRewardCredits,
+          fuel: (prev.fuel || 0) + participantRewardFuel,
+          xp: (prev.xp || 0) + participantRewardXp
+        }));
+        recordDailyMissionProgress("race_completed");
+        recordDailyMissionProgress("top_speed", playerEntry.speedMph);
+      }
     }
 
     let challengeTitle: string | undefined;
@@ -1805,10 +1839,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     // Upgrades cost Credits (CR) depending on level
     const costMap: Record<string, number> = {
       "Stock": 0,
-      "Street": 1200,
-      "Sport": 2800,
-      "Race": 5500,
-      "Exotic": 12000
+      "Street": 30000,
+      "Sport": 90000,
+      "Race": 270000,
+      "Exotic": 800000
     };
     const cost = costMap[level] || 0;
 
@@ -3638,6 +3672,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     marketplacePartListings,
     vehicleProjects,
     careerRaceCount,
+    careerBestFinish,
     claimedCareerRewards,
     unlockedSpecializedParts,
     dailyMissions,
@@ -3647,7 +3682,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     claimedChallengeIds
   }), [
     vehicles, playerProfile, crews, myCrewId, friends, crewInvites, partsInventory,
-    marketplacePartListings, vehicleProjects, careerRaceCount, claimedCareerRewards,
+    marketplacePartListings, vehicleProjects, careerRaceCount, careerBestFinish, claimedCareerRewards,
     unlockedSpecializedParts, dailyMissions, dailyStreak, isGrandBonusClaimed,
     challengeProgressById, claimedChallengeIds
   ]);
@@ -3673,6 +3708,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           if (Array.isArray(saved.marketplacePartListings)) setMarketplacePartListings(saved.marketplacePartListings);
           if (Array.isArray(saved.vehicleProjects)) setVehicleProjects(saved.vehicleProjects);
           if (Number.isFinite(saved.careerRaceCount)) setCareerRaceCount(saved.careerRaceCount);
+          if (Number.isFinite(saved.careerBestFinish) && saved.careerBestFinish > 0) setCareerBestFinish(saved.careerBestFinish);
           if (Array.isArray(saved.claimedCareerRewards)) setClaimedCareerRewards(saved.claimedCareerRewards);
           if (saved.unlockedSpecializedParts && typeof saved.unlockedSpecializedParts === "object") setUnlockedSpecializedParts(saved.unlockedSpecializedParts);
           if (Array.isArray(saved.dailyMissions)) setDailyMissions(saved.dailyMissions);
@@ -3715,6 +3751,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   return (
     <GameContext.Provider value={{
       careerRaceCount,
+      careerBestFinish,
       claimCareerReward,
       vehicles,
       playerProfile,
@@ -3807,6 +3844,7 @@ export function useGame(): GameContextType {
   if (context === undefined) {
     return {
       careerRaceCount: 0,
+      careerBestFinish: null,
       claimCareerReward: () => false,
       vehicles: [],
       playerProfile: INITIAL_PLAYER_PROFILE,

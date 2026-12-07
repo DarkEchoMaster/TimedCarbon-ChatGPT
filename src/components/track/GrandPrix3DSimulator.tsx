@@ -2060,16 +2060,6 @@ export default function GrandPrix3DSimulator({
               {/* Playback Controls & Spectator Focus */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => setIsPaused(!isPaused)}
-                    className={`min-h-[36px] min-w-[36px] p-2 rounded-xl border font-mono text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                      isPaused ? "bg-amber-500/20 border-amber-400 text-amber-300" : "bg-white/10 border-white/10 text-white hover:bg-white/20"
-                    }`}
-                    title={isPaused ? "Resume Race" : "Pause Race"}
-                  >
-                    {isPaused ? <Play className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> : <Pause className="w-3.5 h-3.5" />}
-                  </button>
-
                   <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10 text-xs font-mono">
                     {[1.0, 1.5, 2.0].map((spd) => (
                       <button
@@ -2116,16 +2106,6 @@ export default function GrandPrix3DSimulator({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => setIsPaused(!isPaused)}
-                  className={`min-h-[36px] min-w-[36px] px-2.5 rounded-lg border text-xs font-mono font-bold flex items-center justify-center cursor-pointer ${
-                    isPaused ? "bg-amber-500/20 border-amber-400 text-amber-300" : "bg-white/10 border-white/10 text-white"
-                  }`}
-                  title={isPaused ? "Resume" : "Pause"}
-                >
-                  {isPaused ? <Play className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> : <Pause className="w-3.5 h-3.5" />}
-                </button>
-
                 <button
                   onClick={() => setIsCameraDockOpen(true)}
                   className="min-h-[36px] px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer whitespace-nowrap"

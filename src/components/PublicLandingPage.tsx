@@ -209,15 +209,7 @@ export default function PublicLandingPage({ onGetStarted, onLogin }: Props) {
           </Panel>
         </div>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><div className="h-24 w-32 shrink-0 overflow-hidden rounded-lg"><Vehicle3DViewer
-              vehicle={{ manufacturer: "Tetsuo", model: "Type-R 4-Rotor", cosmetics: { paintColor: "#10b981", underglow: "#10b981", paintFinish: "metallic", spoiler: "GT Wing" } }}
-              height={96}
-              autoRotate
-              interactive={false}
-              showControls={false}
-              lightingPreset="cyber"
-              className="h-full rounded-lg"
-            /></div><div><p className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Collection preview</p><h3 className="mt-1 text-sm font-black uppercase">Expand your lineup</h3><p className="mt-1 text-xs text-slate-400">Collect different builds and find your favorite setup.</p></div></div>
+          <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><div className="h-24 w-32 shrink-0 overflow-hidden rounded-lg border border-cyan-400/15 bg-[#050a12]"><img src="/truck-garage-preview.svg" alt="Timed Carbon performance pickup truck concept" className="h-full w-full object-contain p-1" /></div><div><p className="text-[9px] font-mono uppercase tracking-wider text-cyan-300">Garage expansion · Version 02</p><h3 className="mt-1 text-sm font-black uppercase">Expand your garage</h3><p className="mt-1 text-xs text-slate-400">Add a performance truck to your collection and build beyond the street grid.</p></div></div>
           <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[.025] p-4"><div className="flex h-20 w-28 shrink-0 items-center justify-center rounded-lg border border-cyan-400/20 bg-cyan-400/5"><Sparkles className="h-8 w-8 text-cyan-300" /></div><div><p className="text-[9px] font-mono uppercase tracking-wider text-slate-500">Personal styling</p><h3 className="mt-1 text-sm font-black uppercase">Make every detail count</h3><p className="mt-1 text-xs text-slate-400">Fine-tune the look with visual customization and decals.</p></div></div>
         </div>
       </section>

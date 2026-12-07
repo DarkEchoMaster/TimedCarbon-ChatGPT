@@ -276,6 +276,11 @@ export interface PlayerProfile {
   email: string;
   level: number;
   xp: number;
+  racesCompleted?: number;
+  raceWins?: number;
+  podiumFinishes?: number;
+  bestRaceFinish?: number;
+  processedRaceIds?: string[];
   nextLevelXp: number;
   avatarUrl: string;
   credits: number; // CR

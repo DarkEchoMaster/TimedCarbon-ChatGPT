@@ -27,7 +27,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 160,
     description: "FIA-homologated carbon-fiber tub designed for maximum torsional rigidity and high-downforce cornering.",
     iconName: "Shield",
-    valueCredits: 12500,
+    valueCredits: 150000,
     obtainedFrom: "Kestrel R&D Prototype Salvage"
   },
   {
@@ -41,7 +41,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 135,
     description: "Seam-welded ultra-lightweight chassis built for lightning-fast weight transfers and drift control.",
     iconName: "Zap",
-    valueCredits: 8500,
+    valueCredits: 102000,
     obtainedFrom: "Underground Drift Yard"
   },
   {
@@ -55,7 +55,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 175,
     description: "Handcrafted Italian carbon-titanium composite chassis engineered for mid-rear V12 powertrain mounting.",
     iconName: "Shield",
-    valueCredits: 15000,
+    valueCredits: 180000,
     obtainedFrom: "Exotic Autodrome Salvage"
   },
   {
@@ -69,7 +69,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 138,
     description: "Lowered Detroit boxed-rail pickup truck frame with integrated cab roll-cage and anti-squat 4-link bed mounts.",
     iconName: "Shield",
-    valueCredits: 7800,
+    valueCredits: 93600,
     obtainedFrom: "Detroit Street-Truck Foundry"
   },
   {
@@ -83,7 +83,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 176,
     description: "Desert-rated 4130 chromoly tube pickup spaceframe with 26-inch long-travel wheel wells and rear spare bed cradle.",
     iconName: "Shield",
-    valueCredits: 15400,
+    valueCredits: 184800,
     obtainedFrom: "Baja 1000 Desert Paddock"
   },
   {
@@ -97,7 +97,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 190,
     description: "Honeycomb graphene cell housing high-voltage solid-state battery packs with integrated active aero conduits.",
     iconName: "Zap",
-    valueCredits: 18000,
+    valueCredits: 216000,
     obtainedFrom: "Quantum Syndicate Lab"
   },
   {
@@ -111,7 +111,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 132,
     description: "Short-wheelbase rear-drive street-drift unibody with chromoly weld-in rollcage and widebody fender mounts.",
     iconName: "Zap",
-    valueCredits: 8200,
+    valueCredits: 98400,
     obtainedFrom: "SoCal Touge Street Yard"
   },
   {
@@ -125,7 +125,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 170,
     description: "Carbon-fiber reinforced polymer Bavarian GT3 touring frame engineered for balanced front-mid weight distribution.",
     iconName: "Shield",
-    valueCredits: 14500,
+    valueCredits: 174000,
     obtainedFrom: "Munich Kranz Motorsport Works"
   },
   {
@@ -139,7 +139,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 185,
     description: "Autoclaved Formula-grade carbon monocoque with integrated S-duct nose tunnels and rear buttress bracing.",
     iconName: "Shield",
-    valueCredits: 17500,
+    valueCredits: 210000,
     obtainedFrom: "Maranello Corse Vault"
   },
   {
@@ -153,7 +153,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 178,
     description: "Bespoke aluminum-carbon hybrid chassis with twin-transaxle AWD load paths and Nismo structural bonding.",
     iconName: "Shield",
-    valueCredits: 16200,
+    valueCredits: 194400,
     obtainedFrom: "Yokohama Omori Factory"
   },
 
@@ -170,7 +170,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 780,
     description: "Billet aluminum twin-turbo V6 with forged internals, capable of screaming to 8,200 RPM under 2.4 bar boost.",
     iconName: "Flame",
-    valueCredits: 14000,
+    valueCredits: 168000,
     obtainedFrom: "Kestrel Factory Engine Bay"
   },
   {
@@ -185,7 +185,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 820,
     description: "Iconic peripheral-port 4-rotor Wankel powerplant revving past 10,500 RPM with legendary bridgeport idle.",
     iconName: "Flame",
-    valueCredits: 17500,
+    valueCredits: 210000,
     obtainedFrom: "24-Hour Endurance Prototype"
   },
   {
@@ -200,7 +200,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 890,
     description: "Naturally aspirated 65° V12 engine featuring titanium conrods, dry-sump lubrication, and 9,200 RPM redline.",
     iconName: "Flame",
-    valueCredits: 21000,
+    valueCredits: 252000,
     obtainedFrom: "Vettori Prototype Dismantle"
   },
   {
@@ -215,7 +215,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 920,
     description: "Heavy-duty Detroit pickup iron-block V8 topped with a twin-screw blower housing and forged crank.",
     iconName: "Flame",
-    valueCredits: 13600,
+    valueCredits: 163200,
     obtainedFrom: "Detroit Street-Truck Foundry"
   },
   {
@@ -230,7 +230,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 980,
     description: "Dry-sump desert trophy truck V8 fed by top-mount ceramic twin turbos built to survive full-throttle dunes.",
     iconName: "Flame",
-    valueCredits: 21500,
+    valueCredits: 258000,
     obtainedFrom: "Baja 1000 Paddock Vault"
   },
   {
@@ -245,7 +245,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 1950,
     description: "Four independent silicon-carbide axial flux permanent magnet motors with vector torque distribution.",
     iconName: "Zap",
-    valueCredits: 26000,
+    valueCredits: 312000,
     obtainedFrom: "Cyber Dystopia Tech Core"
   },
   {
@@ -260,7 +260,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 560,
     description: "Closed-deck billet boxer-4 stroker built for 28 PSI big-turbo street drift and time-attack pulls.",
     iconName: "Flame",
-    valueCredits: 11200,
+    valueCredits: 134400,
     obtainedFrom: "Kaze Street Tuner Vault"
   },
   {
@@ -275,7 +275,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 790,
     description: "Billet forged-crank Munich twin-turbo inline-six Motorsport unit with 3D-printed cylinder head cooling.",
     iconName: "Flame",
-    valueCredits: 16800,
+    valueCredits: 201600,
     obtainedFrom: "Kranz Motorsport Bay"
   },
   {
@@ -290,7 +290,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 920,
     description: "Zero-lag flat-plane crankshaft Maranello V8 screaming to 8,500 RPM with dry-sump titanium valvetrain.",
     iconName: "Flame",
-    valueCredits: 22500,
+    valueCredits: 270000,
     obtainedFrom: "Verona Prototype Dismantle"
   },
   {
@@ -305,7 +305,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 885,
     description: "Plasma-sprayed bore twin-turbo Godzilla powerplant hand-assembled in a cleanroom by Omori master builders.",
     iconName: "Flame",
-    valueCredits: 20500,
+    valueCredits: 246000,
     obtainedFrom: "Hoshino Cleanroom Salvage"
   },
 
@@ -320,7 +320,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 180,
     description: "Dual ceramic ball-bearing turbochargers with billet compressor wheels and external 44mm wastegates.",
     iconName: "Flame",
-    valueCredits: 7500,
+    valueCredits: 90000,
     obtainedFrom: "Speed Shop High-Boost Crate"
   },
   {
@@ -333,7 +333,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 210,
     description: "Positive-displacement twin-screw blower delivering instantaneous boost pressure right off idle.",
     iconName: "Flame",
-    valueCredits: 8200,
+    valueCredits: 98400,
     obtainedFrom: "Drag Specialist Yard"
   },
   {
@@ -346,7 +346,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 75,
     description: "Harmonically tuned individual throttle bodies offering razor-sharp throttle response and acoustic howl.",
     iconName: "Sparkles",
-    valueCredits: 4800,
+    valueCredits: 57600,
     obtainedFrom: "Hillclimb Tuning Depot"
   },
 
@@ -360,7 +360,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 90,
     description: "Lightning-fast 40-millisecond dual-clutch transmission with launch control staging and rev-matching.",
     iconName: "Gauge",
-    valueCredits: 9500,
+    valueCredits: 114000,
     obtainedFrom: "GT Championship Paddock"
   },
   {
@@ -372,7 +372,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 80,
     description: "Straight-cut gearset built for clutchless flat-shifting under maximum acceleration loads.",
     iconName: "Gauge",
-    valueCredits: 7000,
+    valueCredits: 84000,
     obtainedFrom: "Rally Raid Warehouse"
   },
 
@@ -386,7 +386,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 75,
     description: "Spool-valve race dampers with remote nitrogen reservoirs and billet titanium spring perches.",
     iconName: "Sliders",
-    valueCredits: 5800,
+    valueCredits: 69600,
     obtainedFrom: "Circuit Setup Garage"
   },
   {
@@ -398,7 +398,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 90,
     description: "Magnetorheological fluid dampers reading track surface 1,000 times per second for flat cornering.",
     iconName: "Sliders",
-    valueCredits: 8900,
+    valueCredits: 106800,
     obtainedFrom: "Hypercar Experimental Hub"
   },
 
@@ -412,7 +412,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 85,
     description: "Massive carbon-ceramic matrix discs with forged monobloc calipers resistant to 1,000°C fade.",
     iconName: "Disc",
-    valueCredits: 9200,
+    valueCredits: 110400,
     obtainedFrom: "Motorsport Brake Depot"
   },
   {
@@ -424,7 +424,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 55,
     description: "Curved-vane heat-treated steel rotors paired with high-coefficient race compound pads.",
     iconName: "Disc",
-    valueCredits: 4200,
+    valueCredits: 50400,
     obtainedFrom: "Street Tuner Shop"
   },
 
@@ -438,7 +438,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 70,
     description: "Dual-element swan-neck carbon wing producing 650kg of downforce at 150 MPH with DRS mode.",
     iconName: "Layers",
-    valueCredits: 6400,
+    valueCredits: 76800,
     obtainedFrom: "Wind Tunnel Testing Lab"
   },
   {
@@ -450,7 +450,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 85,
     description: "Expanded front and rear track aerodynamic widebody fenders with rear ground-effect tunnels.",
     iconName: "Layers",
-    valueCredits: 8100,
+    valueCredits: 97200,
     obtainedFrom: "Custom Speed Works"
   },
 
@@ -464,7 +464,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 65,
     description: "Ultra-lightweight forged magnesium wheels shod in competition-grade semi-slick sticky rubber.",
     iconName: "CircleDot",
-    valueCredits: 5500,
+    valueCredits: 66000,
     obtainedFrom: "Racing Rim Supply"
   },
   {
@@ -476,7 +476,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 50,
     description: "Timeless 6-spoke forged Japanese wheels with reinforced rim lips for track and drift punishment.",
     iconName: "CircleDot",
-    valueCredits: 4500,
+    valueCredits: 54000,
     obtainedFrom: "Tokyo Underground Import"
   },
   {
@@ -490,7 +490,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 115,
     description: "Dual-feed anodized fuel rails with optical ethanol analyzer and high-pressure regulator.",
     iconName: "Flame",
-    valueCredits: 7900,
+    valueCredits: 94800,
     obtainedFrom: "Kestrel Endurance Works"
   },
   {
@@ -503,7 +503,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 122,
     description: "Scalloped 4.2 kg billet flywheel with sintered metallic twin-plate clutch pack for instant throttle snap.",
     iconName: "Gauge",
-    valueCredits: 6800,
+    valueCredits: 81600,
     obtainedFrom: "Silverstone Heritage Works"
   },
   {
@@ -516,7 +516,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 138,
     description: "CNC-machined aerospace aluminum wishbones with adjustable roll-center geometry.",
     iconName: "Sliders",
-    valueCredits: 9400,
+    valueCredits: 112800,
     obtainedFrom: "Stuttgart Weissach Lab"
   },
   {
@@ -529,7 +529,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 145,
     description: "Forged 6-piston monobloc calipers paired with braided stainless lines and ventilated titanium pistons.",
     iconName: "Disc",
-    valueCredits: 11200,
+    valueCredits: 134400,
     obtainedFrom: "Modena Track Dept."
   },
   // TRUCK & EXPANDED VARIATION PARTS
@@ -544,7 +544,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 148,
     description: "Triple-bypass external-reservoir nitrogen shocks engineered for 24 inches of trophy truck suspension travel.",
     iconName: "Sliders",
-    valueCredits: 11800,
+    valueCredits: 141600,
     obtainedFrom: "Ensenada Desert Test Grounds"
   },
   {
@@ -558,7 +558,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 124,
     description: "3-inch drop street-pickup billet coilover conversion eliminating wheel-hop under high-torque launches.",
     iconName: "Sliders",
-    valueCredits: 7600,
+    valueCredits: 91200,
     obtainedFrom: "Detroit Street-Truck Foundry"
   },
   {
@@ -572,7 +572,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 132,
     description: "4130 bed-cage chase rack with overhead floodlights, desert bash skid plate, and tubular winch bull bar.",
     iconName: "Layers",
-    valueCredits: 9800,
+    valueCredits: 117600,
     obtainedFrom: "Baja 1000 Desert Paddock"
   },
   {
@@ -586,7 +586,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 116,
     description: "Sloped dry-carbon bed cover reducing pickup tailgate wake drag paired with an anodized wickerbill lip.",
     iconName: "Layers",
-    valueCredits: 7200,
+    valueCredits: 86400,
     obtainedFrom: "Wind Tunnel Testing Lab"
   },
   {
@@ -600,7 +600,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 126,
     description: "Forged Desert-Spec Beadlocks wrapped in deep-lug 37-inch knobby Baja T/A tires for relentless traction.",
     iconName: "CircleDot",
-    valueCredits: 9100,
+    valueCredits: 109200,
     obtainedFrom: "Ensenada Desert Test Grounds"
   },
   {
@@ -614,7 +614,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 112,
     description: "Staggered 22x12 billet sport-truck wheels paired with wide 335mm street drag radials.",
     iconName: "CircleDot",
-    valueCredits: 6900,
+    valueCredits: 82800,
     obtainedFrom: "Detroit Drag Strip Yard"
   },
   {
@@ -628,7 +628,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 114,
     description: "Oversized ventilated rotors with dust-sealed desert piston boots engineered to halt a 2-ton trophy truck.",
     iconName: "Disc",
-    valueCredits: 7400,
+    valueCredits: 88800,
     obtainedFrom: "Baja 1000 Desert Paddock"
   },
   {
@@ -642,7 +642,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 134,
     description: "Gear-driven center transfer case with planetary torque split and desert-grade cooler lines.",
     iconName: "Gauge",
-    valueCredits: 10200,
+    valueCredits: 122400,
     obtainedFrom: "Baja 1000 Desert Paddock"
   },
   {
@@ -657,7 +657,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     horsepowerBoost: 245,
     description: "Massive billet supercharger assembly protruding through the truck hood with twin butterfly throttle scoop.",
     iconName: "Flame",
-    valueCredits: 10600,
+    valueCredits: 127200,
     obtainedFrom: "Detroit Street-Truck Foundry"
   },
   {
@@ -669,7 +669,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 35,
     description: "Progressive-rate street lowering springs offering sharper turn-in without sacrificing daily compliance.",
     iconName: "Sliders",
-    valueCredits: 1800,
+    valueCredits: 21600,
     obtainedFrom: "Starter Garage Locker"
   },
   {
@@ -681,7 +681,7 @@ export const INITIAL_PARTS_INVENTORY: SalvagePart[] = [
     cprContribution: 32,
     description: "Mill-balanced vented cast-iron discs paired with ceramic low-dust street pads.",
     iconName: "Disc",
-    valueCredits: 1500,
+    valueCredits: 18000,
     obtainedFrom: "Starter Garage Locker"
   }
 ];
@@ -815,7 +815,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 36,
     hpBonus: 78,
     metricBoosts: { acceleration: 7, topSpeed: 9, braking: 0, handling: 2, aero: 3 },
-    costCredits: 6400,
+    costCredits: 115200,
     costCrystals: 45,
     hardwareTag: "DUAL CARBON PLENUM",
     description: "Pre-preg autoclave intake plenums engineered for Kestrel GT3 twin-turbo powerbands."
@@ -830,7 +830,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 42,
     hpBonus: 0,
     metricBoosts: { acceleration: 2, topSpeed: 4, braking: 5, handling: 9, aero: 12 },
-    costCredits: 8500,
+    costCredits: 153000,
     costCrystals: 62,
     hardwareTag: "GT2 SWAN-NECK DRS",
     description: "Endurance-spec hydraulic DRS wing assembly paired with dual front bumper dive planes."
@@ -845,7 +845,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 28,
     hpBonus: 0,
     metricBoosts: { acceleration: 1, topSpeed: 0, braking: 12, handling: 6, aero: 2 },
-    costCredits: 4800,
+    costCredits: 86400,
     costCrystals: 32,
     hardwareTag: "ENDURANCE TELEMETRY ABS",
     description: "24-hour Le Mans grade billet calipers with laser-slotted thermal-recovery rotors."
@@ -862,7 +862,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 44,
     hpBonus: 115,
     metricBoosts: { acceleration: 10, topSpeed: 8, braking: 0, handling: 4, aero: 0 },
-    costCredits: 8200,
+    costCredits: 147600,
     costCrystals: 58,
     hardwareTag: "PERIPHERAL-PORT 10.5K RPM",
     description: "CNC-ported quad-rotor apex seals and ceramic eccentric shaft pushing redline past 10,500 RPM."
@@ -877,7 +877,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 34,
     hpBonus: 0,
     metricBoosts: { acceleration: 3, topSpeed: 0, braking: 6, handling: 13, aero: 4 },
-    costCredits: 5900,
+    costCredits: 106200,
     costCrystals: 42,
     hardwareTag: "65° TOUGE STEERING ANGLE",
     description: "Forged billet front steering knuckles and quick-ratio rack tuned for instantaneous corner rotation."
@@ -892,7 +892,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 30,
     hpBonus: 45,
     metricBoosts: { acceleration: 5, topSpeed: 5, braking: 2, handling: 4, aero: 6 },
-    costCredits: 4600,
+    costCredits: 82800,
     costCrystals: 30,
     hardwareTag: "TITANIUM V-MOUNT FMIC",
     description: "Front-bumper core ducting dense chilled charge air with zero hood lift at highway velocity."
@@ -909,7 +909,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 48,
     hpBonus: 120,
     metricBoosts: { acceleration: 9, topSpeed: 12, braking: 0, handling: 3, aero: 0 },
-    costCredits: 10500,
+    costCredits: 189000,
     costCrystals: 78,
     hardwareTag: "INCONEL 12-INTO-2 EXHAUST",
     description: "Equal-length 3D-printed Inconel manifolds unlocking F1-pitch harmonic top-end power."
@@ -924,7 +924,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 38,
     hpBonus: 0,
     metricBoosts: { acceleration: 2, topSpeed: 7, braking: 4, handling: 8, aero: 11 },
-    costCredits: 7400,
+    costCredits: 133200,
     costCrystals: 54,
     hardwareTag: "ACTIVE FLYING BUTTRESS",
     description: "Electronically actuated rear buttress flaps reducing drag on straights and locking downforce in sweepers."
@@ -941,7 +941,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 46,
     hpBonus: 185,
     metricBoosts: { acceleration: 14, topSpeed: 9, braking: 0, handling: 0, aero: 1 },
-    costCredits: 8900,
+    costCredits: 160200,
     costCrystals: 65,
     hardwareTag: "4.5L TRUCK BLOWER",
     description: "Massive twin-screw positive displacement blower tuned for Caliber pickups delivering 1,100 lb-ft of launch torque."
@@ -956,7 +956,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 36,
     hpBonus: 0,
     metricBoosts: { acceleration: 9, topSpeed: 2, braking: 8, handling: 10, aero: 4 },
-    costCredits: 6100,
+    costCredits: 109800,
     costCrystals: 44,
     hardwareTag: "4-LINK TRUCK CRADLE",
     description: "Boxed rear 4-link pickup suspension and Watts-link axle locator converting brute V8 truck torque into crisp corner exit."
@@ -973,7 +973,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 52,
     hpBonus: 240,
     metricBoosts: { acceleration: 15, topSpeed: 10, braking: 3, handling: 2, aero: 0 },
-    costCredits: 12000,
+    costCredits: 216000,
     costCrystals: 90,
     hardwareTag: "1200V QUAD-AXIAL DRIVE",
     description: "Liquid-cooled gallium-nitride power inverter pushing instantaneous 4-wheel torque vectoring launches."
@@ -988,7 +988,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 40,
     hpBonus: 0,
     metricBoosts: { acceleration: 3, topSpeed: 4, braking: 13, handling: 10, aero: 9 },
-    costCredits: 8600,
+    costCredits: 154800,
     costCrystals: 62,
     hardwareTag: "REGEN TORQUE VECTORING",
     description: "Bi-directional motor braking synchronized with laser ride-height actuators for razor-flat apexes."
@@ -1005,7 +1005,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 40,
     hpBonus: 0,
     metricBoosts: { acceleration: 3, topSpeed: 2, braking: 10, handling: 14, aero: 6 },
-    costCredits: 8400,
+    costCredits: 151200,
     costCrystals: 60,
     hardwareTag: "WEISSACH REAR-AXLE STEER",
     description: "Active 2.8-degree rear-wheel counter-steering system giving Bruckner Boxer chassis telepathic agility."
@@ -1020,7 +1020,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 36,
     hpBonus: 88,
     metricBoosts: { acceleration: 9, topSpeed: 8, braking: 0, handling: 3, aero: 1 },
-    costCredits: 6600,
+    costCredits: 118800,
     costCrystals: 48,
     hardwareTag: "VTG FLAT-6 TURBINE",
     description: "Titanium variable turbine blades eliminate boost threshold across every hairpin exit."
@@ -1037,7 +1037,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 48,
     hpBonus: 0,
     metricBoosts: { acceleration: 3, topSpeed: 6, braking: 7, handling: 11, aero: 15 },
-    costCredits: 10800,
+    costCredits: 194400,
     costCrystals: 80,
     hardwareTag: "LMH VENTURI TUNNELS",
     description: "Underfloor sculpted diffuser tunnels generating peak downforce without top-speed drag penalty."
@@ -1054,7 +1054,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 42,
     hpBonus: 30,
     metricBoosts: { acceleration: 4, topSpeed: 10, braking: 5, handling: 7, aero: 11 },
-    costCredits: 8800,
+    costCredits: 158400,
     costCrystals: 64,
     hardwareTag: "RAM STEALTH CHINES",
     description: "Faceted titanium-carbon splitter and V-tail stabilizers engineered for 235+ MPH aerodynamic stability."
@@ -1071,7 +1071,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 42,
     hpBonus: 110,
     metricBoosts: { acceleration: 8, topSpeed: 12, braking: 0, handling: 3, aero: 2 },
-    costCredits: 8500,
+    costCredits: 153000,
     costCrystals: 62,
     hardwareTag: "TITANIUM V10 VALVETRAIN",
     description: "Cryogenically treated finger followers and hollow intake valves built for sustained top-end fury."
@@ -1088,7 +1088,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 34,
     hpBonus: 72,
     metricBoosts: { acceleration: 7, topSpeed: 8, braking: 3, handling: 6, aero: 3 },
-    costCredits: 5800,
+    costCredits: 104400,
     costCrystals: 40,
     hardwareTag: "BRITISH GT WORKS SPEC",
     description: "Featherweight filament-wound carbon driveshaft paired with bespoke factory grand-tourer calibration."
@@ -1105,7 +1105,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 46,
     hpBonus: 70,
     metricBoosts: { acceleration: 12, topSpeed: 7, braking: 10, handling: 9, aero: 6 },
-    costCredits: 8400,
+    costCredits: 151200,
     costCrystals: 60,
     hardwareTag: "BAJA LONG-TRAVEL CHASE",
     description: "External-reservoir Baja trophy bypass shocks, tubular bed chase cage, and desert skid protection."
@@ -1122,7 +1122,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 36,
     hpBonus: 80,
     metricBoosts: { acceleration: 8, topSpeed: 7, braking: 2, handling: 6, aero: 1 },
-    costCredits: 6200,
+    costCredits: 111600,
     costCrystals: 44,
     hardwareTag: "MAGNESIUM VELOCITY STACKS",
     description: "Period-authentic sand-cast magnesium individual throttle bodies with modern digital fuel metering."
@@ -1139,7 +1139,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 38,
     hpBonus: 145,
     metricBoosts: { acceleration: 10, topSpeed: 6, braking: 2, handling: 7, aero: 3 },
-    costCredits: 5800,
+    costCredits: 104400,
     costCrystals: 42,
     hardwareTag: "BALL-BEARING BIG TURBO",
     description: "Forged rods, equal-length titanium header, and quick-spool GTX3076R turbo tuned for Kaze FR-S / tC."
@@ -1154,7 +1154,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 42,
     hpBonus: 40,
     metricBoosts: { acceleration: 3, topSpeed: 2, braking: 8, handling: 13, aero: 12 },
-    costCredits: 7100,
+    costCredits: 127800,
     costCrystals: 50,
     hardwareTag: "CHASSIS-MOUNT CARBON WING",
     description: "Full bolt-on Rocket Bunny overfenders, exposed front bash bar, and upright chassis-mounted GT wing."
@@ -1171,7 +1171,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 46,
     hpBonus: 165,
     metricBoosts: { acceleration: 11, topSpeed: 10, braking: 3, handling: 5, aero: 2 },
-    costCredits: 8400,
+    costCredits: 151200,
     costCrystals: 62,
     hardwareTag: "KRANZ M-MOTORSPORT ECU",
     description: "GT3-homologated twin-scroll turbochargers, anti-lag manifold tuning, and titanium M quad exhaust."
@@ -1186,7 +1186,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 39,
     hpBonus: 35,
     metricBoosts: { acceleration: 3, topSpeed: 5, braking: 9, handling: 11, aero: 12 },
-    costCredits: 6900,
+    costCredits: 124200,
     costCrystals: 49,
     hardwareTag: "HOFMEISTER CFRP PACK",
     description: "Pre-preg carbon kidney ducts, front diveplanes, and FIA GT3 swan-neck rear wing for planted high-speed grip."
@@ -1203,7 +1203,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 54,
     hpBonus: 210,
     metricBoosts: { acceleration: 14, topSpeed: 12, braking: 4, handling: 6, aero: 2 },
-    costCredits: 10800,
+    costCredits: 194400,
     costCrystals: 78,
     hardwareTag: "MARANELLO HY-KERS",
     description: "Instant front-axle electric torque fill paired with 8,500 RPM flat-plane twin-turbo Verona V8 calibration."
@@ -1218,7 +1218,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 48,
     hpBonus: 40,
     metricBoosts: { acceleration: 4, topSpeed: 8, braking: 10, handling: 12, aero: 15 },
-    costCredits: 9200,
+    costCredits: 165600,
     costCrystals: 68,
     hardwareTag: "F1 S-DUCT CORSE",
     description: "Nose-to-hood F1 pressure-relief duct and servo-driven rear Venturi diffuser flaps for 480 kg peak downforce."
@@ -1235,7 +1235,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 52,
     hpBonus: 195,
     metricBoosts: { acceleration: 14, topSpeed: 11, braking: 3, handling: 5, aero: 2 },
-    costCredits: 9800,
+    costCredits: 176400,
     costCrystals: 72,
     hardwareTag: "OMORI HOSHINO VR38",
     description: "GT3-spec twin turbos, oversized brushed front-mount intercooler, and reinforced dual-clutch transaxle."
@@ -1250,7 +1250,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 45,
     hpBonus: 45,
     metricBoosts: { acceleration: 8, topSpeed: 3, braking: 11, handling: 13, aero: 8 },
-    costCredits: 8300,
+    costCredits: 149400,
     costCrystals: 58,
     hardwareTag: "ATTESA AWD TELEMETRY",
     description: "Predictive front/rear torque split ECU paired with Bilstein DampTronic coilovers and dry-carbon GT wing."
@@ -1267,7 +1267,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 49,
     hpBonus: 165,
     metricBoosts: { acceleration: 11, topSpeed: 12, braking: 0, handling: 4, aero: 4 },
-    costCredits: 9400,
+    costCredits: 169200,
     costCrystals: 68,
     hardwareTag: "ECHELON LE MANS V8",
     description: "Flat-crank twin-turbo valvetrain and 3D-printed Inconel equal-length headers built for 24h durability."
@@ -1282,7 +1282,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 44,
     hpBonus: 0,
     metricBoosts: { acceleration: 3, topSpeed: 6, braking: 8, handling: 11, aero: 15 },
-    costCredits: 8100,
+    costCredits: 145800,
     costCrystals: 56,
     hardwareTag: "VENTURI ACTIVE FLOOR",
     description: "Active carbon splitter vanes and underbody Venturi tunnels generating 540 kg downforce without drag penalty."
@@ -1299,7 +1299,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 55,
     hpBonus: 215,
     metricBoosts: { acceleration: 14, topSpeed: 13, braking: 0, handling: 3, aero: 2 },
-    costCredits: 11200,
+    costCredits: 201600,
     costCrystals: 82,
     hardwareTag: "ACHERON V10 BI-TURBO",
     description: "Twin ceramic ball-bearing V10 turbochargers with billet water-to-air intercoolers for explosive mid-range thrust."
@@ -1316,7 +1316,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 43,
     hpBonus: 135,
     metricBoosts: { acceleration: 9, topSpeed: 10, braking: 0, handling: 5, aero: 2 },
-    costCredits: 7800,
+    costCredits: 140400,
     costCrystals: 55,
     hardwareTag: "CELERIS ATELIER V10",
     description: "Individual carbon throttle trumpets paired with hydroformed titanium 10-into-2 headers."
@@ -1333,7 +1333,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 36,
     hpBonus: 92,
     metricBoosts: { acceleration: 10, topSpeed: 6, braking: 4, handling: 6, aero: 0 },
-    costCredits: 5800,
+    costCredits: 104400,
     costCrystals: 40,
     hardwareTag: "CLUBSPORT CLOSE-RATIO",
     description: "Cryo-treated billet connecting rods paired with a lightweight chromoly flywheel and close-ratio dog gears."
@@ -1350,7 +1350,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 48,
     hpBonus: 205,
     metricBoosts: { acceleration: 14, topSpeed: 10, braking: 0, handling: 4, aero: 1 },
-    costCredits: 8600,
+    costCredits: 154800,
     costCrystals: 62,
     hardwareTag: "HELLION BAJA BLOWER",
     description: "Dust-filtered centrifugal supercharger and E85 flex-fuel rails calibrated for relentless off-road and street pickup acceleration."
@@ -1367,7 +1367,7 @@ export const MANUFACTURER_SPECIALIZED_PARTS: ManufacturerSpecializedPart[] = [
     cprBonus: 42,
     hpBonus: 118,
     metricBoosts: { acceleration: 8, topSpeed: 7, braking: 5, handling: 10, aero: 2 },
-    costCredits: 7600,
+    costCredits: 136800,
     costCrystals: 52,
     hardwareTag: "MERCER 9K FLAT-SIX",
     description: "Individual billet throttle trumpets with equal-length Inconel headers for instant analog throttle response."
@@ -1433,7 +1433,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Rare",
     specializedDropChancePct: 28,
     priceCrystals: 25,
-    priceCr: 2800,
+    priceCr: 140000,
     accentColor: "#38bdf8",
     odds: [
       { rarity: "Standard", chancePct: 45 },
@@ -1452,7 +1452,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Epic",
     specializedDropChancePct: 75,
     priceCrystals: 65,
-    priceCr: 6800,
+    priceCr: 340000,
     accentColor: "#a855f7",
     odds: [
       { rarity: "Rare", chancePct: 35 },
@@ -1471,7 +1471,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Legendary",
     specializedDropChancePct: 100,
     priceCrystals: 135,
-    priceCr: 13500,
+    priceCr: 675000,
     accentColor: "#f59e0b",
     odds: [
       { rarity: "Epic", chancePct: 40 },
@@ -1489,7 +1489,7 @@ export const PART_PACKS: PartPackDefinition[] = [
     guaranteedRarity: "Legendary",
     specializedDropChancePct: 100,
     priceCrystals: 185,
-    priceCr: 18500,
+    priceCr: 925000,
     accentColor: "#a855f7",
     odds: [
       { rarity: "Epic", chancePct: 35 },
@@ -1510,7 +1510,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 25,
     featuredManufacturers: ["Kaze", "Hoshino", "Kranz", "Tetsuo", "Caliber", "Hellion", "Kestrel"],
     priceCrystals: 115,
-    priceCr: 12000,
+    priceCr: 600000,
     accentColor: "#06b6d4",
     odds: [
       { rarity: "Standard", chancePct: 30 },
@@ -1529,7 +1529,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 65,
     featuredManufacturers: ["Verona", "Hoshino", "Kranz", "Vettori", "Kyber", "Echelon"],
     priceCrystals: 225,
-    priceCr: 22500,
+    priceCr: 1125000,
     accentColor: "#ec4899",
     odds: [
       { rarity: "Rare", chancePct: 15 },
@@ -1548,7 +1548,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 100,
     featuredManufacturers: ["Verona", "Hoshino", "Kranz", "Kestrel", "Kyber"],
     priceCrystals: 380,
-    priceCr: 36000,
+    priceCr: 1800000,
     accentColor: "#f59e0b",
     odds: [
       { rarity: "Epic", chancePct: 25 },
@@ -1566,7 +1566,7 @@ export const CAR_PACKS: CarPackDefinition[] = [
     specializedEquipChancePct: 100,
     featuredManufacturers: ["Kestrel", "Mercer", "Tetsuo", "Vettori", "Caliber", "Kyber", "Bruckner", "Echelon", "Acheron", "Hellion", "Bramwell", "Celeris", "Kaze", "Kranz", "Verona", "Hoshino"],
     priceCrystals: 450,
-    priceCr: 45000,
+    priceCr: 2250000,
     accentColor: "#06b6d4",
     odds: [
       { rarity: "Epic", chancePct: 35 },

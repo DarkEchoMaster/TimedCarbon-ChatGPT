@@ -195,7 +195,8 @@ export default function TrackSimulatorView() {
     setSelectedVehicleId,
     playerProfile,
     racingPreferences,
-    setActiveTab
+    setActiveTab,
+    settleRaceResults
   } = useGame();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -271,6 +272,21 @@ export default function TrackSimulatorView() {
   });
   const [completedRaceResult, setCompletedRaceResult] = useState<RaceSettlementSummary | null>(null);
   const [raceAttemptKey, setRaceAttemptKey] = useState<number>(0);
+  const [serverRace, setServerRace] = useState<{
+    id: string;
+    status: "active" | "completed";
+    mode: "3d-grandprix" | "topdown";
+    trackId: string;
+    trackName: string;
+    startedAt: string;
+    finishesAt: string;
+    remainingMs: number;
+    careerMode?: boolean;
+    summary?: RaceSettlementSummary | null;
+  } | null>(null);
+  const [raceServerError, setRaceServerError] = useState<string | null>(null);
+  const settledServerRaceIdRef = useRef<string | null>(null);
+  const launchedRaceThisMountRef = useRef(false);
 
   const [activeRaceConfig, setActiveRaceConfig] = useState<{
     mode: "3d-grandprix" | "topdown" | "drag";
@@ -281,6 +297,7 @@ export default function TrackSimulatorView() {
     raceEvent?: TrackRaceEvent;
     spectateMode?: boolean;
     challengeId?: string;
+    careerMode?: boolean;
     isReplay?: boolean;
   }>({
     mode: racingPreferences?.mode === "topdown" ? "topdown" : "3d-grandprix",
@@ -291,6 +308,7 @@ export default function TrackSimulatorView() {
     aiGridSize: racingPreferences?.raceEvent?.roster?.length || 10,
     raceEvent: racingPreferences?.raceEvent,
     challengeId: racingPreferences?.challengeId,
+    careerMode: Boolean(racingPreferences?.careerMode),
     isReplay: false
   });
 
@@ -309,20 +327,96 @@ export default function TrackSimulatorView() {
         weather: (racingPreferences.weather as WeatherType) || prev.weather,
         raceEvent: racingPreferences.raceEvent,
         challengeId: racingPreferences.challengeId,
+        careerMode: Boolean(racingPreferences.careerMode),
         spectateMode: Boolean(racingPreferences.spectateMode),
         isReplay: false
       }));
-      if (racingPreferences.directLaunch) {
+      if (racingPreferences.directLaunch && hasOwnedVehicle) {
         setCompletedRaceResult(null);
         setRaceAttemptKey((k) => k + 1);
         setIsRaceActive(true);
+        const trackId = racingPreferences.trackId || "neo-shinjuku";
+        const trackName = trackId.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) + " Circuit";
+        fetch("/api/races", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id, careerMode: Boolean(racingPreferences?.careerMode) })
+        }).then(async (response) => {
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload?.error || "Unable to start the server race.");
+          launchedRaceThisMountRef.current = true;
+          setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000 });
+        }).catch((error) => {
+          setRaceServerError(error instanceof Error ? error.message : "Unable to start the server race.");
+          setIsRaceActive(false);
+        });
       }
     }
-  }, [racingPreferences]);
+  }, [racingPreferences, hasOwnedVehicle, currentVehicle.id]);
 
   const [engineTelemetry, setEngineTelemetry] = useState<TelemetrySnapshot | undefined>(undefined);
+  const settleRaceResultsRef = useRef(settleRaceResults);
+  settleRaceResultsRef.current = settleRaceResults;
 
-  const handleStartRaceFromLobby = (config: {
+  const settleServerRace = useCallback(async (race: NonNullable<typeof serverRace>) => {
+    if (race.status !== "completed" || !race.summary?.standings?.length) return;
+    if (settledServerRaceIdRef.current === race.id) return;
+    settledServerRaceIdRef.current = race.id;
+    const summary = settleRaceResultsRef.current({
+      raceId: race.id,
+      trackName: race.trackName,
+      standings: race.summary.standings,
+      isSpectatorOnly: false,
+      careerMode: Boolean(race.careerMode)
+    });
+    setCompletedRaceResult(summary);
+    setServerRace(null);
+    setIsRaceActive(false);
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 900));
+      await fetch("/api/races", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ raceId: race.id })
+      });
+    } catch (error) {
+      console.error("Race settlement acknowledgement failed:", error);
+    }
+  }, []);
+
+  // The server clock owns race progression. This lookup also resumes an unfinished race after a reload.
+  useEffect(() => {
+    let cancelled = false;
+    const refreshServerRace = async () => {
+      try {
+        const response = await fetch("/api/races", { credentials: "same-origin", cache: "no-store" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (cancelled || !payload?.race) return;
+        const race = payload.race as NonNullable<typeof serverRace>;
+        if (race.status === "completed") {
+          await settleServerRace(race);
+        } else {
+          setServerRace(race);
+          if (!launchedRaceThisMountRef.current) setIsRaceActive(false);
+          setActiveRaceConfig((prev) => ({ ...prev, mode: race.mode, trackId: race.trackId, isReplay: false }));
+          setTrackMode(race.mode);
+        }
+      } catch (error) {
+        if (!cancelled) console.error("Unable to refresh server race:", error);
+      }
+    };
+    void refreshServerRace();
+    const timer = window.setInterval(() => void refreshServerRace(), 3000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [settleServerRace]);
+
+  const handleStartRaceFromLobby = async (config: {
     mode: "3d-grandprix" | "topdown" | "drag";
     trackId: string;
     weather: "night" | "rain" | "fog";
@@ -330,11 +424,38 @@ export default function TrackSimulatorView() {
     rivalName?: string;
     raceEvent?: TrackRaceEvent;
     spectateMode?: boolean;
+    careerMode?: boolean;
   }) => {
     clearCountdownTimers();
     engineAudio.stopEngine();
     const normalizedMode: "3d-grandprix" | "topdown" =
       config.mode === "topdown" ? "topdown" : "3d-grandprix";
+    setRaceServerError(null);
+    try {
+      const trackId = config.trackId || "neo-shinjuku";
+      const trackName = trackId.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) + " Circuit";
+      const response = await fetch("/api/races", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mode: normalizedMode, trackId, trackName, vehicleId: currentVehicle.id, careerMode: Boolean(config.careerMode) })
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        if (response.status === 409 && payload?.race) {
+          setServerRace({ ...payload.race, remainingMs: Math.max(0, Date.parse(payload.race.finishesAt) - Date.now()) });
+          setIsRaceActive(false);
+          return;
+        }
+        throw new Error(payload?.error || "The server could not start this race.");
+      }
+      setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000 });
+      settledServerRaceIdRef.current = null;
+      launchedRaceThisMountRef.current = true;
+    } catch (error) {
+      setRaceServerError(error instanceof Error ? error.message : "Unable to start the server race.");
+      return;
+    }
     if (normalizedMode !== "3d-grandprix") {
       race3DAudio.stop();
     }
@@ -346,6 +467,7 @@ export default function TrackSimulatorView() {
       rivalName: config.rivalName,
       raceEvent: config.raceEvent,
       spectateMode: Boolean(config.spectateMode),
+      careerMode: Boolean(config.careerMode),
       isReplay: false
     });
     setTrackMode(normalizedMode);
@@ -1637,6 +1759,25 @@ export default function TrackSimulatorView() {
 
   // If not currently in active race, show the dedicated Post-Race Results Page (when completed) or the Race Selection Lobby
   if (!isRaceActive) {
+    if (serverRace?.status === "active") {
+      const remainingSeconds = Math.ceil(Math.max(0, serverRace.remainingMs) / 1000);
+      return (
+        <div className="mx-auto max-w-3xl py-12">
+          <div className="rounded-2xl border border-cyan-400/25 bg-[#080e18] p-6 sm:p-8">
+            <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[.24em] text-cyan-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" /> Server race in progress
+            </div>
+            <h2 className="mt-3 text-2xl font-black uppercase text-white">{serverRace.trackName}</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">This race continues on the server even when you leave the game. It cannot be paused. Your result will be ready when the race finishes.</p>
+            <div className="mt-6 flex items-end justify-between gap-4 border-t border-white/10 pt-5">
+              <div><p className="text-[9px] font-mono uppercase tracking-widest text-slate-500">Estimated time remaining</p><p className="mt-1 text-3xl font-black tabular-nums text-white">{Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, "0")}</p></div>
+              <span className="rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-cyan-200">Running</span>
+            </div>
+            <p className="mt-4 text-[10px] text-slate-500">This screen updates automatically. You can safely close the game and return later.</p>
+          </div>
+        </div>
+      );
+    }
     if (completedRaceResult) {
       return (
         <RaceResultsPage
@@ -1660,6 +1801,7 @@ export default function TrackSimulatorView() {
 
     return (
       <div className="py-4 space-y-6 select-none" id="track-simulator-root">
+        {raceServerError && <div role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-xs text-rose-200">{raceServerError}</div>}
         <RaceSelectionLobby
           currentVehicle={currentVehicle}
           onStartRace={handleStartRaceFromLobby}
@@ -1691,7 +1833,10 @@ export default function TrackSimulatorView() {
             race3DAudio.stop();
             engineAudio.stopEngine();
             setEngineTelemetry(undefined);
-            setCompletedRaceResult(summary);
+            if (activeRaceConfig.isReplay) {
+              setCompletedRaceResult(summary);
+            }
+            // A live race is settled only from the server's timestamped session result.
             setIsRaceActive(false);
           }}
           initialTrackId={activeRaceConfig.trackId}

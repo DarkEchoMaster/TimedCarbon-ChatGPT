@@ -98,9 +98,10 @@ export function calculateVehicleEconomyProfile(input: {
     Legendary: 1.16
   };
   const rarity = input.rarity || "Rare";
-  // Fictional models use MSRP-inspired in-game value bands, not literal USD quotes.
-  const economyIndex = 0.15 + Math.pow(performanceScore, 1.25) * 0.85;
-  const priceCr = roundTo((3500 + economyIndex * 18000) * rarityMultiplier[rarity], 500);
+  // Long-form career economy: entry builds remain attainable, while elite flagships
+  // sit in the multi-million-credit range and represent months of earned progression.
+  const economyIndex = Math.pow(performanceScore, 6);
+  const priceCr = roundTo((25000 + economyIndex * 11000000) * rarityMultiplier[rarity], 5000);
   const priceCrystals = roundTo(priceCr / 100, 5);
 
   return { baseCPR, vehicleClass, priceCr, priceCrystals, performanceScore };

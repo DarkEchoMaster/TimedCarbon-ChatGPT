@@ -80,7 +80,7 @@ function makeStandings(raceId: string, player: VehicleSnapshot, username: string
     isPlayerOwned: true,
     tokenId: Number(player.tokenId) || undefined
   };
-  const entrants = [playerEntry, ...rivals].map((rival) => {
+  const entrants = [playerEntry, ...rivals.map((rival) => ({ ...rival, isPlayer: false, isPlayerOwned: false, tokenId: undefined as number | undefined }))].map((rival) => {
     const seed = Array.from(raceId + ":" + rival.id + ":" + trackId).reduce((n, char) => ((n * 31) + char.charCodeAt(0)) >>> 0, 7);
     const variance = ((seed % 1000) / 1000 - 0.5) * 26;
     const score = rival.cpr * 0.76 + (Number(player.topSpeed) || 210) * 0.07 + variance;

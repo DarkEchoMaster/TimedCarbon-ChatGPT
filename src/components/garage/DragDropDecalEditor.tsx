@@ -29,6 +29,7 @@ import {
   Vehicle,
   VehicleCosmetics
 } from "../../types";
+import { ARCHETYPE_SPECS, resolveCarArchetype } from "../VehicleRender";
 import {
   DECAL_STICKER_CATALOG,
   DECAL_ZONE_META,
@@ -169,10 +170,17 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalKey]);
 
-  const zoneMeta = useMemo(
-    () => DECAL_ZONE_META.find((z) => z.id === activeZone) || DECAL_ZONE_META[2],
-    [activeZone]
-  );
+  const zoneMeta = useMemo(() => {
+    const base = DECAL_ZONE_META.find((z) => z.id === activeZone) || DECAL_ZONE_META[2];
+    // Match the editor's side canvas to the actual decal surface dimensions
+    // used by VehicleRender. The side panel ratio varies by vehicle archetype.
+    if (activeZone === "left_side" || activeZone === "right_side") {
+      const archetype = resolveCarArchetype(vehicle.manufacturer, vehicle.model);
+      const carAspect = ARCHETYPE_SPECS[archetype]?.aspect || 3.4;
+      return { ...base, aspectRatio: (carAspect * 0.56) / 0.78 };
+    }
+    return base;
+  }, [activeZone, vehicle.manufacturer, vehicle.model]);
 
   const filteredCatalog = useMemo(
     () =>

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS race_sessions (
   track_id TEXT NOT NULL,
   track_name TEXT NOT NULL,
   vehicle_id TEXT NOT NULL,
+  player_snapshot_json TEXT NOT NULL,
   started_at TEXT NOT NULL,
   finishes_at TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'settled')),

@@ -1509,7 +1509,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     isSpectatorOnly: boolean;
     challengeId?: string;
   }): RaceSettlementSummary => {
-    const { raceId, trackName, standings, isSpectatorOnly, challengeId } = params;
+    const { raceId, trackName, standings, isSpectatorOnly, challengeId, careerMode = false } = params;
     const creditsByRank = [4500, 3800, 3300, 2800, 2400, 2100, 1800, 1550, 1300, 1100];
     const fuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
     const standingsWithRewards = standings.map((entry) => ({
@@ -1531,8 +1531,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (!isSpectatorOnly && playerEntry) {
       const alreadyRecorded = playerProfile.processedRaceIds?.includes(raceId) || false;
       if (!alreadyRecorded) {
-        setCareerRaceCount(prev => prev + 1);
-        setCareerBestFinish(prev => prev === null ? playerEntry.rank : Math.min(prev, playerEntry.rank));
+        if (careerMode) {
+          setCareerRaceCount(prev => prev + 1);
+          setCareerBestFinish(prev => prev === null ? playerEntry.rank : Math.min(prev, playerEntry.rank));
+        }
         setPlayerProfile((prev) => ({
           ...prev,
           racesCompleted: (prev.racesCompleted || 0) + 1,

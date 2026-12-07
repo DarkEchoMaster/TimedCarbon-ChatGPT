@@ -1134,9 +1134,16 @@ export default function PartsWorkshopView() {
                                 <h4 className="text-sm font-black text-white truncate">
                                   {car.manufacturer} {car.model}
                                 </h4>
-                                <p className="text-[11px] font-mono text-slate-300 tabular-nums">
-                                  {car.totalCPR} CPR · {car.horsepower || 0} HP ·{" "}
-                                  {car.topSpeed || 0} MPH
+                                <div className="flex flex-wrap items-center gap-2 pt-1">
+                                  <span className="inline-flex items-center rounded-md border border-purple-400/40 bg-purple-500/10 px-2 py-1 text-[10px] font-mono font-black uppercase tracking-wider text-purple-200">
+                                    CLASS {car.class}
+                                  </span>
+                                  <span className="inline-flex items-center rounded-md border border-cyan-400/40 bg-cyan-500/10 px-2 py-1 text-[11px] font-mono font-black tabular-nums text-cyan-200">
+                                    {car.totalCPR.toLocaleString()} CPR
+                                  </span>
+                                </div>
+                                <p className="text-[11px] font-mono text-slate-400 tabular-nums">
+                                  {car.horsepower || 0} HP · {car.topSpeed || 0} MPH
                                 </p>
                               </div>
                             </div>

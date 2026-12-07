@@ -94,6 +94,21 @@ function resolvePaintHex(color: string | undefined): string {
   return PAINT_NAME_TO_HEX[color] || "#1e293b";
 }
 
+function getStickerBounds(shape: DecalStickerShape, scale: number, aspectRatio: number) {
+  const base = 30 * Math.max(0.2, scale);
+  let widthFactor = 1.8;
+  let heightFactor = 1.8;
+  if (shape === "stripe_band") { widthFactor = 1.65; heightFactor = 0.34; }
+  else if (shape === "double_stripe") { widthFactor = 1.65; heightFactor = 0.41; }
+  return { width: Math.min(88, base * widthFactor / Math.max(1, aspectRatio) + 2), height: Math.min(88, base * heightFactor + 2) };
+}
+function clampStickerPosition(shape: DecalStickerShape, scale: number, rotation: number, x: number, y: number, aspectRatio: number) {
+  const bounds = getStickerBounds(shape, scale, aspectRatio);
+  const radians = rotation * Math.PI / 180;
+  const halfW = (Math.abs(bounds.width * Math.cos(radians)) + Math.abs(bounds.height * Math.sin(radians))) / 200;
+  const halfH = (Math.abs(bounds.height * Math.cos(radians)) + Math.abs(bounds.width * Math.sin(radians))) / 200;
+  return { x: Math.max(halfW, Math.min(1 - halfW, x)), y: Math.max(halfH, Math.min(1 - halfH, y)) };
+}
 function makeStickerId(): string {
   return `stk_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -232,13 +247,15 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
     const meta = DECAL_STICKER_CATALOG.find((c) => c.shape === shape);
     if (!meta) return;
     const isSide = activeZone === "left_side" || activeZone === "right_side";
+    const initialScale = shape === "stripe_band" || shape === "double_stripe" ? 1.0 : 0.85;
+    const safePosition = clampStickerPosition(shape, initialScale, 0, normX, normY, zoneMeta.aspectRatio);
     const newSticker: PlacedDecalSticker = {
       id: makeStickerId(),
       shape,
       zone: activeZone,
-      x: Math.max(0.06, Math.min(0.94, normX)),
-      y: Math.max(0.08, Math.min(0.92, normY)),
-      scale: shape === "stripe_band" || shape === "double_stripe" ? 1.15 : 0.9,
+      x: safePosition.x,
+      y: safePosition.y,
+      scale: initialScale,
       rotation: 0,
       color: meta.defaultColor,
       strokeColor: shape === "number_plate" ? "#ef4444" : undefined,
@@ -329,8 +346,12 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
     const rect = box.getBoundingClientRect();
     let nx = origin.origX + (e.clientX - origin.startClientX) / Math.max(1, rect.width);
     let ny = origin.origY + (e.clientY - origin.startClientY) / Math.max(1, rect.height);
-    nx = Math.max(0.04, Math.min(0.96, nx));
-    ny = Math.max(0.05, Math.min(0.95, ny));
+    const movingSticker = stickers.find((sticker) => sticker.id === origin.stickerId);
+    if (movingSticker) {
+      const safe = clampStickerPosition(movingSticker.shape, movingSticker.scale, movingSticker.rotation, nx, ny, zoneMeta.aspectRatio);
+      nx = safe.x;
+      ny = safe.y;
+    }
 
     // Gentle center-line magnetic snap
     const snapX = Math.abs(nx - 0.5) < 0.025;
@@ -360,7 +381,12 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
 
   const patchSelected = (patch: Partial<PlacedDecalSticker>, commitNow = true) => {
     if (!selectedId) return;
-    const next = stickers.map((s) => (s.id === selectedId ? { ...s, ...patch } : s));
+    const next = stickers.map((s) => {
+      if (s.id !== selectedId) return s;
+      const merged = { ...s, ...patch };
+      const safe = clampStickerPosition(merged.shape, merged.scale, merged.rotation, merged.x, merged.y, zoneMeta.aspectRatio);
+      return { ...merged, x: safe.x, y: safe.y };
+    });
     if (commitNow) {
       commitStickers(next);
     } else {
@@ -382,12 +408,8 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
 
   const duplicateSelected = () => {
     if (!selectedSticker) return;
-    const clone: PlacedDecalSticker = {
-      ...selectedSticker,
-      id: makeStickerId(),
-      x: Math.min(0.92, selectedSticker.x + 0.06),
-      y: Math.min(0.9, selectedSticker.y + 0.06)
-    };
+    const clonePosition = clampStickerPosition(selectedSticker.shape, selectedSticker.scale, selectedSticker.rotation, selectedSticker.x + 0.06, selectedSticker.y + 0.06, zoneMeta.aspectRatio);
+    const clone: PlacedDecalSticker = { ...selectedSticker, id: makeStickerId(), x: clonePosition.x, y: clonePosition.y };
     commitStickers([...stickers, clone]);
     setSelectedId(clone.id);
   };
@@ -549,10 +571,10 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
   return (
     <div className="rounded-2xl border border-white/10 bg-[#0b0e16]/90 p-3 md:p-4 space-y-3">
       {/* Top Row: Zone Switcher (Body vs Windshield) + Quick Kits */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1">
-            Body:
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_auto] gap-3 pb-3 border-b border-white/10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <span className="col-span-2 sm:col-span-3 text-[10px] font-black uppercase tracking-wider text-slate-400">
+            Body panels · select where the decal belongs
           </span>
           {DECAL_ZONE_META.filter((z) => z.surface === "body").map((z) => {
             const active = activeZone === z.id;
@@ -581,8 +603,8 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
             );
           })}
 
-          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1.5 mr-1">
-            Glass:
+          <span className="col-span-2 sm:col-span-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-1">
+            Glass surfaces
           </span>
           {DECAL_ZONE_META.filter((z) => z.surface === "glass").map((z) => {
             const active = activeZone === z.id;
@@ -612,7 +634,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-1.5">
           <button
             type="button"
             onClick={() => applyWrapKit("windshield_pro")}
@@ -640,7 +662,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
       {/* Main 3-Column Interactive Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
         {/* Column 1: Shape & Sticker Palette */}
-        <div className="lg:col-span-4 rounded-xl border border-white/10 bg-[#10141f] p-2.5 space-y-2">
+        <div className="order-3 lg:order-1 lg:col-span-3 rounded-xl border border-white/10 bg-[#10141f] p-2.5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               {(
@@ -690,7 +712,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
         </div>
 
         {/* Column 2: Interactive Drop Canvas */}
-        <div className="lg:col-span-5 flex flex-col items-center space-y-2">
+        <div className="order-1 lg:order-2 lg:col-span-6 flex flex-col items-center space-y-2">
           <div className="w-full flex items-center justify-between text-[11px] text-slate-400 px-1">
             <div>
               <span className="font-bold text-slate-200">{zoneMeta.label}</span>
@@ -727,7 +749,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
                   ? "linear-gradient(175deg, #070e1c 0%, #16243d 48%, #0a1222 100%)"
                   : `radial-gradient(circle at 35% 30%, ${paintHex}, #0b0f19 145%)`
             }}
-            className={`relative w-full max-h-[250px] rounded-xl border-2 overflow-hidden select-none transition-colors shadow-inner ${
+            className={`relative w-full min-h-[210px] max-h-[360px] rounded-xl border-2 overflow-hidden select-none transition-colors shadow-inner ${
               isDragOverCanvas
                 ? "border-cyan-400 ring-2 ring-cyan-400/40"
                 : "border-white/15"
@@ -789,6 +811,19 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
               </div>
             )}
 
+            {/* Panel orientation labels */}
+            {(zoneMeta.id === "left_side" || zoneMeta.id === "right_side") && (
+              <div className="absolute inset-x-3 top-2 z-10 flex justify-between pointer-events-none text-[9px] font-mono font-black uppercase tracking-widest text-white/70 drop-shadow">
+                <span>Front · Nose</span>
+                <span>Rear · Tail</span>
+              </div>
+            )}
+            {zoneMeta.id === "hood" && (
+              <div className="absolute inset-x-3 top-2 z-10 flex justify-center pointer-events-none text-[9px] font-mono font-black uppercase tracking-widest text-white/70 drop-shadow">
+                Front of vehicle
+              </div>
+            )}
+
             {/* Canvas Sticker Layer */}
             <canvas
               ref={previewCanvasRef}
@@ -798,7 +833,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
             {/* Interactive Hit Handles for Own-Zone Stickers */}
             {ownZoneStickers.map((stk) => {
               const isSelected = stk.id === selectedId;
-              const boxPct = Math.max(12, Math.min(48, 22 * (stk.scale || 1)));
+              const bounds = getStickerBounds(stk.shape, stk.scale || 1, zoneMeta.aspectRatio);
               return (
                 <div
                   key={stk.id}
@@ -809,8 +844,8 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
                   style={{
                     left: `${stk.x * 100}%`,
                     top: `${stk.y * 100}%`,
-                    width: `${boxPct}%`,
-                    height: `${boxPct * zoneMeta.aspectRatio}%`,
+                    width: `${bounds.width}%`,
+                    height: `${bounds.height}%`,
                     transform: `translate(-50%, -50%) rotate(${stk.rotation}deg)`
                   }}
                   className={`absolute cursor-move touch-none rounded-md transition-shadow ${
@@ -875,7 +910,7 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
         </div>
 
         {/* Column 3: Selected Sticker Inspector */}
-        <div className="lg:col-span-3 rounded-xl border border-white/10 bg-[#10141f] p-3 space-y-2.5">
+        <div className="order-2 lg:order-3 lg:col-span-3 rounded-xl border border-white/10 bg-[#10141f] p-3 space-y-2.5">
           {!selectedSticker ? (
             <div className="py-6 text-center space-y-2">
               <Eye className="w-6 h-6 text-slate-500 mx-auto" />

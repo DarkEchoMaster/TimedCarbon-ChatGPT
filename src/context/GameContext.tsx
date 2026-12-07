@@ -56,7 +56,7 @@ import { ACHIEVEMENT_UNLOCKS } from "../data/racerAvatars";
 import { INITIAL_DAILY_MISSIONS, GRAND_BONUS_REWARD } from "../data/dailyMissionsData";
 import { buildDynamicBotChallenges, buildChallengeRaceEvent } from "../data/challengesData";
 import { getManufacturerBodyCatalog } from "../data/manufacturerBodyParts";
-import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, getVehicleClassForCPR, inferVehicleDiscipline } from "../data/vehicleEconomy";
+import { calculateVehicleEconomyProfile, estimateVehicleTopSpeedMph, getVehicleClassForCPR, inferVehicleDiscipline, getUpgradeCost } from "../data/vehicleEconomy";
 import {
   generateDailyMintedRaceSchedule,
   injectPlayerIntoRoster,
@@ -1839,26 +1839,20 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   // Upgrade part inside Garage (cost is deducted from CR credits!)
   const installPart = (vehicleId: string, partKey: keyof VehicleParts, level: any) => {
-    // Upgrades cost Credits (CR) depending on level
-    // Keep purchase deductions aligned with the prices displayed in GarageView.
-    const costMap: Record<string, number> = {
-      "Stock": 0,
-      "Street": 1200,
-      "Sport": 2800,
-      "Race": 5500,
-      "Exotic": 12000
-    };
-    const cost = costMap[level] || 0;
+    const vehicle = vehicles.find(v => v.id === vehicleId);
+    if (!vehicle) return;
+    const currentLevel = partKey === "forcedInduction"
+      ? (vehicle.parts.forcedInductionLevel || "Stock")
+      : (vehicle.parts[partKey] || "Stock");
+    const cost = getUpgradeCost(String(level), String(currentLevel));
 
     if (playerProfile.credits < cost) {
-      alert("Insufficient CR (Credits)! Compete in multiplayer races to earn more.");
+      alert(`Insufficient CR (Credits)! This upgrade requires ${cost.toLocaleString()} CR.`);
       return;
     }
-
-    setPlayerProfile(prev => ({
-      ...prev,
-      credits: prev.credits - cost
-    }));
+    if (cost > 0) {
+      setPlayerProfile(prev => ({ ...prev, credits: prev.credits - cost }));
+    }
 
     setVehicles(prev => prev.map(v => {
       if (v.id === vehicleId) {

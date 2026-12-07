@@ -247,13 +247,15 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
     const meta = DECAL_STICKER_CATALOG.find((c) => c.shape === shape);
     if (!meta) return;
     const isSide = activeZone === "left_side" || activeZone === "right_side";
+    const initialScale = shape === "stripe_band" || shape === "double_stripe" ? 1.0 : 0.85;
+    const safePosition = clampStickerPosition(shape, initialScale, 0, normX, normY, zoneMeta.aspectRatio);
     const newSticker: PlacedDecalSticker = {
       id: makeStickerId(),
       shape,
       zone: activeZone,
-      x: Math.max(0.06, Math.min(0.94, normX)),
-      y: Math.max(0.08, Math.min(0.92, normY)),
-      scale: shape === "stripe_band" || shape === "double_stripe" ? 1.15 : 0.9,
+      x: safePosition.x,
+      y: safePosition.y,
+      scale: initialScale,
       rotation: 0,
       color: meta.defaultColor,
       strokeColor: shape === "number_plate" ? "#ef4444" : undefined,
@@ -344,8 +346,12 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
     const rect = box.getBoundingClientRect();
     let nx = origin.origX + (e.clientX - origin.startClientX) / Math.max(1, rect.width);
     let ny = origin.origY + (e.clientY - origin.startClientY) / Math.max(1, rect.height);
-    nx = Math.max(0.04, Math.min(0.96, nx));
-    ny = Math.max(0.05, Math.min(0.95, ny));
+    const movingSticker = stickers.find((sticker) => sticker.id === origin.stickerId);
+    if (movingSticker) {
+      const safe = clampStickerPosition(movingSticker.shape, movingSticker.scale, movingSticker.rotation, nx, ny, zoneMeta.aspectRatio);
+      nx = safe.x;
+      ny = safe.y;
+    }
 
     // Gentle center-line magnetic snap
     const snapX = Math.abs(nx - 0.5) < 0.025;
@@ -397,12 +403,8 @@ export const DragDropDecalEditor: React.FC<DragDropDecalEditorProps> = ({
 
   const duplicateSelected = () => {
     if (!selectedSticker) return;
-    const clone: PlacedDecalSticker = {
-      ...selectedSticker,
-      id: makeStickerId(),
-      x: Math.min(0.92, selectedSticker.x + 0.06),
-      y: Math.min(0.9, selectedSticker.y + 0.06)
-    };
+    const clonePosition = clampStickerPosition(selectedSticker.shape, selectedSticker.scale, selectedSticker.rotation, selectedSticker.x + 0.06, selectedSticker.y + 0.06, zoneMeta.aspectRatio);
+    const clone: PlacedDecalSticker = { ...selectedSticker, id: makeStickerId(), x: clonePosition.x, y: clonePosition.y };
     commitStickers([...stickers, clone]);
     setSelectedId(clone.id);
   };

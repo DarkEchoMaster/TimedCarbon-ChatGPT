@@ -583,13 +583,11 @@ export default function GarageView() {
 
   const safeInstallPart = (partKey: keyof VehicleParts, level: any, label: string, cat3d: string, variant: string) => {
     if (!selectedCar) return;
-    if (partKey !== "forcedInduction") {
-      const currentLevel = partKey === "forcedInduction" ? (selectedCar.parts.forcedInductionLevel || "Stock") : (selectedCar.parts[partKey] || "Stock");
-      const cost = getUpgradeCost(String(level), String(currentLevel));
-      if (playerProfile.credits < cost) {
-        showToast(`Need ${cost.toLocaleString()} CR to install ${level} ${label}.`);
-        return;
-      }
+    const currentLevel = partKey === "forcedInduction" ? (selectedCar.parts.forcedInductionLevel || "Stock") : (selectedCar.parts[partKey] || "Stock");
+    const cost = getUpgradeCost(String(level), String(currentLevel));
+    if (playerProfile.credits < cost) {
+      showToast(`Need ${cost.toLocaleString()} CR to install ${level} ${label}.`);
+      return;
     }
     installPart(selectedCar.id, partKey, level);
     setInspectedPart({
@@ -1595,7 +1593,7 @@ export default function GarageView() {
                       <div className="grid grid-cols-5 gap-1">
                         {UPGRADE_LEVELS.map((level) => {
                           const isCurrent = currentLvl === level;
-                          const cost = partCostMap[level];
+                          const cost = getUpgradeCost(level, part.key === "forcedInduction" ? (selectedCar.parts.forcedInductionLevel || "Stock") : String(currentLvl || "Stock"));
                           return (
                             <button
                               key={level}

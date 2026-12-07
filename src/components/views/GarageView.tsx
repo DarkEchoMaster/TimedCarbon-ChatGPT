@@ -1182,11 +1182,22 @@ export default function GarageView() {
 
           <button
             type="button"
-            onClick={() => setActiveTab("workshop")}
+            onClick={() => setActiveTab("inventory")}
             className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Inventory</span>
+            <Package className="w-3.5 h-3.5" />
+            <span>Parts Inventory</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTopCategory("decals_livery");
+              setActiveSubCategory("wrap_studio");
+            }}
+            className="px-3.5 py-2 border border-cyan-400/35 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-200 font-black text-xs uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>Decal Studio</span>
           </button>
 
           <select

@@ -45,6 +45,7 @@ async function ensureRaceTable(env: RaceEnv) {
       started_at TEXT NOT NULL,
       finishes_at TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'active',
+      career_mode INTEGER NOT NULL DEFAULT 0,
       result_json TEXT,
       settled_at TEXT
     )
@@ -116,6 +117,7 @@ async function materializeRace(row: any, env: RaceEnv) {
       participantRewardCredits: 0,
       participantRewardFuel: 0,
       participantRewardXp: 0,
+      careerMode: Boolean(row.career_mode),
       standings
     };
     await env.DB.prepare("UPDATE race_sessions SET status = 'completed', result_json = ? WHERE id = ? AND user_id = ? AND status = 'active'")
@@ -131,12 +133,13 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: R
     if (!user) return json({ error: "Authentication required." }, 401);
     await ensureRaceTable(env);
     const active = await env.DB.prepare("SELECT * FROM race_sessions WHERE user_id = ? AND status = 'active' ORDER BY started_at DESC LIMIT 1").bind(user.id).first();
-    if (active) return json({ race: { id: active.id, status: "active", trackId: active.track_id, trackName: active.track_name, startedAt: active.started_at, finishesAt: active.finishes_at } }, 409);
+    if (active) return json({ race: { id: active.id, status: "active", trackId: active.track_id, trackName: active.track_name, startedAt: active.started_at, finishesAt: active.finishes_at, careerMode: Boolean(active.career_mode) } }, 409);
 
-    const body = await request.json() as { mode?: unknown; trackId?: unknown; trackName?: unknown; vehicleId?: unknown };
+    const body = await request.json() as { mode?: unknown; trackId?: unknown; trackName?: unknown; vehicleId?: unknown; careerMode?: unknown };
     const mode: Mode = body.mode === "topdown" ? "topdown" : "3d-grandprix";
     const trackId = safeText(body.trackId, "neo-shinjuku", 64);
     const vehicleId = safeText(body.vehicleId, "", 128);
+    const careerMode = body.careerMode === true;
     if (!vehicleId) return json({ error: "Select a vehicle before starting a race." }, 400);
 
     const progress = await env.DB.prepare("SELECT state_json FROM player_game_progress WHERE user_id = ? LIMIT 1").bind(user.id).first();
@@ -151,10 +154,10 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: R
     const finishesAt = new Date(Date.now() + RACE_DURATION_MS).toISOString();
     const trackName = safeText(body.trackName, trackId.replace(/-/g, " ") + " Circuit");
     await env.DB.prepare(`
-      INSERT INTO race_sessions (id, user_id, mode, track_id, track_name, vehicle_id, player_snapshot_json, started_at, finishes_at, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
-    `).bind(id, user.id, mode, trackId, trackName, vehicleId, JSON.stringify({ vehicle, username: safeText(saved.playerProfile?.username, "Driver") }), startedAt, finishesAt).run();
-    return json({ race: { id, status: "active", mode, trackId, trackName, startedAt, finishesAt, durationMs: RACE_DURATION_MS } }, 201);
+      INSERT INTO race_sessions (id, user_id, mode, track_id, track_name, vehicle_id, player_snapshot_json, started_at, finishes_at, status, career_mode)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)
+    `).bind(id, user.id, mode, trackId, trackName, vehicleId, JSON.stringify({ vehicle, username: safeText(saved.playerProfile?.username, "Driver") }), startedAt, finishesAt, careerMode ? 1 : 0).run();
+    return json({ race: { id, status: "active", mode, trackId, trackName, startedAt, finishesAt, durationMs: RACE_DURATION_MS, careerMode } }, 201);
   } catch (error) {
     console.error("Race session start failed:", error);
     return json({ error: "Unable to start a server-side race." }, 503);
@@ -180,6 +183,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: Ra
         trackName: String(current.track_name),
         startedAt: String(current.started_at),
         finishesAt: String(current.finishes_at),
+        careerMode: Boolean(current.career_mode),
         remainingMs: Math.max(0, Date.parse(String(current.finishes_at)) - Date.now()),
         summary
       }

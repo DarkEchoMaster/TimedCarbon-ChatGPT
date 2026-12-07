@@ -285,6 +285,7 @@ export default function TrackSimulatorView() {
   } | null>(null);
   const [raceServerError, setRaceServerError] = useState<string | null>(null);
   const settledServerRaceIdRef = useRef<string | null>(null);
+  const launchedRaceThisMountRef = useRef(false);
 
   const [activeRaceConfig, setActiveRaceConfig] = useState<{
     mode: "3d-grandprix" | "topdown" | "drag";
@@ -350,6 +351,7 @@ export default function TrackSimulatorView() {
     setServerRace(null);
     setIsRaceActive(false);
     try {
+      await new Promise((resolve) => window.setTimeout(resolve, 900));
       await fetch("/api/races", {
         method: "PUT",
         credentials: "same-origin",
@@ -375,7 +377,7 @@ export default function TrackSimulatorView() {
           await settleServerRace(race);
         } else {
           setServerRace(race);
-          setIsRaceActive(false);
+          if (!launchedRaceThisMountRef.current) setIsRaceActive(false);
           setActiveRaceConfig((prev) => ({ ...prev, mode: race.mode, trackId: race.trackId, isReplay: false }));
           setTrackMode(race.mode);
         }
@@ -425,6 +427,7 @@ export default function TrackSimulatorView() {
       }
       setServerRace({ ...payload.race, remainingMs: payload.race.durationMs || 65000 });
       settledServerRaceIdRef.current = null;
+      launchedRaceThisMountRef.current = true;
     } catch (error) {
       setRaceServerError(error instanceof Error ? error.message : "Unable to start the server race.");
       return;

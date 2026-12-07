@@ -1517,9 +1517,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     // Career races scale gradually with campaign progress, topping out at +50%.
     const creditsByRank = [2500, 1700, 1200, 900, 800, 700, 650, 600, 550, 500];
     const fuelByRank = [120, 80, 55, 35, 25, 20, 15, 12, 10, 8];
-    const careerPayoutMultiplier = careerMode
-      ? 1 + Math.min(0.5, Math.max(0, careerRaceCount) / 6000)
-      : 1;
+    const careerPayoutMultiplier = careerMode ? 1.5 : 1;
     const payoutForRank = (rank: number) =>
       Math.round((creditsByRank[Math.max(0, Math.min(9, rank - 1))] || 500) * careerPayoutMultiplier);
     const standingsWithRewards = standings.map((entry) => ({

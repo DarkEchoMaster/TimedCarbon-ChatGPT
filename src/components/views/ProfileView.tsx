@@ -14,7 +14,7 @@ import { UserRound, CarFront, Trophy, Flag, ChevronRight, Target, Award } from "
 export default function ProfileView() {
   const {
     playerProfile, vehicles, myCrewId, botChallenges, dailyMissions, dailyStreak,
-    setActiveTab
+    careerRaceCount, setActiveTab
   } = useGame();
   const [showPilotLocker, setShowPilotLocker] = useState(false);
 
@@ -34,8 +34,15 @@ export default function ProfileView() {
       playerProfile.claimedAchievementIds?.includes(achievement.id)
   ).length;
   const xp = playerProfile.xp || 0;
-  const nextXp = Math.max(1, playerProfile.nextLevelXp || 1);
-  const xpPercent = Math.min(100, Math.round((xp / nextXp) * 100));
+  const level = playerProfile.level || 1;
+  const nextXp = Math.max(1, playerProfile.nextLevelXp || 1000);
+  const levelStartXp = level <= 1 ? 0 : 1000 + ((level - 2) * 1000) + (250 * (level - 2) * (level - 1));
+  const xpIntoLevel = Math.max(0, xp - levelStartXp);
+  const xpForLevel = Math.max(1, nextXp - levelStartXp);
+  const xpPercent = Math.min(100, Math.round((xpIntoLevel / xpForLevel) * 100));
+  const racesCompleted = playerProfile.racesCompleted ?? careerRaceCount;
+  const raceWins = playerProfile.raceWins || 0;
+  const podiumFinishes = playerProfile.podiumFinishes || 0;
 
   return (
     <main id="driver-profile" className="mx-auto max-w-5xl space-y-5 py-5">
@@ -59,8 +66,8 @@ export default function ProfileView() {
           </div>
           <div className="sm:min-w-36 sm:text-right">
             <p className="text-[10px] font-mono uppercase tracking-widest text-slate-400">Driver level</p>
-            <p className="mt-1 text-4xl font-black tabular-nums text-white">{playerProfile.level || 1}</p>
-            <p className="text-xs text-slate-400">{xp.toLocaleString()} / {nextXp.toLocaleString()} XP</p>
+            <p className="mt-1 text-4xl font-black tabular-nums text-white">{level}</p>
+            <p className="text-xs text-slate-400">{xpIntoLevel.toLocaleString()} / {xpForLevel.toLocaleString()} XP</p>
           </div>
         </div>
         <div className="mt-6 h-2 overflow-hidden rounded-full bg-black/60">
@@ -71,10 +78,10 @@ export default function ProfileView() {
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Vehicles", value: ownedVehicles.length, icon: CarFront },
-          { label: "Missions", value: `${completedMissions}/${dailyMissions.length}`, icon: Target },
-          { label: "Story progress", value: `${completedSectors}/${botChallenges.length}`, icon: Flag },
-          { label: "Achievements", value: unlockedAchievements, icon: Trophy }
+          { label: "Race wins", value: raceWins, icon: Trophy },
+          { label: "Races entered", value: racesCompleted, icon: Flag },
+          { label: "Podium finishes", value: podiumFinishes, icon: Award },
+          { label: "Driver level", value: level, icon: Target }
         ].map((stat) => {
           const Icon = stat.icon;
           return (

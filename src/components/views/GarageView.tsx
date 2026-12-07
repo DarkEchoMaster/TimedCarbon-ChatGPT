@@ -90,7 +90,7 @@ import {
 } from "lucide-react";
 import Vehicle3DThumbnail from "../track/Vehicle3DThumbnail";
 import { VehicleCosmetics, VehicleParts } from "../../types";
-import { getVehicleClassForCPR, getVehicleClassRange } from "../../data/vehicleEconomy";
+import { getVehicleClassForCPR, getVehicleClassRange, getUpgradeCost } from "../../data/vehicleEconomy";
 
 export interface SavedCarDesign {
   id: string;
@@ -581,18 +581,11 @@ export default function GarageView() {
     setTimeout(() => setDbNotification(null), 3500);
   };
 
-  const partCostMap: Record<string, number> = {
-    Stock: 0,
-    Street: 1200,
-    Sport: 2800,
-    Race: 5500,
-    Exotic: 12000
-  };
-
   const safeInstallPart = (partKey: keyof VehicleParts, level: any, label: string, cat3d: string, variant: string) => {
     if (!selectedCar) return;
     if (partKey !== "forcedInduction") {
-      const cost = partCostMap[level] || 0;
+      const currentLevel = partKey === "forcedInduction" ? (selectedCar.parts.forcedInductionLevel || "Stock") : (selectedCar.parts[partKey] || "Stock");
+      const cost = getUpgradeCost(String(level), String(currentLevel));
       if (playerProfile.credits < cost) {
         showToast(`Need ${cost.toLocaleString()} CR to install ${level} ${label}.`);
         return;
